@@ -1,9 +1,8 @@
-
-% =====================================================================
 \chapter{Projekt stacji bazowej}
 \label{chap:projekt}
 
-% ---------------------------------------------------------------------
+W~rozdziale przedstawiono projekt stacji bazowej. Na podstawie przypadków użycia sformułowano wymagania, które stacja musi spełniać, a~następnie opisano jej architekturę sprzętową i~programową oraz tematy i~komunikaty ROS~2, za pomocą których udostępnia dane. Rozdział zamyka model obliczeniowy, według którego wyznaczane są dane referencyjne, wraz z~analizą ich dokładności. Projekt stanowi podstawę opisu wykonania stacji w~rozdziałach~\ref{chap:sprzet} i~\ref{chap:oprogramowanie} oraz badań przedstawionych w~rozdziale~\ref{chap:badania}.
+
 \section{Wymagania}
 \label{sec:wymagania}
 
@@ -201,9 +200,10 @@ Wymaganie WR-3 zabezpiecza dane przed błędami przetwarzania. Jeżeli błąd w~
 Wymagania WR-4 i~WR-5 wynikają z~ograniczeń systemu ADS-B opisanych w~podrozdziale~\ref{sec:adsb}. Część ramek jest uszkadzana lub tracona, a~pojedyncza wiadomość o~pozycji nie wskazuje jednoznacznie strefy kodowania CPR (podrozdział~\ref{sec:cpr}). Odebranej pozycji nie można więc przyjąć jako danych referencyjnych bez sprawdzenia jej zgodności z~innymi informacjami. Próg \SI{10}{m} w~wymaganiu WR-5 przyjęto jako dwukrotność rozdzielczości kodowania CPR, która wynosi około \SI{5}{m}. Wykrywanie celowo fałszowanych wiadomości wykracza poza zakres pracy.
 
 Rozwiązania przedstawione w~podrozdziale~\ref{sec:istniejace} spełniają wymagania dotyczące odbioru i~dekodowania wiadomości ADS-B, lecz nie spełniają łącznie wymagań WN-3, WR-1 i~WR-2. Sieci odbiorników wymagają dostępu do internetu, a~odbiorniki hobbystyczne zwykle nie korzystają z~własnego odbiornika GNSS do wyznaczania czasu i~pozycji stacji. Spełnienie wszystkich wymagań wymagało zatem zaprojektowania własnej stacji bazowej, której architekturę przedstawiono w~kolejnym podrozdziale.
-% ---------------------------------------------------------------------
 \section{Architektura systemu}
+\label{sec:architektura}
 
+W~podrozdziale przedstawiono architekturę stacji bazowej, czyli podział stacji na elementy oraz sposób ich współpracy. Omówiono najpierw architekturę sprzętową, obejmującą urządzenia wchodzące w~skład stacji i~interfejsy, którymi są połączone, a~następnie architekturę programową, obejmującą podział zadań między programy i~drogę danych od odbiornika radiowego do zapisu w~pamięci stacji. Przy decyzjach projektowych wskazano wymagania z~podrozdziału~\ref{sec:wymagania}, z~których one wynikają. Dobór konkretnych podzespołów uzasadniono w~rozdziale~\ref{chap:sprzet}, a~implementację oprogramowania opisano w~rozdziale~\ref{chap:oprogramowanie}.
 
 \subsection{Architektura sprzętowa}
 \label{sec:architektura_sprzet}
@@ -377,12 +377,12 @@ Rozdzielenie zadań między węzły ma trzy zalety. Błąd w~jednym węźle, np.
 
 Wszystkie tematy zapisuje rejestrator rosbag2 w~plikach MCAP. Zapisywane są zarówno dane surowe, czyli ramki, wiadomości SBS i~czas GPS, jak i~wyniki przetwarzania. Dane referencyjne są więc dostępne na bieżąco w~temacie \texttt{/aircraft/state} (WF-3), a~jednocześnie całą sesję można przetworzyć ponownie po zakończeniu pomiarów (WR-3). Rejestrator rozpoczyna nowy plik co \SI{10}{min}, co ogranicza ilość danych traconych po nagłym odcięciu zasilania (WN-5).
 
-Wszystkie komunikaty otrzymują znaczniki czasu zegara systemowego komputera w~chwili ich utworzenia. W~terenie zegar ten nie jest synchronizowany przez internet, dlatego węzeł \texttt{decoder\_node} na bieżąco wyznacza jego przesunięcie względem czasu GPS i~publikuje wyniki ze znacznikami czasu w~skali UTC (WR-1). Sposób wyznaczania przesunięcia przedstawiono w~podrozdziale~\ref{sec:model}.
+Wszystkie komunikaty otrzymują znaczniki czasu zegara systemowego komputera w~chwili ich utworzenia. W~terenie zegar ten nie jest synchronizowany przez internet, dlatego węzeł \texttt{decoder\_node} na bieżąco wyznacza jego przesunięcie względem czasu GPS i~publikuje wyniki ze znacznikami czasu w~skali UTC (WR-1). Sposób wyznaczania przesunięcia przedstawiono w~podrozdziale~\ref{sec:model}. Nazwy, typy i~zawartość tematów pokazanych na rysunku~\ref{rys:graf_ros} omówiono w~kolejnym podrozdziale.
 
 \section{Tematy i~komunikaty}
 \label{sec:tematy}
 
-Tematy publikowane przez stację tworzą jej interfejs. Za ich pośrednictwem dane otrzymują węzeł wyświetlacza, rejestrator rosbag2 oraz dowolny program zewnętrzny. Tematy zestawiono w~tabeli~\ref{tab:tematy}. Ich nazwy pogrupowano według źródła danych w~trzech przestrzeniach nazw: \texttt{/aircraft} dla danych o~statkach powietrznych, \texttt{/gps} dla danych z~odbiornika GPS i~\texttt{/system} dla stanu komputera.
+W~podrozdziale opisano tematy i~komunikaty, za pomocą których stacja udostępnia dane: ich nazwy, typy i~częstotliwość publikowania oraz budowę własnego komunikatu \texttt{AircraftState}. Tematy publikowane przez stację tworzą jej interfejs. Za ich pośrednictwem dane otrzymują węzeł wyświetlacza, rejestrator rosbag2 oraz dowolny program zewnętrzny. Tematy zestawiono w~tabeli~\ref{tab:tematy}. Ich nazwy pogrupowano według źródła danych w~trzech przestrzeniach nazw: \texttt{/aircraft} dla danych o~statkach powietrznych, \texttt{/gps} dla danych z~odbiornika GPS i~\texttt{/system} dla stanu komputera.
 
 \begin{table}[!htb]
   \centering
@@ -396,7 +396,7 @@ Tematy publikowane przez stację tworzą jej interfejs. Za ich pośrednictwem da
     \texttt{/aircraft/raw}         & \texttt{std\_msgs/String}             & zależna od ruchu & linia SBS z~dekodera dump1090 \\
     \texttt{/aircraft/frames}      & \texttt{std\_msgs/String}             & zależna od ruchu & surowa ramka Mode~S w~formacie AVR \\
     \texttt{/aircraft/state}       & \texttt{aircraft\_interfaces/ AircraftState} & po każdej ramce DF17 zmieniającej stan & stan statku powietrznego i~jego położenie względem stacji \\
-    \texttt{/gps/fix}              & \texttt{sensor\_msgs/NavSatFix}       & \SI{1}{Hz} & pozycja stacji \\
+    \texttt{/gps/fix}              & \texttt{sensor\_msgs/NavSatFix}       & \SI{1}{Hz} & pozycja stacji, wysokość nad elipsoidą WGS-84 \\
     \texttt{/gps/time\_ref}        & \texttt{sensor\_msgs/ TimeReference}  & \SI{1}{Hz} & czas UTC z~odbiornika GPS i~wskazanie zegara komputera \\
     \texttt{/system/ undervoltage} & \texttt{std\_msgs/Bool}               & \SI{1}{Hz} & sygnalizacja zbyt niskiego napięcia zasilania \\
     \texttt{/system/cpu\_temp}     & \texttt{sensor\_msgs/ Temperature}    & \SI{1}{Hz} & temperatura procesora \\
@@ -456,5 +456,179 @@ Komunikat jest publikowany po każdej ramce DF17, która zmieniła stan statku p
 
 Pola \texttt{time\_source} i~\texttt{clock\_offset} informują, czy znaczniki czasu wyrażono już w~skali UTC i~o~jaką wartość poprawiono zegar komputera. Odbiorca może na tej podstawie pominąć komunikaty z~początku sesji, opublikowane przed odebraniem pierwszego czasu GPS (WR-1). Pole \texttt{position\_quality} realizuje wymaganie WR-4, ponieważ pozwala wybrać wyłącznie pozycje potwierdzone przez obie metody dekodowania. Pola od \texttt{ground\_distance} do \texttt{elevation} realizują wymaganie WF-5. Sposób wyznaczania znaczników czasu oraz położenia statku powietrznego względem stacji opisano w~kolejnym podrozdziale.
 
+\section{Model wyznaczania danych referencyjnych}
+\label{sec:model}
 
-\input{tex/35_Model}
+W~podrozdziale przedstawiono model obliczeniowy, według którego stacja bazowa wyznacza dane referencyjne. Omówiono model czasu, który pozwala wyrazić znaczniki czasu wyników w~skali UTC, oraz model geometryczny, który opisuje położenie statku powietrznego względem stacji. Podrozdział zamyka analiza dokładności danych referencyjnych, w~której oszacowano wpływ poszczególnych źródeł błędów i~przyjętych uproszczeń. Wyznaczanie pozycji statku powietrznego z~wiadomości ADS-B opisano w~podrozdziale~\ref{sec:cpr}, a~sposób oceny jej wiarygodności w~podrozdziale~\ref{sec:dekodowanie}.
+
+\subsection{Model czasu}
+\label{sec:model_czasu}
+
+Wszystkie komunikaty ROS~2 otrzymują znaczniki czasu zegara systemowego komputera. Niech $t$ oznacza wskazanie tego zegara, a~$\tau$ odpowiadający mu czas UTC. Zależność między nimi zapisano jako
+\begin{equation}
+  \tau = t + \delta,
+  \label{eq:model_zegara}
+\end{equation}
+\begin{gdzie}
+  \item $\delta$ -- przesunięcie zegara komputera względem czasu UTC, w~sekundach.
+\end{gdzie}
+Komputer Raspberry Pi nie ma zegara podtrzymywanego bateryjnie. Po uruchomieniu bez dostępu do internetu jego zegar startuje od ostatniego zapamiętanego wskazania, dlatego przesunięcie $\delta$ może wynosić nawet wiele dni.
+
+Do wyznaczenia przesunięcia służą komunikaty z~tematu \texttt{/gps/time\_ref}. Każdy z~nich zawiera czas UTC $\tau_k$ odczytany ze zdania RMC oraz wskazanie zegara $t_k$ w~chwili odczytu tego zdania przez węzeł \texttt{gps\_node}. Czas $\tau_k$ dotyczy początku sekundy, natomiast zdanie dociera do komputera później. Na opóźnienie składa się czas przygotowania zdania przez odbiornik, transmisja łączem szeregowym oraz oczekiwanie na odczyt portu, wykonywany co \SI{100}{ms}. Pojedynczy pomiar przesunięcia ma więc postać
+\begin{equation}
+  \delta_k = \tau_k - t_k + d,
+  \label{eq:offset_pomiar}
+\end{equation}
+\begin{gdzie}
+  \item $\delta_k$ -- $k$-ty pomiar przesunięcia zegara, w~sekundach,
+  \item $d$ -- średnie opóźnienie odczytu zdania RMC względem początku sekundy, której dotyczy, w~sekundach.
+\end{gdzie}
+Opóźnienie $d$ wyznaczono doświadczalnie przy zegarze komputera synchronizowanym przez internet za pomocą protokołu NTP, czyli wtedy, gdy rzeczywiste przesunięcie jest bliskie zeru. Otrzymano wartość $d = \SI{0.150}{s}$, którą przyjęto jako parametr węzła \texttt{decoder\_node}. Pomiar opisano w~rozdziale~\ref{chap:badania}.
+
+Kolejne pomiary różnią się nieznacznie między sobą. Niektóre mogą być wyraźnie zawyżone, np.\ gdy węzeł \texttt{gps\_node} odczyta port później z~powodu chwilowego obciążenia procesora. Z~tego powodu przesunięcie wyznacza się jako medianę ostatnich $N$ pomiarów:
+\begin{equation}
+  \hat{\delta} = \operatorname{med}\left(\delta_{k-N+1}, \delta_{k-N+2}, \ldots, \delta_k\right),
+  \label{eq:offset_mediana}
+\end{equation}
+\begin{gdzie}
+  \item $\hat{\delta}$ -- wyznaczone przesunięcie zegara, w~sekundach,
+  \item $N = 60$ -- liczba pomiarów w~oknie, odpowiadająca jednej minucie przy jednym pomiarze na sekundę.
+\end{gdzie}
+Mediana, inaczej niż średnia arytmetyczna, nie zmienia się istotnie pod wpływem pojedynczych pomiarów odstających. Rozrzut pomiarów w~oknie opisuje odchylenie standardowe
+\begin{equation}
+  \sigma_{\delta} = \sqrt{\frac{1}{N-1} \sum_{i=k-N+1}^{k} \left(\delta_i - \bar{\delta}\right)^2},
+  \label{eq:offset_rozrzut}
+\end{equation}
+\begin{gdzie}
+  \item $\sigma_{\delta}$ -- odchylenie standardowe pomiarów przesunięcia, w~sekundach,
+  \item $\bar{\delta}$ -- średnia arytmetyczna pomiarów w~oknie, w~sekundach.
+\end{gdzie}
+Wartość $\sigma_{\delta}$ jest miarą niepewności wyznaczonego przesunięcia i~porównuje się ją z~progiem wymagania WR-1. Czas UTC dowolnego zdarzenia, któremu zegar komputera przypisał znacznik $t$, wyznacza się ze wzoru
+\begin{equation}
+  \hat{\tau} = t + \hat{\delta}.
+  \label{eq:korekta_czasu}
+\end{equation}
+Węzeł \texttt{decoder\_node} stosuje wzór~\eqref{eq:korekta_czasu} do znaczników \texttt{header.stamp} i~\texttt{position\_stamp} komunikatów \texttt{AircraftState} od chwili zgromadzenia trzech pomiarów. Do tego czasu publikuje znaczniki zegara komputera i~informuje o~tym w~polu \texttt{time\_source} (podrozdział~\ref{sec:tematy}).
+
+Przesunięcie $\delta$ nie jest stałe w~całej sesji, lecz zmienia się skokowo w~dwóch sytuacjach. Pierwszą jest synchronizacja zegara komputera przez NTP po uzyskaniu dostępu do sieci. Drugą jest poprawienie czasu UTC przez odbiornik GPS po uwzględnieniu aktualnej liczby sekund przestępnych (podrozdział~\ref{sec:gnss}). Badania wykazały, że użyty moduł GPS przez ponad \SI{10}{min} po uzyskaniu pozycji podawał czas UTC wcześniejszy o~\SI{2}{s} (rozdział~\ref{chap:badania}). Powolny dryf częstotliwości zegara komputera, rzędu kilku części na milion, zmienia natomiast przesunięcie w~ciągu minuty o~mniej niż \SI{1}{ms} i~jest śledzony przez przesuwające się okno pomiarów. Do wykrywania skoków przyjęto następujące reguły:
+\begin{enumerate}
+  \item Pomiar różniący się od bieżącej mediany o~nie więcej niż \SI{1}{s} dołącza się do okna.
+  \item Pomiar różniący się od mediany o~więcej niż \SI{1}{s} uznaje się za odstający i~nie dołącza się go do okna.
+  \item Jeżeli trzy kolejne pomiary odstające różnią się między sobą o~nie więcej niż \SI{1}{s}, uznaje się, że nastąpił skok przesunięcia. Okno zostaje wyczyszczone i~wypełnione tymi trzema pomiarami.
+\end{enumerate}
+Skok zostaje więc wykryty po około \SI{3}{s}, a~wyniki opublikowane w~tym czasie mają znaczniki wyznaczone z~poprzedniego przesunięcia.
+
+Pary $(t_k, \tau_k)$ są zapisywane w~każdej sesji zgodnie z~wymaganiem WR-3, dlatego przesunięcie można wyznaczyć ponownie po zakończeniu pomiarów. W~przetwarzaniu sesji przyjmuje się medianę pomiarów z~ostatnich \SI{10}{min} sesji, wykonanych po ostatnim wykrytym skoku. Wybór końcowej części sesji wynika z~tego, że skok czasu odbiornika GPS może nastąpić dopiero w~trakcie rejestracji.
+
+\subsection{Położenie statku powietrznego względem stacji}
+\label{sec:model_geometria}
+
+Położenie statku powietrznego względem stacji opisuje się odległością skośną $\rho$, azymutem $A$ i~kątem elewacji $\varepsilon$ (wymaganie WF-5). Azymut jest kątem między kierunkiem północnym a~rzutem kierunku do statku powietrznego na płaszczyznę horyzontu stacji, mierzonym w~stronę wschodu. Kąt elewacji jest kątem między kierunkiem do statku powietrznego a~płaszczyzną horyzontu. Azymut i~kąt elewacji określają kierunek, w~którym statek powietrzny jest widoczny z~miejsca ustawienia stacji, a~więc także jego położenie na obrazie z~kamery o~znanej orientacji.
+
+Danymi wejściowymi są szerokość $\varphi_{\mathrm{s}}$, długość $\lambda_{\mathrm{s}}$ i~wysokość $h_{\mathrm{s}}$ stacji z~tematu \texttt{/gps/fix} oraz szerokość $\varphi$ i~długość $\lambda$ geograficzna statku powietrznego wyznaczone z~wiadomości ADS-B. Obie wysokości muszą być odniesione do tej samej powierzchni, tzn.\ do elipsoidy WGS-84. Zdanie GGA zawiera wysokość anteny nad poziomem morza $H$ oraz odstęp geoidy od elipsoidy $N$ (tabela~\ref{tab:nmea}), dlatego węzeł \texttt{gps\_node} publikuje wysokość stacji obliczoną ze wzoru~\eqref{eq:wysokosci}. Za wysokość statku powietrznego $h$ przyjmuje się wysokość geometryczną wyznaczoną przez jego odbiornik GNSS. Jeżeli statek powietrzny nadaje tylko wysokość barometryczną, poprawia się ją o~różnicę wysokości geometrycznej i~barometrycznej, nadawaną w~wiadomościach o~prędkości~\cite{sun2021}. Wysokość barometryczną bez poprawki stosuje się tylko wtedy, gdy różnica ta nie jest znana, a~rodzaj użytej wysokości podaje pole \texttt{altitude\_type}.
+
+Obie pozycje przelicza się na współrzędne kartezjańskie w~układzie ECEF (ang.~\textit{Earth-centered, Earth-fixed}). Początek tego układu leży w~środku Ziemi, oś $Z$ jest skierowana do bieguna północnego, a~oś $X$ leży w~płaszczyźnie równika i~południka zerowego~\cite{hofmann2008}. Dla punktu o~współrzędnych $\varphi$, $\lambda$, $h$ na elipsoidzie WGS-84 współrzędne te wynoszą~\cite{hofmann2008}
+\begin{equation}
+  \begin{aligned}
+    X &= (R_{\mathrm{N}} + h)\cos\varphi\cos\lambda, \\
+    Y &= (R_{\mathrm{N}} + h)\cos\varphi\sin\lambda, \\
+    Z &= \bigl(R_{\mathrm{N}}(1 - e^2) + h\bigr)\sin\varphi,
+  \end{aligned}
+  \qquad
+  R_{\mathrm{N}} = \frac{a}{\sqrt{1 - e^2\sin^2\varphi}},
+  \label{eq:ecef}
+\end{equation}
+\begin{gdzie}
+  \item $R_{\mathrm{N}}$ -- promień krzywizny elipsoidy w~pierwszym wertykale, w~metrach,
+  \item $a = \SI{6378137}{m}$ -- półoś równikowa elipsoidy WGS-84~\cite{wgs84},
+  \item $e^2 = \num{0.00669437999014}$ -- kwadrat pierwszego mimośrodu elipsoidy WGS-84~\cite{wgs84},
+  \item $h$ -- wysokość nad elipsoidą, w~metrach.
+\end{gdzie}
+
+Różnicę położeń statku powietrznego i~stacji $\Delta\boldsymbol{r} = \boldsymbol{r} - \boldsymbol{r}_{\mathrm{s}}$, obliczoną w~układzie ECEF, przekształca się do lokalnego układu ENU (ang.~\textit{East, North, Up}) o~początku w~miejscu stacji. Osie tego układu są skierowane na wschód, na północ i~pionowo w~górę~\cite{hofmann2008}:
+\begin{equation}
+  \begin{bmatrix} x_{\mathrm{E}} \\ x_{\mathrm{N}} \\ x_{\mathrm{U}} \end{bmatrix}
+  =
+  \begin{bmatrix}
+    -\sin\lambda_{\mathrm{s}} & \cos\lambda_{\mathrm{s}} & 0 \\
+    -\sin\varphi_{\mathrm{s}}\cos\lambda_{\mathrm{s}} & -\sin\varphi_{\mathrm{s}}\sin\lambda_{\mathrm{s}} & \cos\varphi_{\mathrm{s}} \\
+    \cos\varphi_{\mathrm{s}}\cos\lambda_{\mathrm{s}} & \cos\varphi_{\mathrm{s}}\sin\lambda_{\mathrm{s}} & \sin\varphi_{\mathrm{s}}
+  \end{bmatrix}
+  \Delta\boldsymbol{r},
+  \label{eq:enu}
+\end{equation}
+\begin{gdzie}
+  \item $x_{\mathrm{E}}, x_{\mathrm{N}}, x_{\mathrm{U}}$ -- współrzędne statku powietrznego w~układzie ENU stacji, w~metrach,
+  \item $\Delta\boldsymbol{r}$ -- wektor różnicy położeń w~układzie ECEF, w~metrach.
+\end{gdzie}
+Z~tych współrzędnych otrzymuje się szukane wielkości:
+\begin{equation}
+  \rho = \sqrt{x_{\mathrm{E}}^2 + x_{\mathrm{N}}^2 + x_{\mathrm{U}}^2}, \qquad
+  A = \operatorname{atan2}\left(x_{\mathrm{E}}, x_{\mathrm{N}}\right), \qquad
+  \varepsilon = \operatorname{atan2}\left(x_{\mathrm{U}}, \sqrt{x_{\mathrm{E}}^2 + x_{\mathrm{N}}^2}\right),
+  \label{eq:katy}
+\end{equation}
+przy czym ujemne wartości azymutu powiększa się o~\ang{360}, aby $A$ należał do przedziału $[\ang{0}, \ang{360})$.
+
+Układ ENU uwzględnia krzywiznę Ziemi. Statek powietrzny odległy o~$s$ od stacji znajduje się niżej względem płaszczyzny jej horyzontu niż wynikałoby to z~różnicy wysokości, w~przybliżeniu o~$s^2/(2R_{\mathrm{Z}})$. Dla $s = \SI{50}{km}$ różnica ta wynosi około \SI{196}{m}. Traktowanie odległości mierzonej po powierzchni Ziemi i~różnicy wysokości jak przyprostokątnych trójkąta prostokątnego zawyża więc kąt elewacji, co pokazano w~przykładzie w~dalszej części podrozdziału.
+
+Odległość $s$ mierzoną po powierzchni Ziemi oblicza się wzorem haversine, przybliżając Ziemię kulą o~promieniu $R_{\mathrm{Z}} = \SI{6371}{km}$:
+\begin{equation}
+  s = 2 R_{\mathrm{Z}} \arcsin \sqrt{\sin^2\frac{\varphi - \varphi_{\mathrm{s}}}{2} + \cos\varphi_{\mathrm{s}} \cos\varphi \sin^2\frac{\lambda - \lambda_{\mathrm{s}}}{2}},
+  \label{eq:haversine}
+\end{equation}
+\begin{gdzie}
+  \item $s$ -- odległość mierzona po powierzchni Ziemi, w~metrach,
+  \item $R_{\mathrm{Z}}$ -- średni promień Ziemi, w~metrach.
+\end{gdzie}
+Kąty we wzorze~\eqref{eq:haversine} wyraża się w~radianach. Odległość $s$ nie służy do wyznaczania kierunku, lecz do kontroli wiarygodności pozycji, tzn.\ sprawdzenia zasięgu odbioru, zgodności dwóch metod dekodowania i~skoków pozycji, oraz do analizy zasięgu stacji.
+
+Przykładowo niech stacja znajduje się w~punkcie $\varphi_{\mathrm{s}} = \ang{50.0}$, $\lambda_{\mathrm{s}} = \ang{20.0}$ na wysokości $H = \SI{250}{m}$ nad poziomem morza. Przy odstępie geoidy od elipsoidy $N = \SI{40}{m}$ węzeł \texttt{gps\_node} publikuje wysokość $h_{\mathrm{s}} = \SI{290}{m}$. Statek powietrzny z~przykładu w~podrozdziale~\ref{sec:cpr} znajduje się w~punkcie $\varphi = \ang{50.3169}$, $\lambda = \ang{20.49795}$ na wysokości geometrycznej \SI{32800}{ft}, czyli $h = \SI{9997.4}{m}$. Ze wzorów~\eqref{eq:ecef}, \eqref{eq:enu} i~\eqref{eq:katy} otrzymuje się $\rho \approx \SI{51.06}{km}$, $A \approx \ang{45.08}$ i~$\varepsilon \approx \ang{10.74}$, a~ze wzoru~\eqref{eq:haversine} $s \approx \SI{50.00}{km}$. Pominięcie krzywizny Ziemi dałoby $\varepsilon \approx \ang{10.99}$, czyli kąt elewacji większy o~około \ang{0.25}.
+
+\subsection{Dokładność danych referencyjnych}
+\label{sec:model_dokladnosc}
+
+Dokładność danych referencyjnych zależy od dokładności pozycji statku powietrznego, pozycji stacji i~znaczników czasu oraz od przyjętych uproszczeń. Błąd położenia statku powietrznego $\Delta x$, prostopadły do kierunku obserwacji, powoduje błąd kierunku
+\begin{equation}
+  \Delta\alpha \approx \frac{\Delta x}{\rho},
+  \label{eq:blad_katowy}
+\end{equation}
+\begin{gdzie}
+  \item $\Delta\alpha$ -- błąd azymutu lub kąta elewacji, w~radianach,
+  \item $\Delta x$ -- błąd położenia prostopadły do kierunku obserwacji, w~metrach.
+\end{gdzie}
+Błąd czasu $\Delta\tau$ przekłada się na błąd położenia $\Delta x = v\,\Delta\tau$, gdzie $v$ jest prędkością statku powietrznego. Oszacowania zestawiono w~tabeli~\ref{tab:budzet_bledow} dla prędkości $v = \SI{230}{m/s}$ i~odległości $\rho = \SI{10}{km}$, przy której \SI{1}{m} błędu położenia odpowiada około \ang{0.0057}. Statki powietrzne w~takiej odległości zajmują na obrazie z~kamery najwięcej pikseli, więc błąd kierunku jest dla nich najbardziej widoczny.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Oszacowanie wpływu źródeł błędów na dane referencyjne dla $v = \SI{230}{m/s}$ i~$\rho = \SI{10}{km}$}
+  \label{tab:budzet_bledow}
+  \footnotesize
+  \begin{tabular}{>{\raggedright}p{4.4cm} >{\raggedright}p{1.9cm} >{\raggedright}p{1.4cm} >{\raggedright}p{1.5cm} >{\raggedright\arraybackslash}p{4.4cm}}
+    \toprule
+    Źródło błędu & Wartość & $\Delta x$ [m] & $\Delta\alpha$ [\si{\degree}] & Sposób ograniczenia \\
+    \midrule
+    rozdzielczość kodowania CPR & ok.\ \SI{5}{m} & 5 & \num{0.03} & brak, wynika ze standardu \\
+    błąd pozycji stacji z~odbiornika GPS & kilka metrów & 5 & \num{0.03} & zapis pozycji stacji w~całej sesji \\
+    rozrzut przesunięcia zegara $\sigma_{\delta}$ & do \SI{0.1}{s} & 23 & \num{0.13} & mediana z~okna, wymaganie WR-1 \\
+    opóźnienie odczytu ramek z~programu dump1090 & do \SI{50}{ms} & 12 & \num{0.07} & ocena przesunięcia względem danych zewnętrznych \\
+    wiek pozycji przy użyciu znacznika \texttt{header.stamp} & do \SI{0.5}{s} & 115 & \num{0.66} & znacznik \texttt{position\_stamp} \\
+    nieskorygowany skok czasu odbiornika GPS & \SI{2}{s} & 460 & \num{2.6} & wykrywanie skoków, korekta po sesji \\
+    wysokość stacji nad poziomem morza zamiast nad elipsoidą & $N \approx \SI{40}{m}$ & 40 & \num{0.23} & wysokość $h_{\mathrm{s}} = H + N$ w~węźle \texttt{gps\_node} \\
+    wysokość barometryczna zamiast geometrycznej & dziesiątki do setek metrów & 100 & \num{0.57} & poprawka z~wiadomości o~prędkości, pole \texttt{altitude\_type} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Z~zestawienia wynika, że o~dokładności danych referencyjnych decydują przede wszystkim znaczniki czasu, a~nie dokładność samej pozycji. Nieskorygowany skok czasu odbiornika GPS daje błąd około stukrotnie większy niż rozdzielczość kodowania CPR. Uzasadnia to zapis surowych par czasu (WR-3), wykrywanie skoków przesunięcia oraz rozróżnienie znaczników \texttt{header.stamp} i~\texttt{position\_stamp}. Źródła niezwiązane z~czasem, z~wyjątkiem wysokości barometrycznej, powodują błąd kierunku nie większy niż \ang{0.25}. Przyjęty w~wymaganiu WR-1 próg \SI{0.1}{s} odpowiada błędowi kierunku tego samego rzędu co pozostałe źródła.
+
+Rozbieżność powierzchni odniesienia wysokości wykryto podczas opracowywania modelu. Pierwsza wersja węzła \texttt{gps\_node} publikowała w~temacie \texttt{/gps/fix} wysokość nad poziomem morza $H$, podczas gdy we wzorze~\eqref{eq:ecef} wymagana jest wysokość nad elipsoidą, do której odniesiona jest również wysokość geometryczna statków powietrznych~\cite{sun2021}. Wysokość stacji była przez to zaniżona o~odstęp $N$, wynoszący w~miejscu pomiarów około \SI{40}{m}, a~kąt elewacji zawyżony. Dla odległych statków powietrznych błąd ten jest pomijalny, a~dla odległości \SI{10}{km} wynosi około \ang{0.23}. W~obecnej wersji węzeł dodaje do wysokości $H$ odstęp $N$ odczytany ze zdania GGA. Jeżeli odbiornik nie poda odstępu, węzeł publikuje wysokość $H$ i~zgłasza ostrzeżenie w~dzienniku systemu. Sesje zarejestrowane przed tą zmianą zawierają wysokość nad poziomem morza i~przy ich przetwarzaniu należy ją poprawić o~odstęp $N$.
+
+Oprócz źródeł wymienionych w~tabeli przyjęto następujące uproszczenia:
+\begin{itemize}
+  \item stacja jest nieruchoma w~trakcie sesji,
+  \item pozycję z~wiadomości ADS-B przypisuje się chwili odebrania ramki, z~pominięciem opóźnienia między wyznaczeniem pozycji na pokładzie a~nadaniem wiadomości,
+  \item czas propagacji sygnału radiowego pominięto, ponieważ dla odległości \SI{450}{km} wynosi on około \SI{1.5}{ms}, co odpowiada przesunięciu statku powietrznego o~mniej niż \SI{0.4}{m},
+  \item odległość $s$ oblicza się dla Ziemi kulistej, co powoduje błąd rzędu dziesiątych części procenta, bez wpływu na wyznaczany kierunek.
+\end{itemize}
+Podane wartości są oszacowaniami. Ich weryfikację na danych syntetycznych oraz przez porównanie z~danymi z~niezależnych odbiorników przedstawiono w~rozdziale~\ref{chap:badania}.
