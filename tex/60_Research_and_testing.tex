@@ -36,12 +36,11 @@ Czas pracy na baterii obliczono jako
   T_{\mathrm{bat}} = t_{\mathrm{k}} - t_{\mathrm{p}},
   \label{eq:t_bat}
 \end{equation}
-gdzie $t_{\mathrm{p}}$ oznacza chwilę uruchomienia systemu, a~$t_{\mathrm{k}}$ chwilę ostatniego wpisu w~dzienniku przed odcięciem zasilania. Aby porównać wynik z~pojemnością powerbanku, wyznaczono górne oszacowanie średniej mocy pobieranej przez stację:
+gdzie $t_{\mathrm{p}}$ oznacza chwilę uruchomienia systemu, a~$t_{\mathrm{k}}$ chwilę ostatniego wpisu w~dzienniku przed odcięciem zasilania. Na podstawie czasu $T_{\mathrm{bat}}$ ze wzoru~\eqref{eq:t_bat} i~energii znamionowej $E_{\mathrm{nom}}$ ze wzoru~\eqref{eq:moc_maks} wyznaczono górne oszacowanie średniej mocy pobieranej przez stację:
 \begin{equation}
-  \bar{P} \leq \frac{E_{\mathrm{nom}}}{T_{\mathrm{bat}}}, \qquad E_{\mathrm{nom}} = Q_{\mathrm{nom}} \, U_{\mathrm{ogn}},
+  \bar{P} \leq \frac{E_{\mathrm{nom}}}{T_{\mathrm{bat}}}.
   \label{eq:p_sr}
-\end{equation}
-gdzie $E_{\mathrm{nom}}$ oznacza energię znamionową powerbanku, $Q_{\mathrm{nom}}$ jego deklarowaną pojemność, a~$U_{\mathrm{ogn}}$ napięcie znamionowe ogniw. Nierówność wynika ze strat w~przetwornicy powerbanku i~z~tego, że rzeczywista pojemność może być mniejsza od deklarowanej.
+\end{equation} Nierówność wynika ze strat w~przetwornicy powerbanku i~z~tego, że rzeczywista pojemność może być mniejsza od deklarowanej.
 
 Wyniki pomiaru zestawiono w~tabeli~\ref{tab:bateria_wyniki}, a~obserwacje prowadzone w~trakcie testu w~tabeli~\ref{tab:bateria_obserwacje}.
 
@@ -84,7 +83,7 @@ Wyniki pomiaru zestawiono w~tabeli~\ref{tab:bateria_wyniki}, a~obserwacje prowad
   \end{tabular}
 \end{table}
 
-Stacja pracowała na jednym naładowaniu powerbanku przez \uzup{T\_bat}~\si{h}, co \uzup{spełnia / nie spełnia} wymaganie minimalnego czasu pracy wynoszące \SI{8}{h}. Wynik jest \uzup{zgodny / niezgodny} z~wcześniejszym szacunkiem około \SIrange{11}{12}{h}, wyznaczonym przez ekstrapolację testu rozpoczętego przy \SI{35}{\percent} naładowania. Z~zależności~\eqref{eq:p_sr} wynika, że średnia moc pobierana przez stację nie przekraczała \uzup{P}~\si{W}. Wskazanie powerbanku malało \uzup{równomiernie / nierównomiernie}, a~ostatnie \uzup{X}~\si{\percent} odpowiadało \uzup{Y}~\si{min} pracy, dlatego wskaźnik ten nadaje się tylko do zgrubnej oceny pozostałego czasu.
+Stacja pracowała na jednym naładowaniu powerbanku przez \uzup{T\_bat}~\si{h}, co \uzup{spełnia / nie spełnia} wymaganie minimalnego czasu pracy wynoszące \SI{8}{h}. Wcześniejszy, wstępny pomiar rozpoczęty przy \SI{35}{\percent} naładowania trwał około \SI{4}{h} i~\SI{5}{min}, co przy liniowym spadku wskazania odpowiada \SIrange{11}{12}{h} pracy. Wynik pomiaru od pełnego naładowania jest \uzup{zgodny / niezgodny} z~tym szacunkiem.. Z~zależności~\eqref{eq:p_sr} wynika, że średnia moc pobierana przez stację nie przekraczała \uzup{P}~\si{W}. Wskazanie powerbanku malało \uzup{równomiernie / nierównomiernie}, a~ostatnie \uzup{X}~\si{\percent} odpowiadało \uzup{Y}~\si{min} pracy, dlatego wskaźnik ten nadaje się tylko do zgrubnej oceny pozostałego czasu.
 
 Przed odcięciem zasilania zarejestrowano \uzup{0} zdarzeń niskiego napięcia. Potwierdza to, że użyty powerbank utrzymuje napięcie \SI{5}{V} do końca pracy i~wyłącza się bez ostrzeżenia, więc automatyczne zamykanie systemu na podstawie pomiaru napięcia nie byłoby skuteczne. Skutki takiego odcięcia dla zarejestrowanej sesji omówiono w~podrozdziale~\ref{sec:utrata_zasilania}, a~temperaturę procesora w~podrozdziale~\ref{sec:termika}.
 

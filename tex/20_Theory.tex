@@ -108,7 +108,6 @@ Ramka ADS-B ma długość 112~bitów i~jest podzielona na pięć pól, które pr
   \label{rys:ramka_df17}
 \end{figure}
  
-W~przykładzie z~rysunku~\ref{rys:ramka_df17} wartość CA\,=\,5 oznacza transponder poziomu~2 lub wyższego oraz statek powietrzny w~powietrzu. Pierwsze pięć bitów pola ME (\texttt{00100}) daje kod TC\,=\,4, czyli wiadomość identyfikacyjną. Po trzech bitach kategorii statku powietrznego następuje osiem 6-bitowych bloków, z~których każdy koduje jeden znak znaku wywoławczego, tutaj FIN6G~\cite{sun2021}.
 
 Ostatnim elementem ramki jest 24-bitowe pole PI, zawierające cykliczną sumę kontrolną CRC (ang.~\textit{cyclic redundancy check}), obliczaną na podstawie pierwszych 88~bitów ramki~\cite{dump1090}. Odbiornik wyznacza własną wartość sumy dla odebranych danych i~porównuje ją z~wartością zapisaną w~polu PI. Niezgodność wykazana podczas weryfikacji świadczy o~uszkodzeniu ramki w~trakcie transmisji radiowej. Wykorzystany algorytm CRC umożliwia nie tylko wykrywanie przekłamań, ale również korekcję pojedynczych błędów bitowych~\cite{sun2021}.
 
@@ -118,37 +117,7 @@ Przy wykorzystaniu wiadomości ADS-B jako danych referencyjnych należy uwzględ
 
 W~wiadomości o~położeniu na każdą ze współrzędnych geograficznych przeznaczono 17~bitów~\cite{sun2021}. Bezpośredni zapis długości geograficznej z~zakresu \ang{360} na 17~bitach dawałby rozdzielczość około \ang{0.0027}, czyli na równiku około \SI{300}{m}. Rozdzielczość ta jest wielokrotnie gorsza od dokładności odbiorników GNSS. Z~tego powodu stosuje się kodowanie CPR (ang.~\textit{compact position reporting}), w~którym przesyła się położenie statku powietrznego wewnątrz strefy o~ograniczonych wymiarach. Dla strefy o~rozciągłości \ang{6} szerokości geograficznej ta sama liczba bitów zapewnia rozdzielczość około \SI{5}{m}. Ceną za dokładność jest niejednoznaczność, ponieważ pojedyncza wiadomość nie wskazuje, w~której strefie znajduje się statek powietrzny~\cite{sun2021}.
 
-Statek powietrzny nadaje na przemian dwa rodzaje wiadomości o~położeniu: parzyste i~nieparzyste. Różnią się one rozmiarem stref szerokości geograficznej, który wynosi~\cite{sun2021}
-\begin{equation}
-  \Delta\varphi_i = \frac{\ang{360}}{4N_{\mathrm{Z}} - i},
-  \label{eq:dlat}
-\end{equation}
-\begin{gdzie}
-  \item $\Delta\varphi_i$ -- rozciągłość strefy szerokości geograficznej, w~stopniach,
-  \item $N_{\mathrm{Z}} = 15$ -- liczba stref szerokości geograficznej między równikiem a~biegunem,
-  \item $i$ -- rodzaj wiadomości: $i = 0$ dla wiadomości parzystej, $i = 1$ dla nieparzystej.
-\end{gdzie}
-Ze wzoru~\eqref{eq:dlat} strefy wiadomości parzystych mają rozciągłość \ang{6}, a~nieparzystych około \ang{6.1}. Liczba stref długości geograficznej, oznaczana $\operatorname{NL}(\varphi)$, zależy od szerokości geograficznej $\varphi$. Wynosi ona 59 przy równiku i~maleje do 1 w~pobliżu biegunów~\cite{sun2021}.
-Wyraża ją wzór~\cite{sun2021}
-\begin{equation}
-  \operatorname{NL}(\varphi) = \left\lfloor
-    \frac{2\pi}{\arccos\left(1 - \dfrac{1 - \cos\dfrac{\pi}{2N_{\mathrm{Z}}}}{\cos^{2}\varphi}\right)}
-  \right\rfloor,
-  \label{eq:nl}
-\end{equation}
-w~którym symbol $\lfloor\cdot\rfloor$ oznacza zaokrąglenie w~dół do liczby całkowitej. Dla szerokości geograficznej Krakowa ze wzoru~\eqref{eq:nl} otrzymuje się $\operatorname{NL} = 38$, co daje strefy o~rozciągłości około \ang{9.5} długości geograficznej.
-
-
-W~wiadomości przesyła się położenie statku powietrznego wewnątrz strefy, wyrażone ułamkiem jej rozmiaru~\cite{sun2021}:
-\begin{equation}
-  \varphi_{\mathrm{cpr},i} = \frac{Y_i}{2^{17}},
-  \label{eq:cpr}
-\end{equation}
-\begin{gdzie}
-  \item $\varphi_{\mathrm{cpr},i}$ -- położenie wewnątrz strefy szerokości geograficznej, z~przedziału $[0, 1)$,
-  \item $Y_i$ -- 17-bitowa liczba całkowita odczytana z~wiadomości.
-\end{gdzie}
-Długość geograficzną koduje się analogicznie. Pojedyncza wiadomość wskazuje więc tylko zbiór możliwych położeń, po jednym w~każdej strefie. Do wyboru właściwego z~nich stosuje się dekodowanie globalne albo lokalne, których ideę przedstawiono w~uproszczonej, jednowymiarowej postaci na rysunku~\ref{rys:cpr_idea}.
+Statek powietrzny nadaje na przemian wiadomości parzyste i~nieparzyste, które różnią się rozmiarem stref. Strefy szerokości geograficznej mają rozciągłość \ang{6} dla wiadomości parzystych i~około \ang{6.1} dla nieparzystych. Liczba stref długości geograficznej $\operatorname{NL}(\varphi)$ zależy od szerokości geograficznej $\varphi$: wynosi 59 przy równiku i~maleje do 1 w~pobliżu biegunów, a~dla Krakowa wynosi 38~\cite{sun2021}. Wiadomość zawiera położenie wewnątrz strefy, wyrażone ułamkiem jej rozmiaru, więc wskazuje tylko zbiór możliwych położeń, po jednym w~każdej strefie. Do wyboru właściwego z~nich stosuje się dekodowanie globalne albo lokalne, których ideę przedstawiono w~uproszczonej, jednowymiarowej postaci na rysunku~\ref{rys:cpr_idea}.
 
 \begin{figure}[htbp]
   \centering
@@ -187,30 +156,7 @@ Długość geograficzną koduje się analogicznie. Pojedyncza wiadomość wskazu
 
 W~dekodowaniu globalnym wykorzystuje się parę wiadomości: parzystą i~nieparzystą. Strefy obu rodzajów wiadomości mają różne rozmiary, dlatego tylko jedno z~możliwych położeń wskazywanych przez wiadomość parzystą pokrywa się z~położeniem wskazywanym przez wiadomość nieparzystą (rysunek~\ref{rys:cpr_idea}a). Obie wiadomości powinny zostać odebrane w~krótkim odstępie czasu, w~praktyce nie dłuższym niż około \SI{10}{s}. Statek powietrzny nie może przy tym przekroczyć granicy stref, dla której zmienia się wartość $\operatorname{NL}$~\cite{sun2021}. W~dekodowaniu lokalnym wystarcza jedna wiadomość, jeżeli znane jest położenie odniesienia leżące bliżej niż pół strefy od rzeczywistego położenia (rysunek~\ref{rys:cpr_idea}b). Dla wiadomości nadawanych w~powietrzu warunek ten oznacza odległość mniejszą niż \SI{180}{NM}~\cite{sun2021}, co odpowiada połowie strefy szerokości geograficznej: $\ang{3} \cdot \SI[per-mode=symbol]{111.2}{\kilo\metre\per\degree} \approx \SI{333}{km}$. Punktem odniesienia jest zwykle wcześniej wyznaczone położenie statku powietrznego~\cite{sun2021}. W~przypadku odbiornika naziemnego może nim być również położenie odbiornika, o~ile statek powietrzny znajduje się w~odległości mniejszej niż \SI{180}{NM}.
 
-W~dekodowaniu globalnym oblicza się najpierw indeks strefy szerokości geograficznej, a~następnie szerokość geograficzną dla każdej z~wiadomości~\cite{sun2021}:
-\begin{equation}
-  j = \left\lfloor 59\,\varphi_{\mathrm{cpr},0} - 60\,\varphi_{\mathrm{cpr},1} + \frac{1}{2} \right\rfloor,
-  \qquad
-  \varphi_i = \Delta\varphi_i \bigl( \operatorname{mod}(j,\, 60 - i) + \varphi_{\mathrm{cpr},i} \bigr),
-  \label{eq:globalne}
-\end{equation}
-\begin{gdzie}
-  \item $j$ -- indeks strefy szerokości geograficznej,
-  \item $\varphi_i$ -- szerokość geograficzna wyznaczona z~wiadomości rodzaju $i$, w~stopniach,
-  \item $\operatorname{mod}(a, b)$ -- reszta z~dzielenia $a$ przez $b$, nieujemna dla $b > 0$.
-\end{gdzie}
-Wartości $\varphi_i$ ze wzoru~\eqref{eq:globalne} nie mniejsze niż \ang{270} odpowiadają półkuli południowej i~pomniejsza się je o~\ang{360}. Jako wynik przyjmuje się szerokość geograficzną obliczoną z~nowszej wiadomości pary~\cite{sun2021}. W~dekodowaniu lokalnym indeks strefy wyznacza się z~położenia odniesienia $\varphi_{\mathrm{ref}}$~\cite{sun2021}:
-\begin{equation}
-  j = \left\lfloor \frac{\varphi_{\mathrm{ref}}}{\Delta\varphi_i} \right\rfloor
-    + \left\lfloor \frac{\operatorname{mod}(\varphi_{\mathrm{ref}},\, \Delta\varphi_i)}{\Delta\varphi_i}
-    - \varphi_{\mathrm{cpr},i} + \frac{1}{2} \right\rfloor,
-  \qquad
-  \varphi = \Delta\varphi_i \left( j + \varphi_{\mathrm{cpr},i} \right).
-  \label{eq:lokalne}
-\end{equation}
-Długość geograficzną oblicza się w~obu metodach analogicznie, przy czym rozmiar strefy wynosi $\ang{360} / \max\bigl(\operatorname{NL}(\varphi) - i,\, 1\bigr)$ i~zależy od wyznaczonej wcześniej szerokości geograficznej~\cite{sun2021}.
-
-Przykładowo niech stacja bazowa znajduje się na szerokości geograficznej $\varphi_{\mathrm{ref}} = \ang{50.0}$, a~statek powietrzny na szerokości \ang{50.3169}, jak w~przykładzie z~podrozdziału~\ref{sec:model}. Wiadomość parzysta zawiera wówczas wartość $Y_0 = \num{50613}$, czyli ze wzoru~\eqref{eq:cpr} $\varphi_{\mathrm{cpr},0} \approx \num{0.38615}$. Ze wzoru~\eqref{eq:lokalne} otrzymuje się $j = 8 + \lfloor \num{0.33333} - \num{0.38615} + \num{0.5} \rfloor = 8$ oraz $\varphi = \ang{6} \cdot (8 + \num{0.38615}) \approx \ang{50.31688}$. Wynik różni się od rzeczywistej szerokości geograficznej o~około \SI{2}{m}, co wynika z~rozdzielczości kodowania.
+Pełne wzory obu metod podano w~książce~\cite{sun2021}. W~stacji bazowej obliczenia te wykonuje biblioteka pyModeS~\cite{sun2020pymodes}, a~sposób wykorzystania obu metod opisano w~podrozdziale~\ref{sec:dekodowanie}.
 
 Algorytm CPR nie gwarantuje poprawności każdego wyniku i~w~rzadkich przypadkach prowadzi do błędnego położenia. Z~tego powodu zaleca się sprawdzanie wiarygodności wyznaczonych położeń, np. przez porównanie ich z~zasięgiem odbiornika lub z~położeniami obliczonymi z~innych par wiadomości~\cite{sun2021}.
 
@@ -277,9 +223,7 @@ Rzeczywisty zasięg jest mniejszy, ponieważ zależy także od mocy nadajnika i~
 \section{Pozycja i~czas z~odbiornika GNSS}
 
 \label{sec:gnss}
-Globalne systemy nawigacji satelitarnej (ang.~\textit{Global Navigation Satellite System}, GNSS) umożliwiają wyznaczenie położenia i~czasu w~dowolnym miejscu na Ziemi na podstawie sygnałów nadawanych przez satelity~\cite{hofmann2008}. Do systemów tych należą m.in. amerykański GPS, rosyjski GLONASS, europejski Galileo i~chiński BeiDou. Konstelacja systemu GPS zapewnia widoczność co najmniej czterech satelitów praktycznie z~każdego miejsca na Ziemi~\cite{gpsgov_space}.
-
-Satelity GNSS mają na pokładzie zegary atomowe i~nadają sygnały zawierające m.in. czas nadania oraz parametry swoich orbit. Odbiornik mierzy czas propagacji sygnału każdego satelity i~wyznacza tzw. pseudoodległość, czyli odległość obarczoną błędem wynikającym z~niedokładności własnego zegara~\cite{hofmann2008}. Niewiadomymi są trzy współrzędne odbiornika oraz przesunięcie jego zegara, dlatego do wyznaczenia pozycji potrzebne są pomiary z~co najmniej czterech satelitów. Ubocznym efektem obliczeń jest dokładna znajomość czasu, co pozwala wykorzystać odbiornik GNSS jako wzorzec czasu~\cite{hofmann2008}.
+Globalne systemy nawigacji satelitarnej (ang.~\textit{Global Navigation Satellite System}, GNSS) umożliwiają wyznaczenie położenia i~czasu w~dowolnym miejscu na Ziemi na podstawie sygnałów nadawanych przez satelity~\cite{hofmann2008}. Do systemów tych należą m.in. amerykański GPS, rosyjski GLONASS, europejski Galileo i~chiński BeiDou. Odbiornik wyznacza z~sygnałów co najmniej czterech satelitów trzy współrzędne swojego położenia oraz przesunięcie własnego zegara. Ubocznym efektem obliczeń jest więc dokładna znajomość czasu, co pozwala wykorzystać odbiornik GNSS jako wzorzec czasu~\cite{hofmann2008}.
 
 Odbiorniki GNSS wyrażają położenie w~układzie odniesienia WGS-84, w~którym kształt Ziemi przybliżono elipsoidą obrotową~\cite{wgs84}. Położenie opisuje się szerokością geograficzną $\varphi$, długością geograficzną $\lambda$ i~wysokością nad elipsoidą $h$. Często podaje się jednak wysokość nad poziomem morza $H$, liczoną względem geoidy, czyli powierzchni ekwipotencjalnej pola siły ciężkości zbliżonej do średniego poziomu mórz. Obie wysokości wiąże zależność~\cite{hofmann2008}
 \begin{equation}
@@ -302,7 +246,7 @@ Odbiorniki GNSS przekazują wyniki najczęściej w~postaci tekstowych zdań stan
 
 \begin{table}[htbp]
   \centering
-  \caption{Wybrane pola zdań GGA i~RMC standardu NMEA~0183 oraz ich wartości w~przykładowych zdaniach; opracowanie własne na podstawie~\cite{gpsd_nmea}}
+  \caption{Pola zdań GGA i~RMC standardu NMEA~0183 wykorzystywane przez stację bazową oraz ich wartości w~przykładowych zdaniach; opracowanie własne na podstawie~\cite{gpsd_nmea}}
   \label{tab:nmea}
   \begin{tabular}{@{}llll@{}}
     \toprule
@@ -312,16 +256,11 @@ Odbiorniki GNSS przekazują wyniki najczęściej w~postaci tekstowych zdań stan
         & 2--3   & szerokość geograficzna (ddmm.mmmm, N/S)       & \ang{50.0} N \\
         & 4--5   & długość geograficzna (dddmm.mmmm, E/W)        & \ang{20.0} E \\
         & 6      & jakość wyznaczenia (0 -- brak, 1 -- GPS, 2 -- DGPS) & 1 \\
-        & 7      & liczba wykorzystanych satelitów               & 8 \\
-        & 8      & współczynnik HDOP                             & \num{0.9} \\
         & 9--10  & wysokość nad poziomem morza, w~metrach        & \num{250.0} \\
         & 11--12 & odstęp geoidy od elipsoidy, w~metrach         & \num{40.0} \\
     \midrule
     RMC & 1      & czas UTC (hhmmss.ss)                         & 12:35:19,00 \\
         & 2      & status (A -- dane poprawne, V -- niepoprawne)  & A \\
-        & 3--6   & szerokość i~długość geograficzna              & jak w~GGA \\
-        & 7      & prędkość względem ziemi, w~węzłach            & \num{0.0} \\
-        & 8      & kąt drogi, w~stopniach                        & \num{0.0} \\
         & 9      & data (ddmmyy)                                 & 6.11.2026 \\
     \bottomrule
   \end{tabular}
@@ -363,7 +302,7 @@ Aplikacja w~ROS~2 składa się z~węzłów (ang.~\textit{node}), czyli niezależ
   \label{rys:ros2_graf}
 \end{figure}
 
-Komunikację między węzłami realizuje warstwa pośrednia zgodna ze standardem DDS (ang.~\textit{Data Distribution Service}). Odpowiada ona za automatyczne wykrywanie węzłów w~sieci, bez centralnego serwera, oraz za przesyłanie danych~\cite{macenski2022}. Domyślną implementacją DDS w~dystrybucji Jazzy jest eProsima Fast DDS~\cite{ros2jazzy}. Dzięki rozproszonemu wykrywaniu węzły uruchomione na różnych komputerach w~tej samej sieci mogą wymieniać komunikaty bez dodatkowej konfiguracji, o~ile mają ten sam identyfikator domeny, ustawiany zmienną środowiskową \texttt{ROS\_DOMAIN\_ID}. Przypisanie różnych identyfikatorów pozwala oddzielić od siebie grupy węzłów pracujące w~jednej sieci~\cite{ros2jazzy}.
+Komunikację między węzłami realizuje warstwa pośrednia zgodna ze standardem DDS (ang.~\textit{Data Distribution Service}). Odpowiada ona za automatyczne wykrywanie węzłów w~sieci, bez centralnego serwera, oraz za przesyłanie danych~\cite{macenski2022}. Domyślną implementacją DDS w~dystrybucji Jazzy jest eProsima Fast DDS~\cite{ros2jazzy}. Dzięki rozproszonemu wykrywaniu węzły uruchomione na różnych komputerach w~tej samej sieci mogą wymieniać komunikaty bez dodatkowej konfiguracji, o~ile mają ten sam identyfikator domeny, ustawiany zmienną środowiskową \texttt{ROS\_DOMAIN\_ID}.~\cite{ros2jazzy}.
 
 Sposób przesyłania komunikatów określają ustawienia jakości usługi (ang.~\textit{quality of service}, QoS)~\cite{ros2jazzy}. Należą do nich m.in. niezawodność dostarczania oraz historia. W~trybie niezawodnym utracone komunikaty są wysyłane ponownie, a~w~trybie \textit{best effort} nie są. Historia określa liczbę komunikatów przechowywanych w~kolejce, nazywaną głębokością kolejki. Gdy kolejka jest pełna, najstarsze komunikaty są usuwane. Ustawienia nadawcy i~odbiorcy muszą być zgodne, w~przeciwnym razie połączenie między nimi nie powstaje~\cite{ros2jazzy}.
 
@@ -376,7 +315,7 @@ Do rejestracji danych służy narzędzie rosbag2, które zapisuje komunikaty wyb
 \section{Istniejące rozwiązania}
 \label{sec:istniejace}
 
-Odbiór sygnałów ADS-B za pomocą tanich odbiorników SDR jest powszechny, a~budowa własnego odbiornika jest popularnym projektem hobbystycznym. Typowy odbiornik składa się z~anteny, odbiornika RTL-SDR i~dekodera, np. programu dump1090~\cite{sun2021}, uruchamianego często na komputerze jednopłytkowym Raspberry Pi~\cite{fr24build,piaware}. Odebrane statki powietrzne wyświetla się zwykle na mapie w~przeglądarce internetowej, a~zdekodowane dane są dostępne przez porty TCP programu dump1090~\cite{dump1090}. Takie odbiorniki służą przede wszystkim do obserwacji ruchu lotniczego w~okolicy. Dane nie są w~nich udostępniane jako komunikaty środowiska ROS~2, a~w~podstawowej konfiguracji nie są też zapisywane do plików.
+Odbiór sygnałów ADS-B za pomocą tanich odbiorników SDR jest powszechny, a~budowa własnego odbiornika jest popularnym projektem hobbystycznym. Typowy odbiornik składa się z~anteny, odbiornika RTL-SDR i~dekodera, np. programu dump1090~\cite{sun2021}, uruchamianego często na komputerze jednopłytkowym Raspberry Pi~\cite{fr24build,piaware}. Odebrane statki powietrzne wyświetla się zwykle na mapie w~przeglądarce internetowej, a~zdekodowane dane są dostępne przez porty TCP programu dump1090~\cite{dump1090}. Dane nie są w~nich udostępniane jako komunikaty środowiska ROS~2, a~w~podstawowej konfiguracji nie są też zapisywane do plików.
 
 Odbiorniki budowane przez hobbystów często przekazują dane do serwisów śledzenia lotów. Serwisy Flightradar24 i~FlightAware udostępniają gotowe obrazy systemu dla komputera Raspberry Pi, które dekodują wiadomości ADS-B i~automatycznie przesyłają je do serwisu, a~w~zamian użytkownik otrzymuje rozszerzony dostęp do jego danych~\cite{fr24build,piaware}. Przykładem rozwiązania naukowego jest OpenSky Network, czyli sieć odbiorników naziemnych, która gromadzi surowe wiadomości Mode~S i~ADS-B w~centralnej bazie danych i~udostępnia je do celów badawczych~\cite{schafer2014}. Wszystkie opisane sieci są nastawione na gromadzenie danych z~wielu odbiorników w~jednym miejscu. Do przesyłania danych wymagają połączenia z~internetem, a~dane udostępniają przez własne serwisy.
 
@@ -402,4 +341,4 @@ Dane ADS-B wykorzystuje się także w~badaniach nad wizyjnym wykrywaniem statkó
   \end{tabular}
 \end{table}
 
-Cechy omówionych odbiorników zestawiono w~tabeli~\ref{tab:rozwiazania}. W~przeanalizowanych rozwiązaniach nie znaleziono przenośnego systemu, który w~warunkach polowych, bez dostępu do internetu, wyznaczałby położenia statków powietrznych względem własnej pozycji ustalonej przez odbiornik GNSS i~udostępniał je w~czasie rzeczywistym jako komunikaty środowiska ROS~2. Wymagania stawiane takiemu systemowi sformułowano w~podrozdziale~\ref{sec:wymagania_referencja}.
+Z~porównania w~tabeli~\ref{tab:rozwiazania} wynika, że żadne z~rozwiązań nie wyznacza bez dostępu do internetu położeń statków powietrznych względem własnej pozycji z~odbiornika GNSS i~nie udostępnia ich jako komunikatów ROS~2.
