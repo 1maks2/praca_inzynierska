@@ -1,14 +1,12 @@
 \chapter{Projekt stacji bazowej}
 \label{chap:projekt}
 
-W~rozdziale przedstawiono projekt stacji bazowej. Na podstawie przypadków użycia sformułowano wymagania, które stacja musi spełniać, a~następnie opisano jej architekturę sprzętową i~programową oraz tematy i~komunikaty ROS~2, za pomocą których udostępnia dane. Rozdział zamyka model obliczeniowy, według którego wyznaczane są dane referencyjne, wraz z~analizą ich dokładności. Projekt stanowi podstawę opisu wykonania stacji w~rozdziałach~\ref{chap:sprzet} i~\ref{chap:oprogramowanie} oraz badań przedstawionych w~rozdziale~\ref{chap:badania}.
+W~rozdziale sformułowano wymagania stawiane stacji bazowej oraz opisano jej architekturę, tematy i~komunikaty ROS~2. Rozdział zamyka model wyznaczania danych referencyjnych wraz z~analizą ich dokładności.
 
 \section{Wymagania}
 \label{sec:wymagania}
 
-Wymagania stawiane stacji bazowej sformułowano na podstawie trzech źródeł. Pierwszym jest opis tematu pracy, który określa podstawowe zadania stacji: odbiór wiadomości ADS-B z~użyciem odbiornika SDR, analizę odebranych sygnałów na platformie wbudowanej, ustalenie pozycji stacji na podstawie sygnału GPS oraz udostępnianie wyników jako komunikatów środowiska ROS~2. Drugim źródłem jest przeznaczenie rejestrowanych danych, opisane w~podrozdziale~\ref{sec:motywacja}, czyli ich wykorzystanie jako danych referencyjnych dla algorytmu wykrywania statków powietrznych na obrazie z~kamery. Trzecim są ograniczenia systemu ADS-B omówione w~podrozdziale~\ref{sec:adsb} oraz cechy istniejących rozwiązań przedstawione w~podrozdziale~\ref{sec:istniejace}.
-
-Przed sformułowaniem wymagań określono, kto i~w~jaki sposób korzysta ze stacji. W~tym celu sporządzono diagram przypadków użycia w~notacji UML~2, przedstawiony na rysunku~\ref{rys:przypadki_uzycia}. Prostokąt wyznacza granicę systemu, którym jest stacja bazowa. Poza nią znajdują się aktorzy, czyli osoby i~systemy zewnętrzne współpracujące ze stacją. Operator stacji ustawia ją w~terenie, włącza, obserwuje jej stan i~wyłącza. Statki powietrzne nadają wiadomości ADS-B, a~satelity systemu GPS umożliwiają wyznaczenie pozycji stacji i~czasu UTC. Użytkownikiem danych jest osoba lub program, np.\ algorytm wykrywania statków powietrznych, który odbiera komunikaty w~trakcie pracy stacji albo korzysta z~zapisanych sesji po zakończeniu pomiarów.
+Wymagania sformułowano na podstawie opisu tematu pracy, przeznaczenia danych opisanego w~podrozdziale~\ref{sec:motywacja} oraz ograniczeń systemu ADS-B omówionych w~podrozdziale~\ref{sec:adsb}. Przed ich sformułowaniem określono, kto i~w~jaki sposób korzysta ze stacji, za pomocą diagramu przypadków użycia w~notacji UML~2, przedstawionego na rysunku~\ref{rys:przypadki_uzycia}. Użytkownikiem danych jest osoba lub program, np.\ algorytm wykrywania statków powietrznych, który odbiera komunikaty w~trakcie pracy stacji albo korzysta z~zapisanych sesji po zakończeniu pomiarów.
 
 \begin{figure}[!htb]
 \centering
@@ -61,11 +59,11 @@ Przed sformułowaniem wymagań określono, kto i~w~jaki sposób korzysta ze stac
 \draw[zawiera] (pu2.south -| pu3.north) -- node[etyk, right=1pt] {«include»} (pu3.north);
 \draw[zawiera] (9.0,3.68) -- node[etyk, left=1pt, pos=0.45] {«include»} (9.0,0.70);
 \end{tikzpicture}
-\caption{Diagram przypadków użycia stacji bazowej w~notacji UML~2. Prostokąt oznacza granicę systemu, elipsy oznaczają przypadki użycia wraz z~identyfikatorami, a~postacie ludzi oznaczają aktorów. Linia ciągła łączy aktora z~przypadkiem użycia, w~którym uczestniczy. Strzałka przerywana «include» prowadzi od przypadku podstawowego do przypadku, który jest zawsze wykonywany w~jego ramach.}
+\caption{Diagram przypadków użycia stacji bazowej w~notacji UML~2; prostokąt oznacza granicę systemu, elipsy przypadki użycia, a~postacie aktorów; strzałka «include» prowadzi do przypadku zawsze wykonywanego w~ramach przypadku podstawowego}
 \label{rys:przypadki_uzycia}
 \end{figure}
 
-Uruchomienie stacji (PU-1) zawsze obejmuje rozpoczęcie rejestracji sesji pomiarowej (PU-2), a~ta z~kolei zawsze obejmuje odbiór i~dekodowanie wiadomości ADS-B (PU-3) oraz wyznaczanie pozycji i~czasu stacji (PU-8). Zależności te oznaczono na rysunku relacją «include». Rejestracja sesji pomiarowej jest najważniejszym przypadkiem użycia, ponieważ jej wynikiem są dane referencyjne. Z~tego powodu opisano ją szczegółowo w~tabeli~\ref{tab:pu_rejestracja}, wraz ze scenariuszami alternatywnymi i~scenariuszami wyjątków. Na podstawie diagramu i~opisu scenariuszy sformułowano wymagania przedstawione w~kolejnych punktach.
+Uruchomienie stacji (PU-1) zawsze obejmuje rozpoczęcie rejestracji sesji pomiarowej (PU-2), a~ta z~kolei zawsze obejmuje odbiór i~dekodowanie wiadomości ADS-B (PU-3) oraz wyznaczanie pozycji i~czasu stacji (PU-8). Rejestracja sesji pomiarowej jest najważniejszym przypadkiem użycia, ponieważ jej wynikiem są dane referencyjne. Z~tego powodu opisano ją szczegółowo w~tabeli~\ref{tab:pu_rejestracja}.
 
 \begin{table}[!htb]
   \centering
@@ -109,12 +107,12 @@ Uruchomienie stacji (PU-1) zawsze obejmuje rozpoczęcie rejestracji sesji pomiar
   \end{tabular}
 \end{table}
 
-Każdemu wymaganiu nadano identyfikator złożony z~liter określających grupę oraz numeru: WF oznacza wymagania funkcjonalne, WN pozafunkcjonalne, a~WR wymagania wynikające z~zastosowania danych jako referencyjnych. W~tabelach podano również planowany sposób weryfikacji każdego wymagania. Test oznacza sprawdzenie działania funkcji dla danych wejściowych o~znanym wyniku, pomiar wyznaczenie wartości liczbowej i~porównanie jej z~progiem, a~inspekcja sprawdzenie konfiguracji, kodu lub zapisanych plików. Identyfikatory wykorzystano w~rozdziałach~\ref{chap:sprzet} i~\ref{chap:oprogramowanie} do wskazania sposobu realizacji wymagań, a~w~rozdziale~\ref{chap:badania} do opisu ich weryfikacji.
+Każdemu wymaganiu nadano identyfikator złożony z~liter określających grupę oraz numeru: WF oznacza wymagania funkcjonalne, WN pozafunkcjonalne, a~WR wymagania wynikające z~zastosowania danych jako referencyjnych. W~tabelach podano również sposób weryfikacji: test (działanie dla danych o~znanym wyniku), pomiar (porównanie wartości liczbowej z~progiem) albo inspekcję (sprawdzenie konfiguracji, kodu lub plików). Identyfikatory wykorzystano w~rozdziałach od~\ref{chap:sprzet} do~\ref{chap:badania} do wskazania realizacji i~weryfikacji wymagań.
 
 \subsection{Wymagania funkcjonalne}
 \label{sec:wymagania_funkcjonalne}
 
-Wymagania funkcjonalne określają usługi, które stacja bazowa udostępnia. Zestawiono je w~tabeli~\ref{tab:wf}. Wymagania od WF-1 do WF-5 dotyczą akwizycji i~przetwarzania danych, czyli drogi od sygnału radiowego do położenia statku powietrznego względem stacji. Wymagania WF-6 i~WF-7 opisują sposób udostępniania i~utrwalania wyników, a~wymagania od WF-8 do WF-10 obsługę stacji przez operatora.
+Wymagania funkcjonalne, określające usługi udostępniane przez stację bazową, zestawiono w~tabeli~\ref{tab:wf}.
 
 \begin{table}[!htb]
   \centering
@@ -139,12 +137,12 @@ Wymagania funkcjonalne określają usługi, które stacja bazowa udostępnia. Ze
   \end{tabular}
 \end{table}
 
-Wymaganie WF-3 wynika bezpośrednio z~opisu tematu, który przewiduje generowanie danych referencyjnych w~czasie rzeczywistym. Wyniki mają być dostępne dla innych węzłów ROS~2 już w~trakcie pracy stacji, a~nie dopiero po przetworzeniu zapisanej sesji. Wymaganie WF-5 łączy pozycję statku powietrznego z~pozycją stacji. Azymut i~kąt elewacji określają kierunek, w~którym statek powietrzny jest widoczny z~miejsca ustawienia stacji, a~więc wielkości potrzebne do wskazania go na obrazie z~kamery. Wymaganie WF-6 dotyczy formy wyników: przetworzone dane mają mieć postać komunikatów o~zdefiniowanych polach i~jednostkach, a~nie tekstu wymagającego dalszej analizy. Szczegóły tematów i~komunikatów przedstawiono w~podrozdziale~\ref{sec:tematy}.
+Wymaganie WF-3 wynika bezpośrednio z~opisu tematu, który przewiduje generowanie danych referencyjnych w~czasie rzeczywistym. Wyniki mają być dostępne dla innych węzłów ROS~2 już w~trakcie pracy stacji, a~nie dopiero po przetworzeniu zapisanej sesji. Wymaganie WF-5 łączy pozycję statku powietrznego z~pozycją stacji. Azymut i~kąt elewacji określają kierunek, w~którym statek powietrzny jest widoczny z~miejsca ustawienia stacji, a~więc wielkości potrzebne do wskazania go na obrazie z~kamery. Wymaganie WF-6 oznacza, że przetworzone dane mają postać komunikatów o~zdefiniowanych polach i~jednostkach, a~nie tekstu wymagającego dalszej analizy.
 
 \subsection{Wymagania pozafunkcjonalne}
 \label{sec:wymagania_pozafunkcjonalne}
 
-Wymagania pozafunkcjonalne określają warunki, w~jakich stacja ma realizować swoje funkcje. Zestawiono je w~tabeli~\ref{tab:wn}. Większość z~nich wynika z~pracy w~warunkach polowych, czyli bez sieci energetycznej, bez dostępu do internetu i~bez stałej obecności operatora przy stacji.
+Wymagania pozafunkcjonalne zestawiono w~tabeli~\ref{tab:wn}. Większość z~nich wynika z~pracy w~warunkach polowych, czyli bez sieci energetycznej, bez dostępu do internetu i~bez stałej obecności operatora.
 
 \begin{table}[!htb]
   \centering
@@ -168,12 +166,12 @@ Wymagania pozafunkcjonalne określają warunki, w~jakich stacja ma realizować s
 
 Minimalny czas pracy w~wymaganiu WN-1 przyjęto tak, aby jedno naładowanie akumulatora wystarczało na cały dzień pomiarów, obejmujący np.\ sesję dzienną i~wieczorną w~tym samym miejscu. Wymagania WN-2 i~WN-3 wynikają z~tego, że w~terenie stacja nie ma dostępu do sieci, a~operator nie dysponuje monitorem ani klawiaturą. Wymaganie WN-3 ma również znaczenie dla prywatności: zapisane dane zawierają dokładną pozycję stacji, dlatego pozostają w~jej pamięci, inaczej niż w~sieciach odbiorników opisanych w~podrozdziale~\ref{sec:istniejace}.
 
-Próg w~wymaganiu WN-4 dobrano z~dużym zapasem. Przy kilkudziesięciu ramkach odbieranych w~ciągu sekundy średni odstęp między kolejnymi ramkami wynosi kilkanaście milisekund. Czas przetwarzania nie dłuższy niż \SI{1}{ms} pozostawia więc moc obliczeniową dla pozostałych węzłów, wyświetlacza i~rejestracji danych. Wymaganie WN-5 uwzględnia to, że akumulator może zostać rozładowany lub odłączony bez ostrzeżenia, a~wtedy system nie ma możliwości poprawnego zamknięcia plików. Próg temperatury w~wymaganiu WN-6 odpowiada temperaturze, przy której oprogramowanie układowe komputera Raspberry Pi~4B zaczyna obniżać częstotliwość taktowania procesora~\cite{rpi_thermal}. Obniżenie taktowania mogłoby naruszyć wymaganie WN-4. Wymaganie WN-7 pozwala odtworzyć identyczne środowisko na innym egzemplarzu komputera, a~wybór wersji z~długoterminowym wsparciem zapewnia aktualizacje przez cały okres użytkowania stacji.
+Próg w~wymaganiu WN-4 dobrano z~dużym zapasem. Przy kilkudziesięciu ramkach odbieranych w~ciągu sekundy średni odstęp między kolejnymi ramkami wynosi kilkanaście milisekund. Wymaganie WN-5 uwzględnia to, że akumulator może zostać rozładowany lub odłączony bez ostrzeżenia, a~wtedy system nie zamyka poprawnie plików. Próg temperatury w~wymaganiu WN-6 odpowiada temperaturze, przy której oprogramowanie układowe komputera Raspberry Pi~4B zaczyna obniżać częstotliwość taktowania procesora~\cite{rpi_thermal}. Obniżenie taktowania mogłoby naruszyć wymaganie WN-4. Wymaganie WN-7 pozwala odtworzyć identyczne środowisko na innym egzemplarzu komputera.
 
 \subsection{Wymagania dotyczące danych referencyjnych}
 \label{sec:wymagania_referencja}
 
-Dane referencyjne muszą pozwolić stwierdzić, gdzie względem stacji znajdował się dany statek powietrzny w~określonej chwili. Odpowiedź na to pytanie wymaga trzech informacji: dokładnego czasu, znanej pozycji stacji oraz wiarygodnej pozycji statku powietrznego. Wymagania dotyczące każdej z~nich zestawiono w~tabeli~\ref{tab:wr}.
+Dane referencyjne muszą pozwolić stwierdzić, gdzie względem stacji znajdował się statek powietrzny w~określonej chwili. Wymaga to dokładnego czasu, znanej pozycji stacji oraz wiarygodnej pozycji statku powietrznego. Odpowiednie wymagania zestawiono w~tabeli~\ref{tab:wr}.
 
 \begin{table}[!htb]
   \centering
@@ -193,22 +191,21 @@ Dane referencyjne muszą pozwolić stwierdzić, gdzie względem stacji znajdowa�
   \end{tabular}
 \end{table}
 
-Wymaganie WR-1 ma największy wpływ na przydatność danych. Komputer Raspberry Pi nie ma zegara podtrzymywanego bateryjnie, a~w~terenie nie może synchronizować czasu przez internet. Jego zegar może więc różnić się od czasu UTC o~nieznaną, nawet bardzo dużą wartość, która przenosi się na znaczniki czasu wszystkich zapisanych danych. Statek powietrzny lecący z~prędkością \SI{230}{m/s} pokonuje w~ciągu \SI{0.1}{s} około \SI{23}{m}, dlatego przyjęty próg odpowiada błędowi położenia porównywalnemu z~wymaganą dokładnością pozycji. Sposób wyznaczania przesunięcia zegara omówiono w~podrozdziale~\ref{sec:model}. Wymaganie WR-2 wynika z~tego, że stacja jest przenośna, a~jej pozycja zmienia się między sesjami i~nie może zostać wpisana na stałe.
+Wymaganie WR-1 ma największy wpływ na przydatność danych. W~terenie zegar komputera nie jest synchronizowany przez internet i~może różnić się od czasu UTC o~nieznaną wartość, która przenosi się na znaczniki czasu wszystkich zapisanych danych. Statek powietrzny lecący z~prędkością \SI{230}{m/s} pokonuje w~ciągu \SI{0.1}{s} około \SI{23}{m}, dlatego przyjęty próg odpowiada błędowi położenia porównywalnemu z~wymaganą dokładnością pozycji. Sposób wyznaczania przesunięcia zegara omówiono w~podrozdziale~\ref{sec:model}. Wymaganie WR-2 wynika z~tego, że stacja jest przenośna, a~jej pozycja zmienia się między sesjami i~nie może zostać wpisana na stałe.
 
-Wymaganie WR-3 zabezpiecza dane przed błędami przetwarzania. Jeżeli błąd w~wyznaczaniu pozycji lub czasu zostanie wykryty dopiero po pomiarach, zapisane surowe dane pozwalają przetworzyć sesję ponownie, bez powtarzania pomiarów w~terenie. Zapis wiadomości z~niezależnego dekodera umożliwia ponadto porównanie wyników przetwarzania z~innym źródłem.
+Wymaganie WR-3 zabezpiecza dane przed błędami przetwarzania. Jeżeli błąd w~wyznaczaniu pozycji lub czasu zostanie wykryty dopiero po pomiarach, zapisane surowe dane pozwalają przetworzyć sesję ponownie, bez powtarzania pomiarów w~terenie. Zapis wiadomości z~niezależnego dekodera umożliwia porównanie z~nim wyników przetwarzania.
 
-Wymagania WR-4 i~WR-5 wynikają z~ograniczeń systemu ADS-B opisanych w~podrozdziale~\ref{sec:adsb}. Część ramek jest uszkadzana lub tracona, a~pojedyncza wiadomość o~pozycji nie wskazuje jednoznacznie strefy kodowania CPR (podrozdział~\ref{sec:cpr}). Odebranej pozycji nie można więc przyjąć jako danych referencyjnych bez sprawdzenia jej zgodności z~innymi informacjami. Próg \SI{10}{m} w~wymaganiu WR-5 przyjęto jako dwukrotność rozdzielczości kodowania CPR, która wynosi około \SI{5}{m}. Wykrywanie celowo fałszowanych wiadomości wykracza poza zakres pracy.
+Wymagania WR-4 i~WR-5 wynikają z~ograniczeń systemu ADS-B opisanych w~podrozdziale~\ref{sec:adsb}. Część ramek jest uszkadzana lub tracona, a~pojedyncza wiadomość o~pozycji nie wskazuje jednoznacznie strefy kodowania CPR (podrozdział~\ref{sec:cpr}). Odebranej pozycji nie można więc przyjąć jako danych referencyjnych bez sprawdzenia jej zgodności z~innymi informacjami. Próg \SI{10}{m} w~wymaganiu WR-5 przyjęto jako dwukrotność rozdzielczości kodowania CPR, która wynosi około \SI{5}{m}. Wykrywanie celowo fałszowanych wiadomości wykracza poza zakres pracy. Rozwiązania przedstawione w~podrozdziale~\ref{sec:istniejace} nie spełniają łącznie wymagań WN-3, WR-1 i~WR-2, co uzasadnia zaprojektowanie własnej stacji bazowej.
 
-Rozwiązania przedstawione w~podrozdziale~\ref{sec:istniejace} spełniają wymagania dotyczące odbioru i~dekodowania wiadomości ADS-B, lecz nie spełniają łącznie wymagań WN-3, WR-1 i~WR-2. Sieci odbiorników wymagają dostępu do internetu, a~odbiorniki hobbystyczne zwykle nie korzystają z~własnego odbiornika GNSS do wyznaczania czasu i~pozycji stacji. Spełnienie wszystkich wymagań wymagało zatem zaprojektowania własnej stacji bazowej, której architekturę przedstawiono w~kolejnym podrozdziale.
 \section{Architektura systemu}
 \label{sec:architektura}
 
-W~podrozdziale przedstawiono architekturę stacji bazowej, czyli podział stacji na elementy oraz sposób ich współpracy. Omówiono najpierw architekturę sprzętową, obejmującą urządzenia wchodzące w~skład stacji i~interfejsy, którymi są połączone, a~następnie architekturę programową, obejmującą podział zadań między programy i~drogę danych od odbiornika radiowego do zapisu w~pamięci stacji. Przy decyzjach projektowych wskazano wymagania z~podrozdziału~\ref{sec:wymagania}, z~których one wynikają. Dobór konkretnych podzespołów uzasadniono w~rozdziale~\ref{chap:sprzet}, a~implementację oprogramowania opisano w~rozdziale~\ref{chap:oprogramowanie}.
+W~podrozdziale przedstawiono podział stacji bazowej na urządzenia i~programy oraz drogę danych od odbiornika radiowego do zapisu w~pamięci stacji. Przy decyzjach projektowych wskazano wymagania, z~których one wynikają.
 
 \subsection{Architektura sprzętowa}
 \label{sec:architektura_sprzet}
 
-Schemat blokowy warstwy sprzętowej przedstawiono na rysunku~\ref{rys:sprzet}. Centralnym elementem stacji jest komputer jednopłytkowy Raspberry Pi~4B, który wykonuje całe przetwarzanie danych. Do jego portu USB dołączono odbiornik SDR z~anteną dipolową przeznaczoną do odbioru sygnałów o~częstotliwości \SI{1090}{\mega\hertz}. Odbiornik przekazuje do komputera próbki sygnału, z~których ramki Mode~S są odtwarzane programowo, zgodnie z~zasadą opisaną w~podrozdziale~\ref{sec:sdr}. Moduł odbiornika GPS z~własną anteną połączono z~interfejsem szeregowym UART. Moduł przesyła co sekundę kilka zdań NMEA o~długości do 82 znaków. Przy 10 bitach na znak daje to nie więcej niż kilka tysięcy bitów na sekundę, czyli mniej niż przepustowość łącza wynosząca \SI{9600}{bit/s}.
+Schemat blokowy warstwy sprzętowej przedstawiono na rysunku~\ref{rys:sprzet}. Centralnym elementem stacji jest komputer jednopłytkowy Raspberry Pi~4B, który wykonuje całe przetwarzanie danych. Do jego portu USB dołączono odbiornik SDR z~anteną dipolową przeznaczoną do odbioru sygnałów o~częstotliwości \SI{1090}{\mega\hertz}. Odbiornik przekazuje do komputera próbki sygnału, z~których ramki Mode~S są odtwarzane programowo, zgodnie z~zasadą opisaną w~podrozdziale~\ref{sec:sdr}. Moduł odbiornika GPS z~własną anteną połączono z~interfejsem szeregowym UART.
 
 \begin{figure}[!htb]
 \centering
@@ -271,9 +268,7 @@ Schemat blokowy warstwy sprzętowej przedstawiono na rysunku~\ref{rys:sprzet}. C
 \label{rys:sprzet}
 \end{figure}
 
-Stacja nie wymaga monitora, klawiatury ani połączenia sieciowego (WN-2), dlatego do jej obsługi przewidziano trzy proste elementy połączone z~wyprowadzeniami GPIO. Wyświetlacz TFT, sterowany przez magistralę SPI, pokazuje śledzone statki powietrzne i~stan stacji (WF-8). Przycisk zasilania pozwala zamknąć system z~poprawnym zakończeniem zapisu, a~dioda stanu sygnalizuje, czy system jeszcze pracuje (WF-10). Gaśnięcie diody informuje operatora, że zasilanie można już bezpiecznie odłączyć. Przycisk połączono z~wyprowadzeniem GPIO3, ponieważ zwarcie tego wyprowadzenia z~masą wybudza zatrzymany komputer Raspberry Pi. Ten sam przycisk służy więc zarówno do wyłączania, jak i~do ponownego uruchamiania stacji.
-
-Stacja jest zasilana z~powerbanka przez złącze USB-C o~napięciu \SI{5}{V} (WN-1). System operacyjny, oprogramowanie i~zapisywane dane znajdują się w~pamięci USB o~pojemności \SI{64}{GB} (WF-7). Komputer do analizy nie jest potrzebny w~trakcie pomiarów (WN-3). Łączy się go ze stacją przez sieć Wi-Fi tylko w~celu konfiguracji, podglądu komunikatów na bieżąco lub skopiowania zapisanych sesji. Wszystkie elementy umieszczono we wspólnej obudowie, opisanej w~podrozdziale~\ref{sec:zasilanie}.
+Stacja nie wymaga monitora, klawiatury ani połączenia sieciowego (WN-2), dlatego do jej obsługi przewidziano trzy elementy połączone z~wyprowadzeniami GPIO. Wyświetlacz TFT pokazuje śledzone statki powietrzne i~stan stacji (WF-8). Przycisk zasilania pozwala zamknąć system z~poprawnym zakończeniem zapisu, a~zgaśnięcie diody stanu informuje, że zasilanie można bezpiecznie odłączyć (WF-10). Stacja jest zasilana z~powerbanka (WN-1), a~system i~zapisywane dane znajdują się w~pamięci USB (WF-7). Komputer do analizy nie jest potrzebny w~trakcie pomiarów (WN-3). Łączy się go ze stacją przez sieć Wi-Fi tylko w~celu konfiguracji, podglądu komunikatów lub skopiowania zapisanych sesji. Wykonanie warstwy sprzętowej opisano w~rozdziale~\ref{chap:sprzet}.
 
 \subsection{Architektura programowa}
 \label{sec:architektura_program}
@@ -367,22 +362,20 @@ Podział zadań między program dump1090 a~węzły ROS~2 przyjęto tak, aby wyko
         label={[etyk, anchor=north, text width=25mm]south:Ubuntu na RPi\\(poza kontenerem)}] (gosp) {};
 \end{scope}
 \end{tikzpicture}
-\caption{Graf obliczeniowy ROS~2 stacji bazowej. Prostokąty zaokrąglone oznaczają węzły, prostokąty o~ostrych narożnikach tematy wraz z~typem komunikatu zapisanym kursywą, a~szare prostokąty źródła danych w~systemie Ubuntu uruchomionym bezpośrednio na komputerze Raspberry Pi, poza kontenerem. Strzałka ciągła prowadzi od wydawcy do subskrybenta. Prostokąt przerywany oznacza moduł Pythona \texttt{adsb\_decoder.py}, który nie jest węzłem ROS~2, a~przerywana strzałka «import» jego wykorzystanie przez węzeł \texttt{decoder\_node}. Ramka przerywana obejmuje tematy rejestrowane przez rosbag2, a~ramki kropkowane elementy uruchamiane w~kontenerze Docker i~poza nim.}
+\caption{Graf obliczeniowy ROS~2 stacji bazowej; prostokąty zaokrąglone oznaczają węzły, prostokąty o~ostrych narożnikach tematy z~typem komunikatu, a~szare prostokąty źródła danych poza kontenerem; strzałka prowadzi od wydawcy do subskrybenta; ramka przerywana obejmuje tematy rejestrowane przez rosbag2}
 \label{rys:graf_ros}
 \end{figure}
 
-Przepływ danych w~środowisku ROS~2 pokazano na rysunku~\ref{rys:graf_ros}. Każdy węzeł ma jedno, wyraźnie określone zadanie, a~dane między węzłami są przekazywane wyłącznie przez tematy. Węzeł \texttt{sdr\_radar\_node} odbiera od programu dump1090 wiadomości SBS oraz surowe ramki i~publikuje je w~dwóch osobnych tematach. Węzeł \texttt{gps\_node} odczytuje zdania NMEA z~odbiornika GPS i~publikuje osobno pozycję stacji oraz czas GPS. Węzeł \texttt{power\_monitor\_node} odczytuje temperaturę procesora oraz informację o~zbyt niskim napięciu zasilania (WF-9). Węzeł \texttt{decoder\_node} subskrybuje ramki, pozycję stacji i~czas GPS, a~wyznaczony stan statków powietrznych publikuje w~temacie \texttt{/aircraft/state}. Do dekodowania ramek wykorzystuje moduł \texttt{adsb\_decoder.py}, który nie zależy od bibliotek ROS~2 i~może być testowany niezależnie. Węzeł \texttt{display\_node} subskrybuje stan statków powietrznych, pozycję stacji oraz tematy z~informacjami o~komputerze i~wyświetla je na ekranie TFT.
+Przepływ danych w~środowisku ROS~2 pokazano na rysunku~\ref{rys:graf_ros}. Każdy węzeł ma jedno, wyraźnie określone zadanie, a~dane między węzłami są przekazywane wyłącznie przez tematy. Węzeł \texttt{decoder\_node} korzysta z~modułu \texttt{adsb\_decoder.py}, który nie zależy od bibliotek ROS~2 i~może być testowany niezależnie. Implementację węzłów opisano w~rozdziale~\ref{chap:oprogramowanie}.
 
 Rozdzielenie zadań między węzły ma trzy zalety. Błąd w~jednym węźle, np.\ utrata połączenia z~programem dump1090, nie zatrzymuje pozostałych węzłów ani zapisu danych. Każdy strumień danych trafia do osobnego tematu, dzięki czemu można go zapisać i~analizować niezależnie od pozostałych. Nowy odbiorca danych, np.\ węzeł obsługi kamery, może subskrybować istniejące tematy bez zmian w~oprogramowaniu stacji (WF-6). Kontener korzysta bezpośrednio z~interfejsów sieciowych komputera, dlatego tematy są dostępne również dla komputera do analizy dołączonego do tej samej sieci.
 
-Wszystkie tematy zapisuje rejestrator rosbag2 w~plikach MCAP. Zapisywane są zarówno dane surowe, czyli ramki, wiadomości SBS i~czas GPS, jak i~wyniki przetwarzania. Dane referencyjne są więc dostępne na bieżąco w~temacie \texttt{/aircraft/state} (WF-3), a~jednocześnie całą sesję można przetworzyć ponownie po zakończeniu pomiarów (WR-3). Rejestrator rozpoczyna nowy plik co \SI{10}{min}, co ogranicza ilość danych traconych po nagłym odcięciu zasilania (WN-5).
-
-Wszystkie komunikaty otrzymują znaczniki czasu zegara systemowego komputera w~chwili ich utworzenia. W~terenie zegar ten nie jest synchronizowany przez internet, dlatego węzeł \texttt{decoder\_node} na bieżąco wyznacza jego przesunięcie względem czasu GPS i~publikuje wyniki ze znacznikami czasu w~skali UTC (WR-1). Sposób wyznaczania przesunięcia przedstawiono w~podrozdziale~\ref{sec:model}. Nazwy, typy i~zawartość tematów pokazanych na rysunku~\ref{rys:graf_ros} omówiono w~kolejnym podrozdziale.
+Wszystkie tematy zapisuje rejestrator rosbag2 w~plikach MCAP, zarówno dane surowe, czyli ramki, wiadomości SBS i~czas GPS, jak i~wyniki przetwarzania. Dane referencyjne są więc dostępne na bieżąco (WF-3), a~całą sesję można przetworzyć ponownie po zakończeniu pomiarów (WR-3). Nowy plik rozpoczyna się co \SI{10}{min}, co ogranicza ilość danych traconych po nagłym odcięciu zasilania (WN-5). Znaczniki czasu wyników węzeł \texttt{decoder\_node} wyraża w~skali UTC (WR-1) w~sposób opisany w~podrozdziale~\ref{sec:model_czasu}.
 
 \section{Tematy i~komunikaty}
 \label{sec:tematy}
 
-W~podrozdziale opisano tematy i~komunikaty, za pomocą których stacja udostępnia dane: ich nazwy, typy i~częstotliwość publikowania oraz budowę własnego komunikatu \texttt{AircraftState}. Tematy publikowane przez stację tworzą jej interfejs. Za ich pośrednictwem dane otrzymują węzeł wyświetlacza, rejestrator rosbag2 oraz dowolny program zewnętrzny. Tematy zestawiono w~tabeli~\ref{tab:tematy}. Ich nazwy pogrupowano według źródła danych w~trzech przestrzeniach nazw: \texttt{/aircraft} dla danych o~statkach powietrznych, \texttt{/gps} dla danych z~odbiornika GPS i~\texttt{/system} dla stanu komputera.
+Tematy publikowane przez stację tworzą jej interfejs, z~którego korzystają węzeł wyświetlacza, rejestrator rosbag2 i~dowolny program zewnętrzny. Tematy zestawiono w~tabeli~\ref{tab:tematy}. Ich nazwy pogrupowano według źródła danych w~trzech przestrzeniach nazw: \texttt{/aircraft} dla danych o~statkach powietrznych, \texttt{/gps} dla danych z~odbiornika GPS i~\texttt{/system} dla stanu komputera.
 
 \begin{table}[!htb]
   \centering
@@ -395,7 +388,7 @@ W~podrozdziale opisano tematy i~komunikaty, za pomocą których stacja udostępn
     \midrule
     \texttt{/aircraft/raw}         & \texttt{std\_msgs/String}             & zależna od ruchu & linia SBS z~dekodera dump1090 \\
     \texttt{/aircraft/frames}      & \texttt{std\_msgs/String}             & zależna od ruchu & surowa ramka Mode~S w~formacie AVR \\
-    \texttt{/aircraft/state}       & \texttt{aircraft\_interfaces/ AircraftState} & po każdej ramce DF17 zmieniającej stan & stan statku powietrznego i~jego położenie względem stacji \\
+    \texttt{/aircraft/state}       & \texttt{aircraft\_interfaces/ AircraftState} & po każdej ramce DF17 & stan statku powietrznego i~jego położenie względem stacji \\
     \texttt{/gps/fix}              & \texttt{sensor\_msgs/NavSatFix}       & \SI{1}{Hz} & pozycja stacji, wysokość nad elipsoidą WGS-84 \\
     \texttt{/gps/time\_ref}        & \texttt{sensor\_msgs/ TimeReference}  & \SI{1}{Hz} & czas UTC z~odbiornika GPS i~wskazanie zegara komputera \\
     \texttt{/system/ undervoltage} & \texttt{std\_msgs/Bool}               & \SI{1}{Hz} & sygnalizacja zbyt niskiego napięcia zasilania \\
@@ -406,9 +399,7 @@ W~podrozdziale opisano tematy i~komunikaty, za pomocą których stacja udostępn
 
 Tam, gdzie było to możliwe, zastosowano standardowe typy komunikatów z~pakietów \texttt{std\_msgs} i~\texttt{sensor\_msgs}. Rozpoznają je narzędzia ROS~2 oraz programy innych autorów, dlatego z~danych można korzystać bez znajomości oprogramowania stacji. Pozycję stacji publikuje się w~komunikacie \texttt{NavSatFix}, przeznaczonym dla odbiorników nawigacji satelitarnej. Czas GPS publikuje się w~komunikacie \texttt{TimeReference}, który zawiera dwa znaczniki czasu: czas z~zewnętrznego źródła w~polu \texttt{time\_ref} oraz wskazanie zegara komputera w~chwili odczytu zdania NMEA w~polu \texttt{header.stamp}. Każdy komunikat tego tematu jest więc jednym pomiarem przesunięcia zegara komputera, wykorzystywanym w~modelu czasu (podrozdział~\ref{sec:model}).
 
-Ramki i~wiadomości SBS są publikowane jako tekst, w~postaci otrzymanej od programu dump1090. Ramki zapisane bez zmian można w~dowolnej chwili zdekodować ponownie, także innym programem, co realizuje wymaganie WR-3. Tekstowa postać wiadomości SBS wymagałaby jednak dalszej analizy od każdego odbiorcy. Wyniki przetwarzania publikowane są więc we własnym typie komunikatu, opisanym w~dalszej części podrozdziału.
-
-Komunikaty z~odbiornika GPS i~o~stanie komputera są publikowane raz na sekundę. Liczba ramek i~wiadomości SBS w~ciągu sekundy zależy od natężenia ruchu lotniczego i~warunków odbioru, dlatego nie podano jej w~tabeli. Wartości zmierzone w~sesjach pomiarowych przedstawiono w~rozdziale~\ref{chap:badania}. Wszystkie tematy korzystają z~profilu QoS z~niezawodnym dostarczaniem komunikatów i~historią ograniczoną do ostatnich komunikatów (podrozdział~\ref{sec:ros2}). Kolejkę subskrypcji ramek w~węźle \texttt{decoder\_node} wydłużono do 100 komunikatów, aby chwilowe spowolnienie przetwarzania przy dużym ruchu nie powodowało pomijania ramek.
+Ramki i~wiadomości SBS są publikowane jako tekst, w~postaci otrzymanej od programu dump1090, dzięki czemu można je w~dowolnej chwili zdekodować ponownie (WR-3). Liczba ramek w~ciągu sekundy zależy od natężenia ruchu lotniczego, a~wartości zmierzone w~sesjach pomiarowych przedstawiono w~rozdziale~\ref{chap:badania}. Wszystkie tematy korzystają z~profilu QoS z~niezawodnym dostarczaniem komunikatów i~historią ograniczoną do ostatnich komunikatów (podrozdział~\ref{sec:ros2}). Kolejkę subskrypcji ramek w~węźle \texttt{decoder\_node} wydłużono do 100 komunikatów, aby chwilowe spowolnienie przetwarzania przy dużym ruchu nie powodowało pomijania ramek.
 
 Stan statków powietrznych publikowany jest w~temacie \texttt{/aircraft/state} w~komunikacie \texttt{AircraftState}, zdefiniowanym w~osobnym pakiecie \texttt{aircraft\_interfaces}. Pola komunikatu zestawiono w~tabeli~\ref{tab:aircraftstate}, która pełni funkcję słownika danych. Przy projektowaniu komunikatu przyjęto następujące zasady:
 \begin{itemize}
@@ -428,7 +419,7 @@ Stan statków powietrznych publikowany jest w~temacie \texttt{/aircraft/state} w
     \toprule
     Pole & Typ & Jedn. & Opis \\
     \midrule
-    \texttt{header.stamp}     & \texttt{Time}    & --  & chwila odebrania ostatniej ramki, która zmieniła stan \\
+    \texttt{header.stamp}     & \texttt{Time}    & --  & chwila odebrania ostatniej ramki DF17 \\
     \texttt{header.frame\_id} & \texttt{string}  & --  & \texttt{gps\_link}, czyli położenie anteny odbiornika GPS stacji \\
     \texttt{time\_source}     & \texttt{uint8}   & --  & źródło znaczników czasu: 0 zegar komputera bez korekty, 1 czas UTC wyznaczony z~GPS \\
     \texttt{clock\_offset}    & \texttt{float64} & s   & przesunięcie dodane do wskazania zegara komputera \\
@@ -452,19 +443,19 @@ Stan statków powietrznych publikowany jest w~temacie \texttt{/aircraft/state} w
   \end{tabular}
 \end{table}
 
-Komunikat jest publikowany po każdej ramce DF17, która zmieniła stan statku powietrznego, np.\ po odebraniu jego prędkości lub znaku wywoławczego. Znacznik \texttt{header.stamp} określa chwilę odebrania tej ramki, a~znacznik \texttt{position\_stamp} chwilę odebrania ramki, z~której pochodzi pozycja. Rozróżnienie to ma znaczenie dla danych referencyjnych. Wiadomości o~pozycji są nadawane dwa razy na sekundę~\cite{sun2021}, więc pozycja w~komunikacie wysłanym po ramce z~prędkością może być starsza nawet o~około \SI{0.5}{s}. Przy prędkości \SI{230}{m/s} odpowiada to przesunięciu o~ponad \SI{100}{m}. Pozycję należy więc przypisywać chwili \texttt{position\_stamp}, a~nie chwili \texttt{header.stamp}.
+Komunikat jest publikowany po każdej ramce DF17 z~poprawną sumą CRC, np.\ po odebraniu prędkości lub znaku wywoławczego. Znacznik \texttt{header.stamp} określa chwilę odebrania tej ramki, a~znacznik \texttt{position\_stamp} chwilę odebrania ramki, z~której pochodzi pozycja. Rozróżnienie to ma znaczenie dla danych referencyjnych. Wiadomości o~pozycji są nadawane dwa razy na sekundę~\cite{sun2021}, więc pozycja w~komunikacie wysłanym po ramce z~prędkością może być starsza nawet o~około \SI{0.5}{s}. Przy prędkości \SI{230}{m/s} odpowiada to przesunięciu o~ponad \SI{100}{m}. Pozycję należy więc przypisywać chwili \texttt{position\_stamp}, a~nie chwili \texttt{header.stamp}.
 
-Pola \texttt{time\_source} i~\texttt{clock\_offset} informują, czy znaczniki czasu wyrażono już w~skali UTC i~o~jaką wartość poprawiono zegar komputera. Odbiorca może na tej podstawie pominąć komunikaty z~początku sesji, opublikowane przed odebraniem pierwszego czasu GPS (WR-1). Pole \texttt{position\_quality} realizuje wymaganie WR-4, ponieważ pozwala wybrać wyłącznie pozycje potwierdzone przez obie metody dekodowania. Pola od \texttt{ground\_distance} do \texttt{elevation} realizują wymaganie WF-5. Sposób wyznaczania znaczników czasu oraz położenia statku powietrznego względem stacji opisano w~kolejnym podrozdziale.
+Pola \texttt{time\_source} i~\texttt{clock\_offset} informują, czy znaczniki czasu wyrażono już w~skali UTC i~o~jaką wartość poprawiono zegar komputera. Odbiorca może na tej podstawie pominąć komunikaty z~początku sesji, opublikowane przed odebraniem pierwszego czasu GPS (WR-1). Pole \texttt{position\_quality} realizuje wymaganie WR-4, ponieważ pozwala wybrać wyłącznie pozycje potwierdzone przez obie metody dekodowania. Pola od \texttt{ground\_distance} do \texttt{elevation} realizują wymaganie WF-5.
 
 \section{Model wyznaczania danych referencyjnych}
 \label{sec:model}
 
-W~podrozdziale przedstawiono model obliczeniowy, według którego stacja bazowa wyznacza dane referencyjne. Omówiono model czasu, który pozwala wyrazić znaczniki czasu wyników w~skali UTC, oraz model geometryczny, który opisuje położenie statku powietrznego względem stacji. Podrozdział zamyka analiza dokładności danych referencyjnych, w~której oszacowano wpływ poszczególnych źródeł błędów i~przyjętych uproszczeń. Wyznaczanie pozycji statku powietrznego z~wiadomości ADS-B opisano w~podrozdziale~\ref{sec:cpr}, a~sposób oceny jej wiarygodności w~podrozdziale~\ref{sec:dekodowanie}.
+W~podrozdziale przedstawiono model czasu, który pozwala wyrazić znaczniki czasu wyników w~skali UTC, model geometryczny położenia statku powietrznego względem stacji oraz analizę dokładności danych referencyjnych. Wyznaczanie pozycji z~wiadomości ADS-B opisano w~podrozdziale~\ref{sec:cpr}, a~ocenę jej wiarygodności w~podrozdziale~\ref{sec:dekodowanie}.
 
 \subsection{Model czasu}
 \label{sec:model_czasu}
 
-Wszystkie komunikaty ROS~2 otrzymują znaczniki czasu zegara systemowego komputera. Niech $t$ oznacza wskazanie tego zegara, a~$\tau$ odpowiadający mu czas UTC. Zależność między nimi zapisano jako
+Znaczniki czasu komunikatów ROS~2 nadaje zegar systemowy komputera. Niech $t$ oznacza wskazanie tego zegara, a~$\tau$ odpowiadający mu czas UTC. Zależność między nimi zapisano jako
 \begin{equation}
   \tau = t + \delta,
   \label{eq:model_zegara}
@@ -474,7 +465,7 @@ Wszystkie komunikaty ROS~2 otrzymują znaczniki czasu zegara systemowego kompute
 \end{gdzie}
 Komputer Raspberry Pi nie ma zegara podtrzymywanego bateryjnie. Po uruchomieniu bez dostępu do internetu jego zegar startuje od ostatniego zapamiętanego wskazania, dlatego przesunięcie $\delta$ może wynosić nawet wiele dni.
 
-Do wyznaczenia przesunięcia służą komunikaty z~tematu \texttt{/gps/time\_ref}. Każdy z~nich zawiera czas UTC $\tau_k$ odczytany ze zdania RMC oraz wskazanie zegara $t_k$ w~chwili odczytu tego zdania przez węzeł \texttt{gps\_node}. Czas $\tau_k$ dotyczy początku sekundy, natomiast zdanie dociera do komputera później. Na opóźnienie składa się czas przygotowania zdania przez odbiornik, transmisja łączem szeregowym oraz oczekiwanie na odczyt portu, wykonywany co \SI{100}{ms}. Pojedynczy pomiar przesunięcia ma więc postać
+Do wyznaczenia przesunięcia służą komunikaty z~tematu \texttt{/gps/time\_ref}. Każdy z~nich zawiera czas UTC $\tau_k$ odczytany ze zdania RMC oraz wskazanie zegara $t_k$ w~chwili odczytu tego zdania przez węzeł \texttt{gps\_node}. Czas $\tau_k$ dotyczy początku sekundy, natomiast zdanie dociera do komputera później. Na opóźnienie składa się czas przygotowania zdania przez odbiornik, transmisja łączem szeregowym oraz oczekiwanie na odczyt portu, wykonywany co \SI{100}{ms}. Pojedynczy pomiar przesunięcia $\delta$ z~zależności~\eqref{eq:model_zegara} ma więc postać
 \begin{equation}
   \delta_k = \tau_k - t_k + d,
   \label{eq:offset_pomiar}
@@ -503,7 +494,7 @@ Mediana, inaczej niż średnia arytmetyczna, nie zmienia się istotnie pod wpły
   \item $\sigma_{\delta}$ -- odchylenie standardowe pomiarów przesunięcia, w~sekundach,
   \item $\bar{\delta}$ -- średnia arytmetyczna pomiarów w~oknie, w~sekundach.
 \end{gdzie}
-Wartość $\sigma_{\delta}$ jest miarą niepewności wyznaczonego przesunięcia i~porównuje się ją z~progiem wymagania WR-1. Czas UTC dowolnego zdarzenia, któremu zegar komputera przypisał znacznik $t$, wyznacza się ze wzoru
+Wartość $\sigma_{\delta}$ ze wzoru~\eqref{eq:offset_rozrzut} jest miarą niepewności wyznaczonego przesunięcia i~porównuje się ją z~progiem wymagania WR-1. Czas UTC dowolnego zdarzenia, któremu zegar komputera przypisał znacznik $t$, wyznacza się z~przesunięcia~\eqref{eq:offset_mediana} jako
 \begin{equation}
   \hat{\tau} = t + \hat{\delta}.
   \label{eq:korekta_czasu}
@@ -572,16 +563,12 @@ przy czym ujemne wartości azymutu powiększa się o~\ang{360}, aby $A$ należa�
 
 Układ ENU uwzględnia krzywiznę Ziemi. Statek powietrzny odległy o~$s$ od stacji znajduje się niżej względem płaszczyzny jej horyzontu niż wynikałoby to z~różnicy wysokości, w~przybliżeniu o~$s^2/(2R_{\mathrm{Z}})$. Dla $s = \SI{50}{km}$ różnica ta wynosi około \SI{196}{m}. Traktowanie odległości mierzonej po powierzchni Ziemi i~różnicy wysokości jak przyprostokątnych trójkąta prostokątnego zawyża więc kąt elewacji, co pokazano w~przykładzie w~dalszej części podrozdziału.
 
-Odległość $s$ mierzoną po powierzchni Ziemi oblicza się wzorem haversine, przybliżając Ziemię kulą o~promieniu $R_{\mathrm{Z}} = \SI{6371}{km}$:
+Odległość $s$ mierzoną po powierzchni Ziemi oblicza się wzorem haversine, przybliżając Ziemię kulą o~średnim promieniu $R_{\mathrm{Z}} = \SI{6371}{km}$:
 \begin{equation}
   s = 2 R_{\mathrm{Z}} \arcsin \sqrt{\sin^2\frac{\varphi - \varphi_{\mathrm{s}}}{2} + \cos\varphi_{\mathrm{s}} \cos\varphi \sin^2\frac{\lambda - \lambda_{\mathrm{s}}}{2}},
   \label{eq:haversine}
 \end{equation}
-\begin{gdzie}
-  \item $s$ -- odległość mierzona po powierzchni Ziemi, w~metrach,
-  \item $R_{\mathrm{Z}}$ -- średni promień Ziemi, w~metrach.
-\end{gdzie}
-Kąty we wzorze~\eqref{eq:haversine} wyraża się w~radianach. Odległość $s$ nie służy do wyznaczania kierunku, lecz do kontroli wiarygodności pozycji, tzn.\ sprawdzenia zasięgu odbioru, zgodności dwóch metod dekodowania i~skoków pozycji, oraz do analizy zasięgu stacji.
+w~którym kąty wyraża się w~radianach. Odległość $s$ nie służy do wyznaczania kierunku, lecz do kontroli wiarygodności pozycji, tzn.\ sprawdzenia zasięgu odbioru, zgodności dwóch metod dekodowania i~skoków pozycji, oraz do analizy zasięgu stacji.
 
 Przykładowo niech stacja znajduje się w~punkcie $\varphi_{\mathrm{s}} = \ang{50.0}$, $\lambda_{\mathrm{s}} = \ang{20.0}$ na wysokości $H = \SI{250}{m}$ nad poziomem morza. Przy odstępie geoidy od elipsoidy $N = \SI{40}{m}$ węzeł \texttt{gps\_node} publikuje wysokość $h_{\mathrm{s}} = \SI{290}{m}$. Statek powietrzny z~przykładu w~podrozdziale~\ref{sec:cpr} znajduje się w~punkcie $\varphi = \ang{50.3169}$, $\lambda = \ang{20.49795}$ na wysokości geometrycznej \SI{32800}{ft}, czyli $h = \SI{9997.4}{m}$. Ze wzorów~\eqref{eq:ecef}, \eqref{eq:enu} i~\eqref{eq:katy} otrzymuje się $\rho \approx \SI{51.06}{km}$, $A \approx \ang{45.08}$ i~$\varepsilon \approx \ang{10.74}$, a~ze wzoru~\eqref{eq:haversine} $s \approx \SI{50.00}{km}$. Pominięcie krzywizny Ziemi dałoby $\varepsilon \approx \ang{10.99}$, czyli kąt elewacji większy o~około \ang{0.25}.
 
@@ -597,7 +584,7 @@ Dokładność danych referencyjnych zależy od dokładności pozycji statku powi
   \item $\Delta\alpha$ -- błąd azymutu lub kąta elewacji, w~radianach,
   \item $\Delta x$ -- błąd położenia prostopadły do kierunku obserwacji, w~metrach.
 \end{gdzie}
-Błąd czasu $\Delta\tau$ przekłada się na błąd położenia $\Delta x = v\,\Delta\tau$, gdzie $v$ jest prędkością statku powietrznego. Oszacowania zestawiono w~tabeli~\ref{tab:budzet_bledow} dla prędkości $v = \SI{230}{m/s}$ i~odległości $\rho = \SI{10}{km}$, przy której \SI{1}{m} błędu położenia odpowiada około \ang{0.0057}. Statki powietrzne w~takiej odległości zajmują na obrazie z~kamery najwięcej pikseli, więc błąd kierunku jest dla nich najbardziej widoczny.
+Błąd czasu $\Delta\tau$ przekłada się na błąd położenia $\Delta x = v\,\Delta\tau$, gdzie $v$ jest prędkością statku powietrznego. Oszacowania zestawiono w~tabeli~\ref{tab:budzet_bledow} dla prędkości $v = \SI{230}{m/s}$ i~odległości $\rho = \SI{10}{km}$, przy której ze wzoru~\eqref{eq:blad_katowy} \SI{1}{m} błędu położenia odpowiada około \ang{0.0057}. Statki powietrzne w~takiej odległości zajmują na obrazie z~kamery najwięcej pikseli, więc błąd kierunku jest dla nich najbardziej widoczny.
 
 \begin{table}[!htb]
   \centering
@@ -622,13 +609,6 @@ Błąd czasu $\Delta\tau$ przekłada się na błąd położenia $\Delta x = v\,\
 
 Z~zestawienia wynika, że o~dokładności danych referencyjnych decydują przede wszystkim znaczniki czasu, a~nie dokładność samej pozycji. Nieskorygowany skok czasu odbiornika GPS daje błąd około stukrotnie większy niż rozdzielczość kodowania CPR. Uzasadnia to zapis surowych par czasu (WR-3), wykrywanie skoków przesunięcia oraz rozróżnienie znaczników \texttt{header.stamp} i~\texttt{position\_stamp}. Źródła niezwiązane z~czasem, z~wyjątkiem wysokości barometrycznej, powodują błąd kierunku nie większy niż \ang{0.25}. Przyjęty w~wymaganiu WR-1 próg \SI{0.1}{s} odpowiada błędowi kierunku tego samego rzędu co pozostałe źródła.
 
-Rozbieżność powierzchni odniesienia wysokości wykryto podczas opracowywania modelu. Pierwsza wersja węzła \texttt{gps\_node} publikowała w~temacie \texttt{/gps/fix} wysokość nad poziomem morza $H$, podczas gdy we wzorze~\eqref{eq:ecef} wymagana jest wysokość nad elipsoidą, do której odniesiona jest również wysokość geometryczna statków powietrznych~\cite{sun2021}. Wysokość stacji była przez to zaniżona o~odstęp $N$, wynoszący w~miejscu pomiarów około \SI{40}{m}, a~kąt elewacji zawyżony. Dla odległych statków powietrznych błąd ten jest pomijalny, a~dla odległości \SI{10}{km} wynosi około \ang{0.23}. W~obecnej wersji węzeł dodaje do wysokości $H$ odstęp $N$ odczytany ze zdania GGA. Jeżeli odbiornik nie poda odstępu, węzeł publikuje wysokość $H$ i~zgłasza ostrzeżenie w~dzienniku systemu. Sesje zarejestrowane przed tą zmianą zawierają wysokość nad poziomem morza i~przy ich przetwarzaniu należy ją poprawić o~odstęp $N$.
+Rozbieżność powierzchni odniesienia wysokości wykryto podczas opracowywania modelu. Pierwsza wersja węzła \texttt{gps\_node} publikowała wysokość nad poziomem morza $H$, co zawyżało kąt elewacji o~około \ang{0.23} dla odległości \SI{10}{km}. Obecnie węzeł dodaje do niej odstęp $N$ ze zdania GGA, a~sesje zarejestrowane przed tą zmianą należy poprawić o~ten odstęp przy przetwarzaniu.
 
-Oprócz źródeł wymienionych w~tabeli przyjęto następujące uproszczenia:
-\begin{itemize}
-  \item stacja jest nieruchoma w~trakcie sesji,
-  \item pozycję z~wiadomości ADS-B przypisuje się chwili odebrania ramki, z~pominięciem opóźnienia między wyznaczeniem pozycji na pokładzie a~nadaniem wiadomości,
-  \item czas propagacji sygnału radiowego pominięto, ponieważ dla odległości \SI{450}{km} wynosi on około \SI{1.5}{ms}, co odpowiada przesunięciu statku powietrznego o~mniej niż \SI{0.4}{m},
-  \item odległość $s$ oblicza się dla Ziemi kulistej, co powoduje błąd rzędu dziesiątych części procenta, bez wpływu na wyznaczany kierunek.
-\end{itemize}
-Podane wartości są oszacowaniami. Ich weryfikację na danych syntetycznych oraz przez porównanie z~danymi z~niezależnych odbiorników przedstawiono w~rozdziale~\ref{chap:badania}.
+Ponadto przyjęto, że stacja jest nieruchoma w~trakcie sesji, a~pozycję z~wiadomości ADS-B przypisuje się chwili odebrania ramki. Pominięto czas propagacji sygnału radiowego, który dla odległości \SI{450}{km} wynosi około \SI{1.5}{ms}, co odpowiada przesunięciu statku powietrznego o~mniej niż \SI{0.4}{m}. Podane wartości są oszacowaniami. Ich weryfikację na danych syntetycznych oraz przez porównanie z~danymi z~niezależnych odbiorników przedstawiono w~rozdziale~\ref{chap:badania}.
