@@ -1,7 +1,7 @@
 \chapter{Projekt stacji bazowej}
 \label{chap:projekt}
 
-W~rozdziale sformułowano wymagania stawiane stacji bazowej oraz opisano jej architekturę, tematy i~komunikaty ROS~2. Rozdział zamyka model wyznaczania danych referencyjnych wraz z~analizą ich dokładności.
+W~rozdziale sformułowano wymagania stawiane stacji bazowej i~opisano jej architekturę, czyli podział na bloki sprzętowe i~programowe oraz ich zadania. Rozdział zamyka model wyznaczania danych referencyjnych wraz z~analizą ich dokładności. Konkretne rozwiązania przedstawiono w~rozdziałach~\ref{chap:sprzet} i~\ref{chap:oprogramowanie}.
 
 \section{Wymagania}
 \label{sec:wymagania}
@@ -181,8 +181,8 @@ Schemat blokowy warstwy sprzętowej przedstawiono na rysunku~\ref{rys:sprzet}. C
 \node[draw, very thick, fill=akcent!20, align=center,
       minimum width=44mm, minimum height=44mm] (rpi) at (0,0)
      {\textbf{Komputer}\\\textbf{jednopłytkowy}\\[2mm]
-      \scriptsize Ubuntu, Docker,\\ \scriptsize ROS~2 Jazzy,\\
-      \scriptsize dump1090};
+      \scriptsize system operacyjny,\\ \scriptsize ROS~2,\\
+      \scriptsize demodulator ramek};
 \node[blok] (sdr) at (-6.3, 1.3) {Odbiornik SDR};
 \node[blok] (gps) at (-6.3,-1.3) {Moduł odbiornika GPS};
 \node[zewn] (adsb) at (-6.3, 3.6)
@@ -226,179 +226,18 @@ Stacja nie wymaga monitora, klawiatury ani połączenia sieciowego (WN-2), dlate
 \subsection{Architektura programowa}
 \label{sec:architektura_program}
 
-Oprogramowanie stacji podzielono na dwie części, które pokazano na rysunku~\ref{rys:graf_ros}. Pierwszą tworzą programy uruchamiane bezpośrednio w~systemie Ubuntu jako usługi systemd: program dump1090, który odtwarza ramki z~próbek sygnału odbiornika SDR, oraz skrypt obsługi przycisku zasilania. Drugą częścią są węzły ROS~2 Jazzy i~rejestrator rosbag2, uruchamiane w~kontenerze Docker. Kontener zawiera kompletne środowisko ROS~2 wraz z~bibliotekami, dlatego można je odtworzyć na innym komputerze na podstawie pliku opisu obrazu (WN-7). Obie części startują samoczynnie po włączeniu zasilania (WN-2).
-
-Podział zadań między program dump1090 a~węzły ROS~2 przyjęto tak, aby wykorzystać sprawdzone oprogramowanie w~tych zadaniach, które nie zależą od położenia stacji. Program dump1090 wykrywa ramki w~próbkach sygnału, sprawdza ich sumę CRC i~udostępnia je przez dwa porty TCP: surowe ramki w~formacie AVR oraz wiadomości zdekodowane przez sam program w~formacie SBS. Interpretację ramek wykonuje własny węzeł \texttt{decoder\_node}. Wyznacza on pozycje statków powietrznych dwiema metodami, ocenia ich wiarygodność oraz oblicza położenie statków względem stacji. Do tego potrzebna jest pozycja stacji i~czas UTC z~odbiornika GPS, których program dump1090 w~konfiguracji stacji nie otrzymuje. Wiadomości SBS są mimo to rejestrowane, ponieważ stanowią wynik drugiego, niezależnego dekodera. Można z~nim porównać wyniki węzła \texttt{decoder\_node} (WR-3, WR-5).
-
-\begin{figure}[!htb]
-\centering
-\begin{tikzpicture}[
-    font=\footnotesize,
-    >={Stealth[length=1.8mm]},
-    wezel/.style={draw, thick, rounded corners=3mm, fill=akcent!20,
-                  align=center, minimum height=8mm, text width=27mm,
-                  font=\scriptsize\ttfamily},
-    temat/.style={draw, thick, fill=white, align=center,
-                  minimum height=8mm, text width=32mm, inner sep=2pt},
-    host/.style={draw, thick, fill=black!7, align=center,
-                 minimum height=8mm, text width=24mm, font=\scriptsize},
-    pol/.style={->, thick},
-    etyk/.style={font=\scriptsize, align=center, inner sep=1pt},
-]
-\newcommand{\tm}[2]{{\scriptsize\ttfamily #1}\\[-0.6mm]{\scriptsize\itshape #2}}
-\node[host] (d1090) at (0, 3.65)
-     {\textbf{dump1090}\\(demodulacja)\\TCP 30003: SBS\\TCP 30002: AVR};
-\node[host] (uart)  at (0, 1.25) {\texttt{/dev/ttyAMA0}\\(UART, GPS)};
-\node[host] (hwmon) at (0,-1.15) {\texttt{/sys/class/hwmon}\\(czujniki RPi)};
-\draw[pol] ($(d1090.north)+(0,0.6)$) node[above, etyk] {z RTL-SDR (USB)}
-     -- (d1090.north);
-\node[wezel] (sdr)  at (3.35, 3.65) {sdr\_radar\_node};
-\node[wezel] (gpsn) at (3.35, 1.25) {gps\_node};
-\node[wezel] (pwr)  at (3.35,-1.15) {power\_monitor\_node};
-\draw[pol] ([yshift=2mm]d1090.east)  -- ([yshift=2mm]sdr.west);
-\draw[pol] ([yshift=-2mm]d1090.east) -- ([yshift=-2mm]sdr.west);
-\draw[pol] (uart)  -- (gpsn);
-\draw[pol] (hwmon) -- (pwr);
-\node[temat] (raw)    at (6.7, 4.25) {\tm{/aircraft/raw}{std\_msgs/String}};
-\node[temat] (frames) at (6.7, 3.05) {\tm{/aircraft/frames}{std\_msgs/String}};
-\node[temat] (fix)    at (6.7, 1.85) {\tm{/gps/fix}{sensor\_msgs/NavSatFix}};
-\node[temat] (tref)   at (6.7, 0.65) {\tm{/gps/time\_ref}{sensor\_msgs/TimeReference}};
-\node[temat] (uv)     at (6.7,-0.55) {\tm{/system/undervoltage}{std\_msgs/Bool}};
-\node[temat] (temp)   at (6.7,-1.75) {\tm{/system/cpu\_temp}{sensor\_msgs/Temperature}};
-\draw[pol] (sdr.east)  -- (raw.west);
-\draw[pol] (sdr.east)  -- (frames.west);
-\draw[pol] (gpsn.east) -- (fix.west);
-\draw[pol] (gpsn.east) -- (tref.west);
-\draw[pol] (pwr.east)  -- (uv.west);
-\draw[pol] (pwr.east)  -- (temp.west);
-\node[wezel] (dec) at (10.1, 2.45) {decoder\_node};
-\node[temat, text width=29mm] (state) at (10.1, 0.3)
-     {\tm{/aircraft/state}{aircraft\_interfaces/\\[-0.6mm]AircraftState}};
-\node[wezel, text width=19mm] (disp) at (13.1,-0.55) {display\_node};
-\node[etyk, below=1mm of disp.south east, anchor=north east] {$\rightarrow$ TFT (SPI)};
-\draw[pol] (frames.east) -- ([yshift=2.5mm]dec.west);
-\draw[pol] (fix.east)    -- (dec.west);
-\draw[pol] (tref.east)   -- ([yshift=-2.5mm]dec.west);
-\draw[pol] (dec.south)   -- (state.north);
-\draw[pol] (fix.east)   -| ([xshift=3mm]disp.north);
-\draw[pol] (state.east) -| ([xshift=-3mm]disp.north);
-\draw[pol] (uv.east)    -- (disp.west);
-\draw[pol] (temp.east)  -| ([xshift=-6mm]disp.south);
-\node[draw, thick, dashed, fill=white, align=center, text width=29mm,
-      minimum height=8mm, inner sep=2pt] (mod) at (10.6, 4.25)
-     {{\scriptsize\ttfamily adsb\_decoder.py}\\[-0.6mm]
-      {\scriptsize\itshape moduł Pythona (nie węzeł)}};
-\draw[->, dashed, thick, >={Straight Barb[length=1.8mm]}]
-     (mod.south |- dec.north) -- node[etyk, right=1mm] {«import»} (mod.south);
-\coordinate (gL) at ($(raw.west)+(-2.5mm,0)$);
-\coordinate (gR) at ($(raw.east)+(2.5mm,0)$);
-\coordinate (gT) at ($(raw.north)+(0,2.5mm)$);
-\coordinate (gB) at ($(temp.south)+(0,-2.5mm)$);
-\coordinate (sT) at ($(state.north)+(0,2mm)$);
-\coordinate (sB) at ($(state.south)+(0,-2mm)$);
-\coordinate (sR) at ($(state.east)+(2mm,0)$);
-\draw[dashed, rounded corners=2mm]
-     (gL |- gT) -- (gR |- gT) -- (gR |- sT) -- (sR |- sT) -- (sR |- sB)
-     -- (gR |- sB) -- (gR |- gB) -- (gL |- gB) -- cycle;
-\node[wezel, text width=30mm] (bag) at (6.7,-3.4) {rosbag2\_recorder};
-\node[etyk, right=2mm of bag, align=left] (mcap)
-     {$\rightarrow$ pliki \texttt{.mcap}\\\phantom{$\rightarrow$} (co \SI{10}{min})};
-\draw[->, line width=1.4pt] (gB -| bag.north) -- node[etyk, left=1mm]
-     {wszystkie tematy z~ramki} (bag.north);
-\begin{scope}[on background layer]
-  \node[draw, thick, densely dotted, rounded corners=2mm,
-        fit=(sdr)(pwr)(raw)(temp)(state)(disp)(mod)(bag)(mcap), inner sep=2.5mm,
-        label={[etyk, anchor=south east]north east:kontener Docker (ROS~2 Jazzy)}]
-        (kont) {};
-  \node[draw, thick, densely dotted, rounded corners=2mm,
-        fit=(d1090)(hwmon), inner sep=1.5mm,
-        label={[etyk, anchor=north, text width=25mm]south:Ubuntu na RPi\\(poza kontenerem)}] (gosp) {};
-\end{scope}
-\end{tikzpicture}
-\caption{Graf obliczeniowy ROS~2 stacji bazowej; prostokąty zaokrąglone oznaczają węzły, prostokąty o~ostrych narożnikach tematy z~typem komunikatu, a~szare prostokąty źródła danych poza kontenerem; strzałka prowadzi od wydawcy do subskrybenta; ramka przerywana obejmuje tematy rejestrowane przez rosbag2}
-\label{rys:graf_ros}
-\end{figure}
-
-Przepływ danych w~środowisku ROS~2 pokazano na rysunku~\ref{rys:graf_ros}. Każdy węzeł ma jedno, wyraźnie określone zadanie, a~dane między węzłami są przekazywane wyłącznie przez tematy. Węzeł \texttt{decoder\_node} korzysta z~modułu \texttt{adsb\_decoder.py}, który nie zależy od bibliotek ROS~2 i~może być testowany niezależnie. Implementację węzłów opisano w~rozdziale~\ref{chap:oprogramowanie}.
-
-Rozdzielenie zadań między węzły ma trzy zalety. Błąd w~jednym węźle, np.\ utrata połączenia z~programem dump1090, nie zatrzymuje pozostałych węzłów ani zapisu danych. Każdy strumień danych trafia do osobnego tematu, dzięki czemu można go zapisać i~analizować niezależnie od pozostałych. Nowy odbiorca danych, np.\ węzeł obsługi kamery, może subskrybować istniejące tematy bez zmian w~oprogramowaniu stacji (WF-6). Kontener korzysta bezpośrednio z~interfejsów sieciowych komputera, dlatego tematy są dostępne również dla komputera do analizy dołączonego do tej samej sieci.
-
-Wszystkie tematy zapisuje rejestrator rosbag2 w~plikach MCAP, zarówno dane surowe, czyli ramki, wiadomości SBS i~czas GPS, jak i~wyniki przetwarzania. Dane referencyjne są więc dostępne na bieżąco (WF-3), a~całą sesję można przetworzyć ponownie po zakończeniu pomiarów (WR-3). Nowy plik rozpoczyna się co \SI{10}{min}, co ogranicza ilość danych traconych po nagłym odcięciu zasilania (WN-5). Znaczniki czasu wyników węzeł \texttt{decoder\_node} wyraża w~skali UTC (WR-1) w~sposób opisany w~podrozdziale~\ref{sec:model_czasu}.
-
-\section{Tematy i~komunikaty}
-\label{sec:tematy}
-
-Tematy publikowane przez stację tworzą jej interfejs, z~którego korzystają węzeł wyświetlacza, rejestrator rosbag2 i~dowolny program zewnętrzny. Tematy zestawiono w~tabeli~\ref{tab:tematy}. Ich nazwy pogrupowano według źródła danych w~trzech przestrzeniach nazw: \texttt{/aircraft} dla danych o~statkach powietrznych, \texttt{/gps} dla danych z~odbiornika GPS i~\texttt{/system} dla stanu komputera.
-
-\begin{table}[!htb]
-  \centering
-  \caption{Tematy ROS~2 publikowane przez stację bazową}
-  \label{tab:tematy}
-  \footnotesize
-  \begin{tabular}{>{\raggedright}p{3.1cm} >{\raggedright}p{3.9cm} >{\raggedright}p{2.6cm} >{\raggedright\arraybackslash}p{4.6cm}}
-    \toprule
-    Temat & Typ komunikatu & Częstotliwość & Zawartość \\
-    \midrule
-    \texttt{/aircraft/raw}         & \texttt{std\_msgs/String}             & zależna od ruchu & linia SBS z~dekodera dump1090 \\
-    \texttt{/aircraft/frames}      & \texttt{std\_msgs/String}             & zależna od ruchu & surowa ramka Mode~S w~formacie AVR \\
-    \texttt{/aircraft/state}       & \texttt{aircraft\_interfaces/ AircraftState} & po każdej ramce DF17 & stan statku powietrznego i~jego położenie względem stacji \\
-    \texttt{/gps/fix}              & \texttt{sensor\_msgs/NavSatFix}       & \SI{1}{Hz} & pozycja stacji, wysokość nad elipsoidą WGS-84 \\
-    \texttt{/gps/time\_ref}        & \texttt{sensor\_msgs/ TimeReference}  & \SI{1}{Hz} & czas UTC z~odbiornika GPS i~wskazanie zegara komputera \\
-    \texttt{/system/ undervoltage} & \texttt{std\_msgs/Bool}               & \SI{1}{Hz} & sygnalizacja zbyt niskiego napięcia zasilania \\
-    \texttt{/system/cpu\_temp}     & \texttt{sensor\_msgs/ Temperature}    & \SI{1}{Hz} & temperatura procesora \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-Tam, gdzie było to możliwe, zastosowano standardowe typy komunikatów z~pakietów \texttt{std\_msgs} i~\texttt{sensor\_msgs}. Rozpoznają je narzędzia ROS~2 oraz programy innych autorów, dlatego z~danych można korzystać bez znajomości oprogramowania stacji. Pozycję stacji publikuje się w~komunikacie \texttt{NavSatFix}, przeznaczonym dla odbiorników nawigacji satelitarnej. Czas GPS publikuje się w~komunikacie \texttt{TimeReference}, który zawiera dwa znaczniki czasu: czas z~zewnętrznego źródła w~polu \texttt{time\_ref} oraz wskazanie zegara komputera w~chwili odczytu zdania NMEA w~polu \texttt{header.stamp}. Każdy komunikat tego tematu jest więc jednym pomiarem przesunięcia zegara komputera, wykorzystywanym w~modelu czasu (podrozdział~\ref{sec:model}).
-
-Ramki i~wiadomości SBS są publikowane jako tekst, w~postaci otrzymanej od programu dump1090, dzięki czemu można je w~dowolnej chwili zdekodować ponownie (WR-3). Liczba ramek w~ciągu sekundy zależy od natężenia ruchu lotniczego, a~wartości zmierzone w~sesjach pomiarowych przedstawiono w~rozdziale~\ref{chap:badania}. Wszystkie tematy korzystają z~profilu QoS z~niezawodnym dostarczaniem komunikatów i~historią ograniczoną do ostatnich komunikatów (podrozdział~\ref{sec:ros2}). Kolejkę subskrypcji ramek w~węźle \texttt{decoder\_node} wydłużono do 100 komunikatów, aby chwilowe spowolnienie przetwarzania przy dużym ruchu nie powodowało pomijania ramek.
-
-Stan statków powietrznych publikowany jest w~temacie \texttt{/aircraft/state} w~komunikacie \texttt{AircraftState}, zdefiniowanym w~osobnym pakiecie \texttt{aircraft\_interfaces}. Pola komunikatu zestawiono w~tabeli~\ref{tab:aircraftstate}, która pełni funkcję słownika danych. Przy projektowaniu komunikatu przyjęto następujące zasady:
+Oprogramowanie stacji realizuje pięć zadań, wynikających z~wymagań funkcjonalnych:
 \begin{itemize}
-  \item komunikat opisuje pełny, aktualny stan jednego statku powietrznego, a~nie tylko zmienione pola, dlatego odbiorca nie musi przechowywać poprzednich komunikatów,
-  \item wszystkie wielkości wyrażono w~jednostkach układu SI, a~kąty w~stopniach,
-  \item wartości jeszcze nieznane, np.\ prędkość przed odebraniem pierwszej wiadomości o~prędkości, oznaczono wartością NaN (ang.~\textit{not a~number}),
-  \item jakość pozycji, rodzaj wysokości i~źródło czasu zapisano jako liczby całkowite, którym odpowiadają nazwane stałe zdefiniowane w~komunikacie,
-  \item pozycja ma własny znacznik czasu, niezależny od znacznika całego komunikatu.
+  \item odtwarzanie ramek Mode~S z~próbek sygnału odbiornika SDR i~kontrola ich sumy CRC (WF-1),
+  \item dekodowanie wiadomości ADS-B, wyznaczanie pozycji statków powietrznych z~oceną ich wiarygodności oraz obliczanie położenia statków względem stacji (WF-2, WF-3, WF-5, WR-4),
+  \item odczyt pozycji stacji i~czasu UTC z~odbiornika GPS oraz korekta zegara komputera (WF-4, WR-1),
+  \item udostępnianie wszystkich danych jako komunikatów ROS~2 i~ich zapis w~pamięci stacji (WF-6, WF-7),
+  \item prezentacja stanu stacji na wyświetlaczu, monitorowanie temperatury i~zasilania oraz obsługa przycisku zasilania (WF-8, WF-9, WF-10).
 \end{itemize}
 
-\begin{table}[!htb]
-  \centering
-  \caption{Słownik danych komunikatu \texttt{AircraftState}}
-  \label{tab:aircraftstate}
-  \footnotesize
-  \begin{tabular}{>{\raggedright}p{3.1cm} >{\raggedright}p{1.7cm} >{\raggedright}p{1.1cm} >{\raggedright\arraybackslash}p{8.4cm}}
-    \toprule
-    Pole & Typ & Jedn. & Opis \\
-    \midrule
-    \texttt{header.stamp}     & \texttt{Time}    & --  & chwila odebrania ostatniej ramki DF17 \\
-    \texttt{header.frame\_id} & \texttt{string}  & --  & \texttt{gps\_link}, czyli położenie anteny odbiornika GPS stacji \\
-    \texttt{time\_source}     & \texttt{uint8}   & --  & źródło znaczników czasu: 0 zegar komputera bez korekty, 1 czas UTC wyznaczony z~GPS \\
-    \texttt{clock\_offset}    & \texttt{float64} & s   & przesunięcie dodane do wskazania zegara komputera \\
-    \texttt{icao}             & \texttt{string}  & --  & adres ICAO transpondera, np.\ \texttt{461E16} \\
-    \texttt{callsign}         & \texttt{string}  & --  & znak wywoławczy, pusty do chwili jego odebrania \\
-    \texttt{latitude}         & \texttt{float64} & \si{\degree} & szerokość geograficzna w~układzie WGS-84 \\
-    \texttt{longitude}        & \texttt{float64} & \si{\degree} & długość geograficzna w~układzie WGS-84 \\
-    \texttt{position\_quality}& \texttt{uint8}   & --  & jakość pozycji: 0 brak, 1 LOCAL, 2 GLOBAL, 3 VERIFIED \\
-    \texttt{position\_stamp}  & \texttt{Time}    & --  & chwila odebrania ramki, z~której pochodzi pozycja \\
-    \texttt{altitude}         & \texttt{float64} & m   & najlepsza dostępna wysokość statku powietrznego \\
-    \texttt{altitude\_type}   & \texttt{uint8}   & --  & rodzaj wysokości: 0 nieznana, 1 barometryczna, 2 geometryczna \\
-    \texttt{altitude\_baro}   & \texttt{float64} & m   & wysokość barometryczna \\
-    \texttt{ground\_speed}    & \texttt{float64} & m/s & prędkość względem ziemi \\
-    \texttt{track}            & \texttt{float64} & \si{\degree} & kurs mierzony od północy w~kierunku wschodu \\
-    \texttt{vertical\_rate}   & \texttt{float64} & m/s & prędkość pionowa, dodatnia przy wznoszeniu \\
-    \texttt{ground\_distance} & \texttt{float64} & m   & odległość od stacji mierzona po powierzchni Ziemi \\
-    \texttt{slant\_distance}  & \texttt{float64} & m   & odległość od stacji w~linii prostej \\
-    \texttt{azimuth}          & \texttt{float64} & \si{\degree} & azymut mierzony od północy w~kierunku wschodu \\
-    \texttt{elevation}        & \texttt{float64} & \si{\degree} & kąt elewacji nad płaszczyzną horyzontu stacji \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+Do odtwarzania ramek wykorzystano istniejący, sprawdzony program, ponieważ zadanie to nie zależy od położenia stacji. Program ten udostępnia surowe ramki oraz wiadomości zdekodowane przez siebie. Dekodowanie i~wyznaczanie pozycji wykonuje własne oprogramowanie, ponieważ wymaga pozycji stacji i~czasu UTC z~odbiornika GPS, a~także oceny wiarygodności każdej pozycji. Wiadomości zdekodowane przez program odtwarzający ramki są mimo to zapisywane, ponieważ stanowią wynik drugiego, niezależnego dekodera, z~którym można porównać wyniki stacji (WR-3, WR-5).
 
-Komunikat jest publikowany po każdej ramce DF17 z~poprawną sumą CRC, np.\ po odebraniu prędkości lub znaku wywoławczego. Znacznik \texttt{header.stamp} określa chwilę odebrania tej ramki, a~znacznik \texttt{position\_stamp} chwilę odebrania ramki, z~której pochodzi pozycja. Rozróżnienie to ma znaczenie dla danych referencyjnych. Wiadomości o~pozycji są nadawane dwa razy na sekundę~\cite{sun2021}, więc pozycja w~komunikacie wysłanym po ramce z~prędkością może być starsza nawet o~około \SI{0.5}{s}. Przy prędkości \SI{230}{m/s} odpowiada to przesunięciu o~ponad \SI{100}{m}. Pozycję należy więc przypisywać chwili \texttt{position\_stamp}, a~nie chwili \texttt{header.stamp}.
-
-Pola \texttt{time\_source} i~\texttt{clock\_offset} informują, czy znaczniki czasu wyrażono już w~skali UTC i~o~jaką wartość poprawiono zegar komputera. Odbiorca może na tej podstawie pominąć komunikaty z~początku sesji, opublikowane przed odebraniem pierwszego czasu GPS (WR-1). Pole \texttt{position\_quality} realizuje wymaganie WR-4, ponieważ pozwala wybrać wyłącznie pozycje potwierdzone przez obie metody dekodowania. Pola od \texttt{ground\_distance} do \texttt{elevation} realizują wymaganie WF-5.
+Pozostałe zadania realizują osobne węzły ROS~2, które wymieniają dane przez tematy. Zapisywane są wszystkie tematy, zarówno dane surowe, czyli ramki, wiadomości niezależnego dekodera i~czas GPS, jak i~wyniki przetwarzania. Dane referencyjne są więc dostępne na bieżąco (WF-3), a~całą sesję można przetworzyć ponownie po zakończeniu pomiarów (WR-3). Zapis jest dzielony na pliki obejmujące krótkie odcinki czasu, co ogranicza ilość danych traconych po nagłym odcięciu zasilania (WN-5). Całe oprogramowanie startuje samoczynnie po włączeniu zasilania (WN-2), a~środowisko ROS~2 można odtworzyć na innym komputerze (WN-7). Realizację oprogramowania, w~tym węzły, tematy i~komunikaty, opisano w~rozdziale~\ref{chap:oprogramowanie}.
 
 \section{Model wyznaczania danych referencyjnych}
 \label{sec:model}

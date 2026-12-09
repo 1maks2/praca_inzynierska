@@ -1,12 +1,41 @@
 \chapter{Podsumowanie i~wnioski}
 \label{chap:podsumowanie}
 
-% Zawartość (wg wytycznych PBO_5):
-% - stwierdzenie, czy cel został zrealizowany (w pełni / nie w pełni),
-% - założenia pracy omówione pod kątem realizacji (krócej niż we wstępie),
-% - istotne osiągnięcia własne,
-% - problemy i ograniczenia - wytłumaczenie,
-% - najważniejsze wnioski,
-% - kierunki rozwoju: integracja z kamerą (synchronizacja czasu obrazów,
-%   kalibracja orientacji kamery, automatyczne oznaczanie), odbiornik GPS
-%   z wyjściem PPS, platforma z GPU (np. Jetson).
+W~rozdziale oceniono realizację celu i~zakresu pracy, przedstawiono najważniejsze wnioski z~projektu i~badań oraz wskazano ograniczenia stacji bazowej i~kierunki jej dalszego rozwoju.
+
+\section{Realizacja celu pracy}
+\label{sec:realizacja}
+
+Celem pracy było opracowanie przenośnego systemu wbudowanego, który na podstawie wiadomości ADS-B w~warunkach polowych, w~czasie rzeczywistym i~bez udziału operatora generuje dane referencyjne o~położeniu statków powietrznych. Cel ten zrealizowano. Zbudowano prototyp stacji bazowej, który po włączeniu zasilania samoczynnie rozpoczyna odbiór i~rejestrację danych, nie wymaga dostępu do sieci energetycznej ani do internetu i~kończy pracę po przytrzymaniu przycisku. Dane referencyjne obejmują pozycję każdego statku powietrznego z~oceną jej wiarygodności, położenie statku względem stacji oraz znaczniki czasu w~skali UTC. Stacja publikuje je jako komunikaty ROS~2 i~jednocześnie zapisuje w~plikach MCAP.
+
+Wymagania stawiane stacji sformułowano z~identyfikatorami, które pozwoliły powiązać je z~elementami realizacji i~sposobem weryfikacji. Na podstawie analizy porównawczej wybrano komputer Raspberry Pi~4B i~odbiornik RTL-SDR Blog~V3. O~wyborze platformy zdecydował budżet mocy: szacowany pobór mocy komputera i~odbiornika SDR wynosi około \SI{4.4}{W}, a~więc mniej niż połowę mocy dopuszczalnej przy wymaganym czasie pracy z~powerbanka. Przesądziło o~nim także pierwszy poziom wsparcia ROS~2 Jazzy w~systemie Ubuntu~24.04. Podzespoły umieszczono w~obudowie zaprojektowanej parametrycznie i~wykonanej w~technice druku 3D. Oprogramowanie podzielono na usługi systemu operacyjnego oraz węzły ROS~2 uruchamiane w~kontenerze Docker, co pozwala odtworzyć środowisko na innym komputerze.
+
+Do najważniejszych osiągnięć własnych należą:
+\begin{itemize}
+  \item dekoder wyznaczający pozycję dwiema niezależnymi metodami, lokalną z~pozycją stacji jako punktem odniesienia i~globalną z~par wiadomości, który ocenia jakość każdej pozycji i~oznacza pozycje potwierdzone przez obie metody,
+  \item korekta zegara komputera na podstawie czasu z~odbiornika GPS, działająca na bieżąco i~bez internetu, odporna na pojedyncze błędne pomiary i~wykrywająca skokowe zmiany przesunięcia zegara,
+  \item model położenia statku powietrznego względem stacji w~lokalnym układzie ENU wraz z~analizą wpływu źródeł błędów na dokładność danych referencyjnych,
+  \item komunikat \texttt{AircraftState}, który w~jednej strukturze przekazuje stan statku powietrznego, jego azymut i~kąt elewacji względem stacji oraz informację o~jakości pozycji i~źródle znaczników czasu,
+  \item rejestracja wszystkich danych surowych i~przetworzonych w~plikach dziesięciominutowych, z~poprawnym zamykaniem zapisu przy wyłączaniu stacji i~możliwością ponownego przetworzenia każdej sesji,
+  \item zestaw narzędzi badawczych obejmujący generator ramek syntetycznych o~znanej trajektorii oraz skrypty analizy zapisanych sesji, niewymagające instalacji środowiska ROS~2.
+\end{itemize}
+
+\section{Wnioski}
+\label{sec:wnioski}
+
+Analiza dokładności danych referencyjnych wykazała, że decydują o~niej przede wszystkim znaczniki czasu, a~nie dokładność samej pozycji. Błąd czasu wynoszący \SI{0.1}{s} przesuwa statek powietrzny lecący z~prędkością \SI{230}{m/s} o~około \SI{23}{m}, czyli ponad czterokrotnie więcej niż rozdzielczość kodowania CPR. Zegar komputera bez dostępu do internetu może natomiast różnić się od czasu UTC nawet o~wiele dni. Korekta czasu na podstawie odbiornika GPS jest więc warunkiem przydatności danych, a~zapis surowych par czasu pozwala powtórzyć ją po zakończeniu pomiarów. Opóźnienie odczytu zdania RMC zmierzone przy zegarze synchronizowanym przez internet wyniosło \SI{0.150}{s}, z~niepewnością około \SI{10}{ms}, wynikającą z~okresowego odczytu portu szeregowego.
+
+Badania na danych syntetycznych pozwoliły wykryć błąd, którego nie ujawniłyby pomiary w~terenie. Dekodowanie lokalne z~pozycją stacji jako punktem odniesienia wybiera niewłaściwą strefę CPR dla statków powietrznych odległych o~więcej niż około \SI{333}{km}, a~błędna pozycja leży wtedy bliżej stacji niż rzeczywista. W~pierwszej wersji dekodera takie statki powietrzne nigdy nie uzyskiwały pozycji potwierdzonej. Po zmianie reguły łączenia wyników, w~której przy niezgodności metod przyjmuje się wynik globalny, także odległe statki powietrzne uzyskiwały poprawne pozycje. Błąd pozycji względem znanej trajektorii nie przekraczał we wszystkich przelotach syntetycznych \SI{3.7}{m}, czyli był rzędu rozdzielczości kodowania CPR. Wszystkie ramki z~celowo wprowadzonymi błędami bitowymi zostały odrzucone. Dane syntetyczne o~znanej trajektorii okazały się niezbędnym uzupełnieniem badań terenowych, ponieważ obejmują przypadki graniczne rzadko występujące w~rzeczywistym ruchu lotniczym.
+
+Obie metody dekodowania uzupełniają się. W~sesji terenowej metoda lokalna dawała pierwszą pozycję statku powietrznego po czasie, którego mediana wyniosła \SI{0.48}{s} od pierwszej ramki, podczas gdy program dump1090, nieznający położenia odbiornika, potrzebował na to \SI{14.5}{s}. Potwierdzenie pozycji przez metodę globalną trwało natomiast znacznie dłużej niż w~symulacji: mediana wyniosła \SI{36}{s}, wobec \SI{2.6}{s} dla danych syntetycznych bez utraty ramek. Wynika to prawdopodobnie ze słabych sygnałów odległych statków powietrznych i~utraty części ramek, a~także z~wymagania trzech wzajemnie zgodnych wyników przed udostępnieniem pierwszej pozycji globalnej. Z~tego powodu jakość pozycji jest przekazywana w~każdym komunikacie. Użytkownik danych może wybrać tylko pozycje potwierdzone albo, gdy zasięg odbioru jest znacznie mniejszy niż \SI{333}{km}, korzystać także z~pozycji lokalnych dostępnych od początku przelotu. Pozycje wyznaczone przez stację różniły się od pozycji z~niezależnego programu dump1090 o~\SI{0.36}{m} (mediana), co potwierdza poprawność dekodera.
+
+Zapis w~plikach dziesięciominutowych ogranicza skutki nagłego odcięcia zasilania. W~próbie trwającej \SI{3}{h} \SI{40}{min} utracono około \SI{8.5}{min} zapisu, a~pozostałą część sesji odczytano po odtworzeniu jej opisu. Użyty powerbank wyłącza się jednak bez ostrzeżenia, dlatego stację należy wyłączać przyciskiem przed jego rozładowaniem.
+
+\section{Ograniczenia i~kierunki dalszego rozwoju}
+\label{sec:rozwoj}
+
+Głównym kierunkiem dalszych prac jest połączenie stacji z~kamerą, dla której dane referencyjne są przeznaczone. Pierwszym krokiem jest rejestracja obrazu z~kamery w~tej samej sesji rosbag2, z~użyciem gotowego węzła obsługi kamery. Następnie należy wyznaczyć parametry wewnętrzne kamery i~jej orientację względem stacji, przeliczyć znaczniki czasu obrazów na skalę UTC i~interpolować pozycje statków powietrznych do chwil wykonania zdjęć. Azymut i~kąt elewacji z~komunikatów \texttt{AircraftState} można wtedy rzutować na obraz i~automatycznie oznaczać statki powietrzne, a~błąd rzutowania będzie miarą dokładności danych referencyjnych w~pikselach.
+
+Dokładność znaczników czasu ogranicza wykorzystanie zdań NMEA, które docierają do komputera z~opóźnieniem zależnym od chwili odczytu portu. Użyty moduł GPS ma wyjście impulsu PPS, wyznaczającego początek sekundy. Jego wykorzystanie wyeliminowałoby niepewność opóźnienia $d$. Korzystny byłby także odbiornik przekazujący informację o~ważności podawanego czasu UTC.
+
+Pozostałe ograniczenia dotyczą warstwy sprzętowej. Brak informacji o~stanie naładowania powerbanka uniemożliwia samoczynne zamknięcie systemu przed rozładowaniem. Rozwiązaniem byłoby źródło zasilania z~pomiarem stanu akumulatora, odczytywanym przez węzeł podobny do węzła \texttt{power\_monitor\_node}. Odbiornik bez filtra pasmowego może być przesterowany w~pobliżu silnych nadajników, czemu zapobiegłyby filtr i~wzmacniacz umieszczone przy antenie i~zasilane przez układ \textit{bias tee} odbiornika. Do długotrwałej pracy w~pełnym słońcu obudowę należy wydrukować z~tworzywa ASA zamiast PLA. Komputer Raspberry Pi~4B wystarcza do odbioru i~dekodowania wiadomości, natomiast uruchomienie algorytmu wykrywania statków powietrznych bezpośrednio na stacji wymagałoby platformy z~procesorem graficznym, np.\ z~rodziny NVIDIA Jetson, oraz większego źródła zasilania.
