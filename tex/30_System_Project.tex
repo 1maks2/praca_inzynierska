@@ -63,7 +63,7 @@ Wymagania sformułowano na podstawie opisu tematu pracy, przeznaczenia danych op
 \label{rys:przypadki_uzycia}
 \end{figure}
 
-Uruchomienie stacji (PU-1) zawsze obejmuje rejestrację sesji pomiarowej (PU-2), a~ta odbiór i~dekodowanie wiadomości ADS-B (PU-3) oraz wyznaczanie pozycji i~czasu stacji (PU-8). Rejestracja sesji jest najważniejszym przypadkiem użycia, ponieważ jej wynikiem są dane referencyjne. Warunkiem wstępnym jest antena GPS z~widokiem na niebo. Sesja rozpoczyna się samoczynnie po włączeniu zasilania i~kończy po przytrzymaniu przycisku przez \SI{2}{s}, a~zgaśnięcie diody stanu informuje, że zasilanie można odłączyć. Przewidziano trzy sytuacje odbiegające od tego przebiegu. Bez pozycji GPS pozycje statków powietrznych wyznacza się tylko dekodowaniem globalnym, bez położenia względem stacji. Przerwane połączenie z~programem dump1090 jest ponawiane co \SI{2}{s} bez przerywania zapisu pozostałych tematów. Po nagłym odcięciu zasilania może zostać utracona część zapisu z~ostatnich \SI{10}{min}, a~opis sesji odtwarza się poleceniem \texttt{ros2 bag reindex}.
+Uruchomienie stacji (PU-1) zawsze obejmuje rejestrację sesji pomiarowej (PU-2), a~ta odbiór i~dekodowanie wiadomości ADS-B (PU-3) oraz wyznaczanie pozycji i~czasu stacji (PU-8). Rejestracja sesji jest najważniejszym przypadkiem użycia, ponieważ jej wynikiem są dane referencyjne. Warunkiem wstępnym jest antena GPS z~widokiem na niebo. Sesja rozpoczyna się samoczynnie po włączeniu zasilania i~kończy po przytrzymaniu przycisku przez \SI{2}{s}, a~zgaśnięcie diody stanu informuje, że zasilanie można odłączyć. Przewidziano trzy sytuacje odbiegające od tego przebiegu. Bez pozycji GPS pozycje statków powietrznych wyznacza się tylko dekodowaniem globalnym, bez położenia względem stacji. Przerwane połączenie z~programem dump1090 jest ponawiane co \SI{2}{s} bez przerywania zapisu pozostałych tematów. Po nagłym odcięciu zasilania może zostać utracona część zapisu z~ostatnich \SI{10}{min}.
 
 Każdemu wymaganiu nadano identyfikator złożony z~liter określających grupę oraz numeru: WF oznacza wymagania funkcjonalne, WN pozafunkcjonalne, a~WR wymagania wynikające z~zastosowania danych jako referencyjnych. W~tabelach podano również sposób weryfikacji: test (działanie dla danych o~znanym wyniku), pomiar (porównanie wartości liczbowej z~progiem) albo inspekcję (sprawdzenie konfiguracji, kodu lub plików). Identyfikatory wykorzystano w~rozdziałach od~\ref{chap:sprzet} do~\ref{chap:badania} do wskazania realizacji i~weryfikacji wymagań.
 
@@ -94,8 +94,6 @@ Wymagania funkcjonalne, określające usługi udostępniane przez stację bazow�
     \bottomrule
   \end{tabular}
 \end{table}
-
-Azymut i~kąt elewacji z~wymagania WF-5 określają kierunek, w~którym statek powietrzny jest widoczny z~miejsca ustawienia stacji, a~więc wielkości potrzebne do wskazania go na obrazie z~kamery.
 
 \subsection{Wymagania pozafunkcjonalne}
 \label{sec:wymagania_pozafunkcjonalne}
@@ -159,7 +157,7 @@ W~podrozdziale przedstawiono podział stacji bazowej na urządzenia i~programy o
 \subsection{Architektura sprzętowa}
 \label{sec:architektura_sprzet}
 
-Schemat blokowy warstwy sprzętowej przedstawiono na rysunku~\ref{rys:sprzet}. Centralnym elementem stacji jest komputer jednopłytkowy, który wykonuje całe przetwarzanie danych. Konkretne podzespoły dobrano w~podrozdziale~\ref{sec:dobor}. Do jego portu USB dołączono odbiornik SDR z~anteną dipolową przeznaczoną do odbioru sygnałów o~częstotliwości \SI{1090}{\mega\hertz}. Odbiornik przekazuje do komputera próbki sygnału, z~których ramki Mode~S są odtwarzane programowo, zgodnie z~zasadą opisaną w~podrozdziale~\ref{sec:sdr}. Moduł odbiornika GPS z~własną anteną połączono z~interfejsem szeregowym UART.
+Schemat blokowy warstwy sprzętowej przedstawiono na rysunku~\ref{rys:sprzet}. Centralnym elementem stacji jest komputer jednopłytkowy, który wykonuje całe przetwarzanie danych. Do jego portu USB dołączono odbiornik SDR z~anteną dipolową przeznaczoną do odbioru sygnałów o~częstotliwości \SI{1090}{\mega\hertz}. Odbiornik przekazuje do komputera próbki sygnału, z~których ramki Mode~S są odtwarzane programowo, zgodnie z~zasadą opisaną w~podrozdziale~\ref{sec:sdr}. Moduł odbiornika GPS z~własną anteną połączono z~interfejsem szeregowym UART. Konkretne podzespoły dobrano w~podrozdziale~\ref{sec:dobor}.
 
 \begin{figure}[!htb]
 \centering
@@ -217,11 +215,11 @@ Schemat blokowy warstwy sprzętowej przedstawiono na rysunku~\ref{rys:sprzet}. C
 \draw[opcja] (pc.south) -- node[etyk, right=1pt, fill=none]
      {Wi-Fi, DDS / SSH} (rpi.north);
 \end{tikzpicture}
-\caption{Schemat blokowy warstwy sprzętowej stacji bazowej. Strzałki ciągłe oznaczają kierunek przepływu danych, gruba szara strzałka oznacza zasilanie, strzałki faliste sygnały radiowe, a~linia przerywana połączenie opcjonalne. Przy strzałkach podano interfejsy, a~szczegóły połączeń przedstawiono w~rozdziale~\ref{chap:sprzet}.}
+\caption{Schemat blokowy warstwy sprzętowej stacji bazowej. Strzałki ciągłe oznaczają kierunek przepływu danych, gruba szara strzałka oznacza zasilanie, strzałki faliste sygnały radiowe, a~linia przerywana połączenie opcjonalne. Przy strzałkach podano interfejsy, a~szczegóły połączeń przedstawiono w~rozdziale~\ref{chap:sprzet}}
 \label{rys:sprzet}
 \end{figure}
 
-Stacja nie wymaga monitora, klawiatury ani połączenia sieciowego (WN-2), dlatego do jej obsługi przewidziano trzy elementy połączone z~wyprowadzeniami GPIO. Wyświetlacz TFT pokazuje śledzone statki powietrzne i~stan stacji (WF-8). Przycisk zasilania pozwala zamknąć system z~poprawnym zakończeniem zapisu, a~zgaśnięcie diody stanu informuje, że zasilanie można bezpiecznie odłączyć (WF-10). Stacja jest zasilana z~powerbanka (WN-1), a~system i~zapisywane dane znajdują się w~pamięci USB (WF-7). Komputer do analizy nie jest potrzebny w~trakcie pomiarów (WN-3). Łączy się go ze stacją przez sieć Wi-Fi tylko w~celu konfiguracji, podglądu komunikatów lub skopiowania zapisanych sesji. Wykonanie warstwy sprzętowej opisano w~rozdziale~\ref{chap:sprzet}.
+Stacja nie wymaga monitora, klawiatury ani połączenia sieciowego (WN-2), dlatego do jej obsługi przewidziano trzy elementy połączone z~wyprowadzeniami GPIO. Wyświetlacz TFT pokazuje śledzone statki powietrzne i~stan stacji (WF-8). Przycisk zasilania i~dioda stanu służą do poprawnego wyłączania stacji (WF-10). Stacja jest zasilana z~powerbanka (WN-1), a~system i~zapisywane dane znajdują się w~pamięci USB (WF-7). Komputer do analizy nie jest potrzebny w~trakcie pomiarów (WN-3). Łączy się go ze stacją przez sieć Wi-Fi tylko w~celu konfiguracji, podglądu komunikatów lub skopiowania zapisanych sesji. Wykonanie warstwy sprzętowej opisano w~rozdziale~\ref{chap:sprzet}.
 
 \subsection{Architektura programowa}
 \label{sec:architektura_program}
@@ -394,6 +392,4 @@ Błąd czasu $\Delta\tau$ przekłada się na błąd położenia $\Delta x = v\,\
 
 Z~zestawienia wynika, że o~dokładności danych referencyjnych decydują przede wszystkim znaczniki czasu, a~nie dokładność samej pozycji. Nieskorygowany skok czasu odbiornika GPS daje błąd około stukrotnie większy niż rozdzielczość kodowania CPR. Uzasadnia to zapis surowych par czasu (WR-3), wykrywanie skoków przesunięcia oraz rozróżnienie znaczników \texttt{header.stamp} i~\texttt{position\_stamp}. Źródła niezwiązane z~czasem, z~wyjątkiem wysokości barometrycznej, powodują błąd kierunku nie większy niż \ang{0.25}. Przyjęty w~wymaganiu WR-1 próg \SI{0.1}{s} odpowiada błędowi kierunku tego samego rzędu co pozostałe źródła.
 
-Rozbieżność powierzchni odniesienia wysokości wykryto podczas opracowywania modelu. Pierwsza wersja węzła \texttt{gps\_node} publikowała wysokość nad poziomem morza $H$, co zawyżało kąt elewacji o~około \ang{0.23} dla odległości \SI{10}{km}. Obecnie węzeł dodaje do niej odstęp $N$ ze zdania GGA, a~sesje zarejestrowane przed tą zmianą należy poprawić o~ten odstęp przy przetwarzaniu.
-
-Ponadto przyjęto, że stacja jest nieruchoma w~trakcie sesji, a~pozycję z~wiadomości ADS-B przypisuje się chwili odebrania ramki. Pominięto czas propagacji sygnału radiowego, który dla odległości \SI{450}{km} wynosi około \SI{1.5}{ms}, co odpowiada przesunięciu statku powietrznego o~mniej niż \SI{0.4}{m}. Podane wartości są oszacowaniami. Ich weryfikację na danych syntetycznych oraz przez porównanie z~danymi z~niezależnych odbiorników przedstawiono w~rozdziale~\ref{chap:badania}.
+Ponadto przyjęto, że stacja jest nieruchoma w~trakcie sesji, a~pozycję z~wiadomości ADS-B przypisuje się chwili odebrania ramki. Pominięto czas propagacji sygnału radiowego, który dla odległości \SI{450}{km} wynosi około \SI{1.5}{ms}, co odpowiada przesunięciu statku powietrznego o~mniej niż \SI{0.4}{m}, oraz opóźnienie przesyłania komunikatów między węzłami, rzędu ułamka milisekundy (podrozdział~\ref{sec:ros2}). Podane wartości są oszacowaniami. Ich weryfikację na danych syntetycznych oraz przez porównanie z~danymi z~niezależnych odbiorników przedstawiono w~rozdziale~\ref{chap:badania}.

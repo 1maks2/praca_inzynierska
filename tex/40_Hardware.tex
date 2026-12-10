@@ -1,5 +1,3 @@
-\providecommand{\uzup}[1]{\textcolor{red}{[#1]}}
-
 \chapter{Warstwa sprzętowa stacji bazowej}
 \label{chap:sprzet}
 
@@ -32,10 +30,8 @@ Opis tematu pracy wymienia jako przykłady platform wbudowanych komputery Raspbe
     \toprule
     Platforma & Pobór mocy i~zasilanie & GPIO, UART, SPI & ROS~2 Jazzy & Obliczenia na GPU (CUDA) \\
     \midrule
-    Raspberry Pi 4B & typowo \SI{0.6}{A} przy \SI{5}{V}; USB-C \SI{5}{V}, \SI{3}{A}; urządzenia USB łącznie do \SI{1.2}{A} & tak, złącze 40-stykowe & poziom~1 (Ubuntu~24.04, arm64) & nie \\
-    \midrule
-    Raspberry Pi 5 & typowo \SI{0.8}{A} przy \SI{5}{V}; USB-C \SI{5}{V}, \SI{5}{A}; przy zasilaczu \SI{3}{A} urządzenia USB łącznie do \SI{0.6}{A} & tak, złącze 40-stykowe & poziom~1 (Ubuntu~24.04, arm64) & nie \\
-    \midrule
+    Raspberry Pi 4B & typowo \SI{0.6}{A} przy \SI{5}{V}; USB-C \SI{5}{V}, \SI{3}{A}; urządzenia USB łącznie do \SI{1.2}{A} & tak, złącze 40-stykowe & poziom~1 (Ubuntu~24.04, arm64) & nie \\ \addlinespace[3pt]
+    Raspberry Pi 5 & typowo \SI{0.8}{A} przy \SI{5}{V}; USB-C \SI{5}{V}, \SI{5}{A}; przy zasilaczu \SI{3}{A} urządzenia USB łącznie do \SI{0.6}{A} & tak, złącze 40-stykowe & poziom~1 (Ubuntu~24.04, arm64) & nie \\ \addlinespace[3pt]
     NVIDIA Jetson Orin Nano & domyślny tryb \SI{25}{W}; gniazdo DC \SI{19}{V}, złącze USB-C tylko do danych & tak, złącze 40-stykowe & JetPack~6: Ubuntu~22.04, poziom~3; JetPack~7.2: Ubuntu~24.04, poziom~1 & tak \\
     \bottomrule
   \end{tabular}
@@ -75,12 +71,9 @@ Odbiornik SDR musi odbierać sygnały o~częstotliwości \SI{1090}{\mega\hertz} 
     \toprule
     Odbiornik & Zakres [MHz] & ADC [bit] & Filtr i~wzmacniacz \SI{1090}{\mega\hertz} & dump1090-mutability & Uwagi \\
     \midrule
-    RTL-SDR Blog V3 & 0,5--1766 & 8 & brak; zasilanie zewnętrznego wzmacniacza przez \textit{bias tee} \SI{4.5}{V} & tak & generator TCXO \SI{1}{ppm}, obudowa aluminiowa \\
-    \midrule
-    FlightAware Pro Stick Plus & tylko okolice 1090 (filtr 1075--1105) & 8 & wbudowane & tak & przeznaczony wyłącznie do odbioru ADS-B \\
-    \midrule
-    Airspy Mini & 24--1700 & 12 & brak & nie & strumień próbek I/Q do \SI{10}{MS/s} \\
-    \midrule
+    RTL-SDR Blog V3 & 0,5--1766 & 8 & brak; zasilanie zewnętrznego wzmacniacza przez \textit{bias tee} \SI{4.5}{V} & tak & generator TCXO \SI{1}{ppm}, obudowa aluminiowa \\ \addlinespace[3pt]
+    FlightAware Pro Stick Plus & tylko okolice 1090 (filtr 1075--1105) & 8 & wbudowane & tak & przeznaczony wyłącznie do odbioru ADS-B \\ \addlinespace[3pt]
+    Airspy Mini & 24--1700 & 12 & brak & nie & strumień próbek I/Q do \SI{10}{MS/s} \\ \addlinespace[3pt]
     HackRF One & 1--6000 & 8 & brak & nie & odbiór i~nadawanie (półdupleks), do \SI{20}{MS/s} \\
     \bottomrule
   \end{tabular}
@@ -102,14 +95,14 @@ Wybrane podzespoły zestawiono w~tabeli~\ref{tab:podzespoly}. Moduł odbiornika 
     \toprule
     Podzespół & Model & Uwagi \\
     \midrule
-    Komputer & Raspberry Pi 4B, wersja płytki 1.4 & pamięć RAM \SI{8}{GB}; system Ubuntu 24.04 LTS (arm64) \\
-    Pamięć masowa & pamięć USB \SI{64}{GB} & system operacyjny, oprogramowanie i~zapisane sesje \\
-    Odbiornik SDR & RTL-SDR Blog V3 & układy RTL2832U i~R820T2, złącze SMA, interfejs USB~2.0 \\
-    Antena & dipol z~zestawu RTL-SDR Blog & krótkie elementy teleskopowe złożone do najmniejszej długości, montaż pionowy \\
-    Odbiornik GPS & moduł z~anteną ceramiczną (oznaczenie płytki 2828UTG5LF) & zdania NMEA co \SI{1}{s}, UART \SI{9600}{bit/s} \\
-    Wyświetlacz & TJCTM24024-SPI & przekątna 2,4~cala, $240\times320$ pikseli, sterownik ILI9341, magistrala SPI \\
-    Elementy obsługi & przycisk zwierny, czerwona dioda LED & rezystor szeregowy diody \SI{560}{\ohm} \\
-    Chłodzenie & radiator na procesorze, wentylator $40\times40\times\SI{10}{mm}$, \SI{5}{V} & wentylator zasilany ze złącza GPIO \\
+    Komputer & Raspberry Pi 4B, wersja płytki 1.4 & pamięć RAM \SI{8}{GB}; system Ubuntu 24.04 LTS (arm64) \\ \addlinespace[3pt]
+    Pamięć masowa & pamięć USB \SI{64}{GB} & system operacyjny, oprogramowanie i~zapisane sesje \\ \addlinespace[3pt]
+    Odbiornik SDR & RTL-SDR Blog V3 & układy RTL2832U i~R820T2, złącze SMA, interfejs USB~2.0 \\ \addlinespace[3pt]
+    Antena & dipol z~zestawu RTL-SDR Blog & krótkie elementy teleskopowe złożone do najmniejszej długości, montaż pionowy \\ \addlinespace[3pt]
+    Odbiornik GPS & moduł z~anteną ceramiczną (oznaczenie płytki 2828UTG5LF) & zdania NMEA co \SI{1}{s}, UART \SI{9600}{bit/s} \\ \addlinespace[3pt]
+    Wyświetlacz & TJCTM24024-SPI & przekątna 2,4~cala, $240\times320$ pikseli, sterownik ILI9341, magistrala SPI \\ \addlinespace[3pt]
+    Elementy obsługi & przycisk zwierny, czerwona dioda LED & rezystor szeregowy diody \SI{560}{\ohm} \\ \addlinespace[3pt]
+    Chłodzenie & radiator na procesorze, wentylator $40\times40\times\SI{10}{mm}$, \SI{5}{V} & wentylator zasilany ze złącza GPIO \\ \addlinespace[3pt]
     Zasilanie & powerbank LYNXER RPP-272 & deklarowana pojemność \SI{22500}{mAh}, dwa wyjścia USB-C \SI{5}{V}, \SI{3}{A} \\
     \bottomrule
   \end{tabular}
@@ -130,7 +123,7 @@ Wzór~\eqref{eq:zasieg} opisuje zasięg przy braku przeszkód. Budynki i~ukszta�
 
 Program dump1090-mutability jest uruchamiany przez usługę systemd tylko z~opcją \texttt{-{}-net}, która włącza udostępnianie danych przez porty TCP (podrozdział~\ref{sec:srodowisko}). Pozostałe parametry mają więc wartości domyślne: częstotliwość \SI{1090}{\mega\hertz}, największe dostępne wzmocnienie tunera oraz częstotliwość próbkowania \SI{2.4}{MS/s}~\cite{dump1090mut}. Korekty częstotliwości nie stosowano, ponieważ przy stabilności generatora \SI{1}{ppm} błąd nie przekracza około \SI{1.1}{kHz}, co jest pomijalne wobec pasma \SI{2.4}{\mega\hertz}.
 
-Największe wzmocnienie sprzyja odbiorowi słabych sygnałów, lecz w~pobliżu silnych nadajników może przesterować odbiornik bez filtra pasmowego. Wzmocnienie można wtedy zmniejszyć opcją \texttt{-{}-gain}~\cite{dump1090mut} albo umieścić przy antenie filtr i~wzmacniacz zasilane przez układ \textit{bias tee}~\cite{rtlsdrv3}.
+Największe wzmocnienie sprzyja odbiorowi słabych sygnałów, lecz w~pobliżu silnych nadajników może przesterować odbiornik bez filtra pasmowego. Wzmocnienie można wtedy zmniejszyć opcją \texttt{-{}-gain}~\cite{dump1090mut} albo zastosować przy antenie filtr i~wzmacniacz (podrozdział~\ref{sec:dobor_sdr}).
 
 \section{Odbiornik GPS}
 \label{sec:odbiornik_gps}
@@ -210,11 +203,11 @@ Do obsługi stacji bez monitora i~klawiatury służą trzy elementy dołączone 
 \label{rys:polaczenia}
 \end{figure}
 
-Wyświetlacz TJCTM24024-SPI ma przekątną 2,4~cala, rozdzielczość $240\times320$ pikseli i~sterownik ILI9341. Połączono go z~magistralą SPI0 komputera~\cite{rpi_overlays}. Oprócz linii magistrali wyświetlacz wymaga dwóch dodatkowych sygnałów: DC, rozróżniającego polecenia od danych, oraz RESET. Podłączono je do wyprowadzeń GPIO24 i~GPIO25.
+Wyświetlacz ze sterownikiem ILI9341 (tabela~\ref{tab:podzespoly}) połączono z~magistralą SPI0 komputera~\cite{rpi_overlays}. Oprócz linii magistrali wyświetlacz wymaga dwóch dodatkowych sygnałów: DC, rozróżniającego polecenia od danych, oraz RESET. Podłączono je do wyprowadzeń GPIO24 i~GPIO25.
 
 Dioda stanu jest połączona szeregowo z~rezystorem \SI{560}{\ohm} między wyprowadzeniem GPIO17 a~masą. Przy napięciu przewodzenia czerwonej diody około \SI{2}{V} jej prąd wynosi około \SI{2.3}{mA}, czyli znacznie mniej niż dopuszczalne dla wyprowadzenia \SI{16}{mA}~\cite{rpi_hw}. Diodą steruje nakładka systemowa \texttt{gpio-poweroff}. Utrzymuje ona na wyprowadzeniu stan wysoki w~trakcie pracy systemu i~zmienia go na niski po zakończeniu procedury wyłączania~\cite{rpi_overlays}. Zgaśnięcie diody informuje więc operatora, że system zakończył pracę i~zasilanie można odłączyć. Dokumentacja nakładki zastrzega, że po jej użyciu komputer nie jest zerowany po wyłączeniu systemu i~pobiera zwiększony prąd do czasu odłączenia zasilania~\cite{rpi_overlays}. Odłączenie powerbanka po zgaśnięciu diody jest więc koniecznym krokiem procedury wyłączania (podrozdział~\ref{sec:wymagania}).
 
-Przycisk zasilania jest zwierny i~łączy wyprowadzenie GPIO3 z~masą. Wyprowadzenie to ma na płytce komputera stały rezystor podciągający \SI{1.8}{\kilo\ohm}~\cite{rpi_hw}, dlatego przycisk nie wymaga dodatkowych elementów. GPIO3 jest jednocześnie linią zegarową SCL magistrali I2C, dlatego w~pliku \texttt{config.txt} magistrala ta pozostaje wyłączona. Naciśnięcie przycisku wykrywa skrypt uruchamiany jako usługa systemd, który wyłącza system po przytrzymaniu przycisku przez \SI{2}{s} (podrozdział~\ref{sec:interfejs}). Zwarcie GPIO3 z~masą uruchamia ponadto zatrzymany komputer~\cite{rpi_overlays}, co uzasadniało wybór tego wyprowadzenia. Próba na stacji potwierdziła, że naciśnięcie przycisku po zgaśnięciu diody ponownie uruchamia system. Wyprowadzenia GPIO3 i~GPIO17 obsługuje wyłącznie system operacyjny, a~nie węzły ROS~2 działające w~kontenerze.
+Przycisk zasilania jest zwierny i~łączy wyprowadzenie GPIO3 z~masą. Wyprowadzenie to ma na płytce komputera stały rezystor podciągający \SI{1.8}{\kilo\ohm}~\cite{rpi_hw}, dlatego przycisk nie wymaga dodatkowych elementów. GPIO3 jest jednocześnie linią zegarową SCL magistrali I2C, dlatego w~pliku \texttt{config.txt} magistrala ta pozostaje wyłączona. Naciśnięcie przycisku obsługuje skrypt opisany w~podrozdziale~\ref{sec:interfejs}. Zwarcie GPIO3 z~masą uruchamia ponadto zatrzymany komputer~\cite{rpi_overlays}, co uzasadniało wybór tego wyprowadzenia. Próba na stacji potwierdziła, że naciśnięcie przycisku po zgaśnięciu diody ponownie uruchamia system. Wyprowadzenia GPIO3 i~GPIO17 obsługuje wyłącznie system operacyjny, a~nie węzły ROS~2 działające w~kontenerze.
 
 \section{Zasilanie i~obudowa}
 \label{sec:zasilanie}
@@ -224,7 +217,7 @@ W~podrozdziale opisano zasilanie stacji z~powerbanka oraz obudowę, w~której um
 \subsection{Zasilanie}
 \label{sec:zasilanie_bateria}
 
-Stację zasila powerbank LYNXER RPP-272 o~deklarowanej pojemności \SI{22500}{mAh}. Ma on dwa wyjścia USB-C o~napięciu \SI{5}{V} i~wydajności \SI{3}{A} oraz jedno wyjście USB-A. Jedno ze złączy USB-C służy również do ładowania powerbanka. Wydajność wyjścia odpowiada zasilaczowi zalecanemu dla komputera Raspberry Pi~4B~\cite{rpi_hw}. Komputer połączono z~drugim wyjściem USB-C przewodem z~wtykiem kątowym, a~pozostałe urządzenia stacji są zasilane z~komputera przez porty USB i~złącze GPIO. Czas pracy na baterii przedstawiono w~podrozdziale~\ref{sec:czas_pracy}.
+Stację zasila powerbank LYNXER RPP-272 (tabela~\ref{tab:podzespoly}). Jedno z~jego wyjść USB-C służy również do ładowania, a~wydajność wyjścia \SI{5}{V}, \SI{3}{A} odpowiada zasilaczowi zalecanemu dla komputera Raspberry Pi~4B~\cite{rpi_hw}. Komputer połączono z~drugim wyjściem USB-C przewodem z~wtykiem kątowym, a~pozostałe urządzenia stacji są zasilane z~komputera przez porty USB i~złącze GPIO. Czas pracy na baterii przedstawiono w~podrozdziale~\ref{sec:czas_pracy}.
 
 Powerbank utrzymuje napięcie \SI{5}{V} aż do nagłego odcięcia zasilania. Komputer Raspberry Pi wykrywa spadek napięcia poniżej około \SI{4.63}{V}~\cite{rpi_hw}, a~węzeł \texttt{power\_monitor\_node} publikuje tę informację (WF-9), lecz przy użytym powerbanku sygnał ten nie poprzedza rozładowania. Stacja nie otrzymuje też informacji o~stopniu naładowania powerbanka. Rozładowanie kończy więc pracę stacji bez ostrzeżenia i~bez poprawnego zamknięcia plików, dlatego operator powinien wyłączać stację przyciskiem przed rozładowaniem powerbanka.
 
