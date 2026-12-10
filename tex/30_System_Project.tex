@@ -81,15 +81,15 @@ Wymagania funkcjonalne, określające usługi udostępniane przez stację bazow�
     \toprule
     ID & Wymaganie & Weryfikacja \\
     \midrule
-    WF-1 & Odbiór sygnałów radiowych o~częstotliwości \SI{1090}{\mega\hertz} i~demodulacja ramek Mode~S wraz z~kontrolą sumy CRC. & test \\
-    WF-2 & Dekodowanie wiadomości ADS-B: adresu ICAO, znaku wywoławczego, pozycji, wysokości barometrycznej i~geometrycznej, prędkości względem ziemi, kursu oraz prędkości pionowej. & test \\
-    WF-3 & Wyznaczanie pozycji statków powietrznych w~czasie rzeczywistym, bezpośrednio po odebraniu ramki z~wiadomością o~pozycji. & test \\
-    WF-4 & Wyznaczanie pozycji geograficznej stacji bazowej i~czasu UTC na podstawie danych z~odbiornika GPS. & test \\
-    WF-5 & Wyznaczanie położenia statku powietrznego względem stacji: odległości po powierzchni Ziemi, odległości w~linii prostej, azymutu i~kąta elewacji. & test \\
-    WF-6 & Publikowanie surowych ramek, pozycji i~czasu stacji oraz stanu statków powietrznych jako komunikatów ROS~2 w~tematach o~ustalonych nazwach i~typach. & inspekcja \\
-    WF-7 & Zapis wszystkich publikowanych tematów do plików w~pamięci stacji przez cały czas jej pracy. & test \\
-    WF-8 & Prezentacja na wbudowanym wyświetlaczu śledzonych statków powietrznych, pozycji stacji, stanu rejestracji, temperatury procesora i~ostrzeżenia o~zbyt niskim napięciu zasilania. & inspekcja \\
-    WF-9 & Pomiar i~rejestracja temperatury procesora oraz sygnalizacji zbyt niskiego napięcia zasilania. & test \\
+    WF-1 & Odbiór sygnałów radiowych o~częstotliwości \SI{1090}{\mega\hertz} i~demodulacja ramek Mode~S wraz z~kontrolą sumy CRC. & test \\ \addlinespace[3pt]
+    WF-2 & Dekodowanie wiadomości ADS-B: adresu ICAO, znaku wywoławczego, pozycji, wysokości barometrycznej i~geometrycznej, prędkości względem ziemi, kursu oraz prędkości pionowej. & test \\ \addlinespace[3pt]
+    WF-3 & Wyznaczanie pozycji statków powietrznych w~czasie rzeczywistym, bezpośrednio po odebraniu ramki z~wiadomością o~pozycji. & test \\ \addlinespace[3pt]
+    WF-4 & Wyznaczanie pozycji geograficznej stacji bazowej i~czasu UTC na podstawie danych z~odbiornika GPS. & test \\ \addlinespace[3pt]
+    WF-5 & Wyznaczanie położenia statku powietrznego względem stacji: odległości po powierzchni Ziemi, odległości w~linii prostej, azymutu i~kąta elewacji. & test \\ \addlinespace[3pt]
+    WF-6 & Publikowanie surowych ramek, pozycji i~czasu stacji oraz stanu statków powietrznych jako komunikatów ROS~2 w~tematach o~ustalonych nazwach i~typach. & inspekcja \\ \addlinespace[3pt]
+    WF-7 & Zapis wszystkich publikowanych tematów do plików w~pamięci stacji przez cały czas jej pracy. & test \\ \addlinespace[3pt]
+    WF-8 & Prezentacja na wbudowanym wyświetlaczu śledzonych statków powietrznych, pozycji stacji, stanu rejestracji, temperatury procesora i~ostrzeżenia o~zbyt niskim napięciu zasilania. & inspekcja \\ \addlinespace[3pt]
+    WF-9 & Pomiar i~rejestracja temperatury procesora oraz sygnalizacji zbyt niskiego napięcia zasilania. & test \\ \addlinespace[3pt]
     WF-10 & Wyłączenie stacji przyciskiem z~poprawnym zamknięciem plików zapisu oraz sygnalizacja stanu pracy diodą. & test \\
     \bottomrule
   \end{tabular}
@@ -111,12 +111,12 @@ Wymagania pozafunkcjonalne zestawiono w~tabeli~\ref{tab:wn}. Większość z~nich
     \toprule
     ID & Wymaganie & Weryfikacja \\
     \midrule
-    WN-1 & Zasilanie z~przenośnego akumulatora przez złącze USB \SI{5}{V} i~czas pracy na jednym naładowaniu nie krótszy niż \SI{8}{h}. & pomiar \\
-    WN-2 & Samoczynne rozpoczęcie pracy i~rejestracji po włączeniu zasilania, bez klawiatury, monitora i~połączenia sieciowego. & test \\
-    WN-3 & Pełna funkcjonalność bez dostępu do internetu i~brak przesyłania danych do zewnętrznych serwisów. & inspekcja \\
-    WN-4 & Przetwarzanie w~czasie rzeczywistym: średni czas przetworzenia jednej ramki nie dłuższy niż \SI{1}{ms}. & pomiar \\
-    WN-5 & Utrata nie więcej niż \SI{10}{min} zapisu po nagłym odcięciu zasilania, przy zachowaniu możliwości odczytu pozostałej części sesji. & test \\
-    WN-6 & Temperatura procesora stacji zamkniętej w~obudowie niższa niż \SI{80}{\degreeCelsius} przez cały czas pracy. & pomiar \\
+    WN-1 & Zasilanie z~przenośnego akumulatora przez złącze USB \SI{5}{V} i~czas pracy na jednym naładowaniu nie krótszy niż \SI{8}{h}. & pomiar \\ \addlinespace[3pt]
+    WN-2 & Samoczynne rozpoczęcie pracy i~rejestracji po włączeniu zasilania, bez klawiatury, monitora i~połączenia sieciowego. & test \\ \addlinespace[3pt]
+    WN-3 & Pełna funkcjonalność bez dostępu do internetu i~brak przesyłania danych do zewnętrznych serwisów. & inspekcja \\ \addlinespace[3pt]
+    WN-4 & Przetwarzanie w~czasie rzeczywistym: średni czas przetworzenia jednej ramki nie dłuższy niż \SI{1}{ms}. & pomiar \\ \addlinespace[3pt]
+    WN-5 & Utrata nie więcej niż \SI{10}{min} zapisu po nagłym odcięciu zasilania, przy zachowaniu możliwości odczytu pozostałej części sesji. & test \\ \addlinespace[3pt]
+    WN-6 & Temperatura procesora stacji zamkniętej w~obudowie niższa niż \SI{80}{\degreeCelsius} przez cały czas pracy. & pomiar \\ \addlinespace[3pt]
     WN-7 & Odtwarzalność środowiska programowego: oprogramowanie oparte na wersji ROS~2 z~długoterminowym wsparciem, uruchamiane w~kontenerze i~przechowywane w~repozytorium kodu. & inspekcja \\
     \bottomrule
   \end{tabular}
@@ -138,10 +138,10 @@ Dane referencyjne muszą pozwolić stwierdzić, gdzie względem stacji znajdowa�
     \toprule
     ID & Wymaganie & Weryfikacja \\
     \midrule
-    WR-1 & Znaczniki czasu wyników w~skali UTC, wyznaczane na podstawie czasu z~odbiornika GPS niezależnie od zegara komputera, z~informacją o~źródle czasu w~każdym komunikacie; rozrzut wyznaczanego przesunięcia zegara (odchylenie standardowe) nie większy niż \SI{0.1}{s}. & pomiar \\
-    WR-2 & Zapis pozycji stacji wyznaczonej przez odbiornik GPS przez cały czas sesji, razem z~pozostałymi danymi. & inspekcja \\
-    WR-3 & Bezstratny zapis surowych danych wejściowych: wszystkich odebranych ramek, wiadomości z~niezależnego dekodera oraz par złożonych z~czasu GPS i~odpowiadającego mu wskazania zegara komputera, umożliwiający ponowne przetworzenie sesji po jej zakończeniu. & inspekcja \\
-    WR-4 & Ocena wiarygodności każdej pozycji, z~wyróżnieniem pozycji potwierdzonych przez dwie niezależne metody dekodowania, oraz odrzucanie wszystkich ramek z~błędną sumą CRC. & test \\
+    WR-1 & Znaczniki czasu wyników w~skali UTC, wyznaczane na podstawie czasu z~odbiornika GPS niezależnie od zegara komputera, z~informacją o~źródle czasu w~każdym komunikacie; rozrzut wyznaczanego przesunięcia zegara (odchylenie standardowe) nie większy niż \SI{0.1}{s}. & pomiar \\ \addlinespace[3pt]
+    WR-2 & Zapis pozycji stacji wyznaczonej przez odbiornik GPS przez cały czas sesji, razem z~pozostałymi danymi. & inspekcja \\ \addlinespace[3pt]
+    WR-3 & Bezstratny zapis surowych danych wejściowych: wszystkich odebranych ramek, wiadomości z~niezależnego dekodera oraz par złożonych z~czasu GPS i~odpowiadającego mu wskazania zegara komputera, umożliwiający ponowne przetworzenie sesji po jej zakończeniu. & inspekcja \\ \addlinespace[3pt]
+    WR-4 & Ocena wiarygodności każdej pozycji, z~wyróżnieniem pozycji potwierdzonych przez dwie niezależne metody dekodowania, oraz odrzucanie wszystkich ramek z~błędną sumą CRC. & test \\ \addlinespace[3pt]
     WR-5 & Błąd pozycji względem znanej trajektorii nie większy niż \SI{10}{m} oraz mediana różnicy względem pozycji z~niezależnego dekodera nie większa niż \SI{10}{m}. & test, pomiar \\
     \bottomrule
   \end{tabular}
@@ -308,7 +308,7 @@ Pary $(t_k, \tau_k)$ są zapisywane w~każdej sesji zgodnie z~wymaganiem WR-3, d
 
 Położenie statku powietrznego względem stacji opisuje się odległością skośną $\rho$, azymutem $A$ i~kątem elewacji $\varepsilon$ (wymaganie WF-5). Azymut jest kątem między kierunkiem północnym a~rzutem kierunku do statku powietrznego na płaszczyznę horyzontu stacji, mierzonym w~stronę wschodu. Kąt elewacji jest kątem między kierunkiem do statku powietrznego a~płaszczyzną horyzontu. Azymut i~kąt elewacji określają kierunek, w~którym statek powietrzny jest widoczny z~miejsca ustawienia stacji, a~więc także jego położenie na obrazie z~kamery o~znanej orientacji.
 
-Danymi wejściowymi są szerokość $\varphi_{\mathrm{s}}$, długość $\lambda_{\mathrm{s}}$ i~wysokość $h_{\mathrm{s}}$ stacji z~tematu \texttt{/gps/fix} oraz szerokość $\varphi$ i~długość $\lambda$ geograficzna statku powietrznego wyznaczone z~wiadomości ADS-B. Obie wysokości muszą być odniesione do tej samej powierzchni, tzn.\ do elipsoidy WGS-84. Zdanie GGA zawiera wysokość anteny nad poziomem morza $H$ oraz odstęp geoidy od elipsoidy $N$ (tabela~\ref{tab:nmea}), dlatego węzeł \texttt{gps\_node} publikuje wysokość stacji obliczoną ze wzoru~\eqref{eq:wysokosci}. Za wysokość statku powietrznego $h$ przyjmuje się wysokość geometryczną wyznaczoną przez jego odbiornik GNSS. Jeżeli statek powietrzny nadaje tylko wysokość barometryczną, poprawia się ją o~różnicę wysokości geometrycznej i~barometrycznej, nadawaną w~wiadomościach o~prędkości~\cite{sun2021}. Wysokość barometryczną bez poprawki stosuje się tylko wtedy, gdy różnica ta nie jest znana, a~rodzaj użytej wysokości podaje pole \texttt{altitude\_type}.
+Danymi wejściowymi są szerokość $\varphi_{\mathrm{s}}$, długość $\lambda_{\mathrm{s}}$ i~wysokość $h_{\mathrm{s}}$ stacji z~tematu \texttt{/gps/fix} oraz szerokość $\varphi$ i~długość $\lambda$ geograficzna statku powietrznego wyznaczone z~wiadomości ADS-B. Obie wysokości muszą być odniesione do tej samej powierzchni, tzn.\ do elipsoidy WGS-84. Zdanie GGA zawiera wysokość anteny nad poziomem morza $H$ oraz odstęp geoidy od elipsoidy $N$ (tabela~\ref{tab:nmea}), dlatego węzeł \texttt{gps\_node} publikuje wysokość stacji obliczoną ze wzoru~\eqref{eq:wysokosci}. Za wysokość statku powietrznego $h$ przyjmuje się wysokość geometryczną wyznaczoną przez jego odbiornik GNSS. Jeżeli statek powietrzny nadaje tylko wysokość barometryczną, poprawia się ją o~różnicę wysokości geometrycznej i~barometrycznej, nadawaną w~wiadomościach o~prędkości~\cite{sun2021}. Wysokość barometryczną bez poprawki stosuje się tylko wtedy, gdy różnica ta nie jest znana, a~rodzaj użytej wysokości podaje pole \texttt{altitude\_type}. Wysokość barometryczna po poprawce jest oznaczana w~tym polu jako geometryczna.
 
 Obie pozycje przelicza się na współrzędne kartezjańskie w~układzie ECEF (ang.~\textit{Earth-centered, Earth-fixed}). Początek tego układu leży w~środku Ziemi, oś $Z$ jest skierowana do bieguna północnego, a~oś $X$ leży w~płaszczyźnie równika i~południka zerowego~\cite{hofmann2008}. Dla punktu o~współrzędnych $\varphi$, $\lambda$, $h$ na elipsoidzie WGS-84 współrzędne te wynoszą~\cite{hofmann2008}
 \begin{equation}
@@ -380,13 +380,13 @@ Błąd czasu $\Delta\tau$ przekłada się na błąd położenia $\Delta x = v\,\
     \toprule
     Źródło błędu & Wartość & $\Delta x$ [m] & $\Delta\alpha$ [\si{\degree}] & Sposób ograniczenia \\
     \midrule
-    rozdzielczość kodowania CPR & ok.\ \SI{5}{m} & 5 & \num{0.03} & brak, wynika ze standardu \\
-    błąd pozycji stacji z~odbiornika GPS & kilka metrów & 5 & \num{0.03} & zapis pozycji stacji w~całej sesji \\
-    rozrzut przesunięcia zegara $\sigma_{\delta}$ & do \SI{0.1}{s} & 23 & \num{0.13} & mediana z~okna, wymaganie WR-1 \\
-    opóźnienie odczytu ramek z~programu dump1090 & do \SI{50}{ms} & 12 & \num{0.07} & ocena przesunięcia względem danych zewnętrznych \\
-    wiek pozycji przy użyciu znacznika \texttt{header.stamp} & do \SI{0.5}{s} & 115 & \num{0.66} & znacznik \texttt{position\_stamp} \\
-    nieskorygowany skok czasu odbiornika GPS & \SI{2}{s} & 460 & \num{2.6} & wykrywanie skoków, korekta po sesji \\
-    wysokość stacji nad poziomem morza zamiast nad elipsoidą & $N \approx \SI{40}{m}$ & 40 & \num{0.23} & wysokość $h_{\mathrm{s}} = H + N$ w~węźle \texttt{gps\_node} \\
+    rozdzielczość kodowania CPR & ok.\ \SI{5}{m} & 5 & \num{0.03} & brak, wynika ze standardu \\ \addlinespace[3pt]
+    błąd pozycji stacji z~odbiornika GPS & kilka metrów & 5 & \num{0.03} & mediana pozycji nieruchomej stacji z~całej sesji, wyznaczana po sesji \\ \addlinespace[3pt]
+    rozrzut przesunięcia zegara $\sigma_{\delta}$ & do \SI{0.1}{s} & 23 & \num{0.13} & mediana z~okna, wymaganie WR-1 \\ \addlinespace[3pt]
+    opóźnienie odczytu ramek z~programu dump1090 & do \SI{50}{ms} & 12 & \num{0.07} & ocena przesunięcia względem danych zewnętrznych \\ \addlinespace[3pt]
+    wiek pozycji przy użyciu znacznika \texttt{header.stamp} & do \SI{0.5}{s} & 115 & \num{0.66} & znacznik \texttt{position\_stamp} \\ \addlinespace[3pt]
+    nieskorygowany skok czasu odbiornika GPS & \SI{2}{s} & 460 & \num{2.6} & wykrywanie skoków, korekta po sesji \\ \addlinespace[3pt]
+    wysokość stacji nad poziomem morza zamiast nad elipsoidą & $N \approx \SI{40}{m}$ & 40 & \num{0.23} & wysokość $h_{\mathrm{s}} = H + N$ w~węźle \texttt{gps\_node} \\ \addlinespace[3pt]
     wysokość barometryczna zamiast geometrycznej & dziesiątki do setek metrów & 100 & \num{0.57} & poprawka z~wiadomości o~prędkości, pole \texttt{altitude\_type} \\
     \bottomrule
   \end{tabular}

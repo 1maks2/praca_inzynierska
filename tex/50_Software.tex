@@ -115,12 +115,12 @@ Tematy publikowane przez stację tworzą jej interfejs, z~którego korzystają w
     \toprule
     Temat & Typ komunikatu & Częstotliwość & Zawartość \\
     \midrule
-    \texttt{/aircraft/raw}         & \texttt{std\_msgs/String}             & zależna od ruchu & linia SBS z~dekodera dump1090 \\
-    \texttt{/aircraft/frames}      & \texttt{std\_msgs/String}             & zależna od ruchu & surowa ramka Mode~S w~formacie AVR \\
-    \texttt{/aircraft/state}       & \texttt{aircraft\_interfaces/ AircraftState} & po każdej ramce DF17 & stan statku powietrznego i~jego położenie względem stacji \\
-    \texttt{/gps/fix}              & \texttt{sensor\_msgs/NavSatFix}       & \SI{1}{Hz} & pozycja stacji, wysokość nad elipsoidą WGS-84 \\
-    \texttt{/gps/time\_ref}        & \texttt{sensor\_msgs/ TimeReference}  & \SI{1}{Hz} & czas UTC z~odbiornika GPS i~wskazanie zegara komputera \\
-    \texttt{/system/ undervoltage} & \texttt{std\_msgs/Bool}               & \SI{1}{Hz} & sygnalizacja zbyt niskiego napięcia zasilania \\
+    \texttt{/aircraft/raw}         & \texttt{std\_msgs/String}             & zależna od ruchu & linia SBS z~dekodera dump1090 \\ \addlinespace[3pt]
+    \texttt{/aircraft/frames}      & \texttt{std\_msgs/String}             & zależna od ruchu & surowa ramka Mode~S w~formacie AVR \\ \addlinespace[3pt]
+    \texttt{/aircraft/state}       & \texttt{aircraft\_interfaces/ AircraftState} & po każdej ramce DF17 & stan statku powietrznego i~jego położenie względem stacji \\ \addlinespace[3pt]
+    \texttt{/gps/fix}              & \texttt{sensor\_msgs/NavSatFix}       & \SI{1}{Hz} & pozycja stacji, wysokość nad elipsoidą WGS-84 \\ \addlinespace[3pt]
+    \texttt{/gps/time\_ref}        & \texttt{sensor\_msgs/ TimeReference}  & \SI{1}{Hz} & czas UTC z~odbiornika GPS i~wskazanie zegara komputera \\ \addlinespace[3pt]
+    \texttt{/system/ undervoltage} & \texttt{std\_msgs/Bool}               & \SI{1}{Hz} & sygnalizacja zbyt niskiego napięcia zasilania \\ \addlinespace[3pt]
     \texttt{/system/cpu\_temp}     & \texttt{sensor\_msgs/ Temperature}    & \SI{1}{Hz} & temperatura procesora \\
     \bottomrule
   \end{tabular}
@@ -159,7 +159,7 @@ Stan statków powietrznych publikowany jest w~temacie \texttt{/aircraft/state} w
     \texttt{position\_quality}& \texttt{uint8}   & --  & jakość pozycji: 0 brak, 1 LOCAL, 2 GLOBAL, 3 VERIFIED \\
     \texttt{position\_stamp}  & \texttt{Time}    & --  & chwila odebrania ramki, z~której pochodzi pozycja \\
     \texttt{altitude}         & \texttt{float64} & m   & najlepsza dostępna wysokość statku powietrznego \\
-    \texttt{altitude\_type}   & \texttt{uint8}   & --  & rodzaj wysokości: 0 nieznana, 1 barometryczna, 2 geometryczna \\
+    \texttt{altitude\_type}   & \texttt{uint8}   & --  & rodzaj wysokości: 0 nieznana, 1 barometryczna, 2 geometryczna lub barometryczna z~poprawką \\
     \texttt{altitude\_baro}   & \texttt{float64} & m   & wysokość barometryczna \\
     \texttt{ground\_speed}    & \texttt{float64} & m/s & prędkość względem ziemi \\
     \texttt{track}            & \texttt{float64} & \si{\degree} & kurs mierzony od północy w~kierunku wschodu \\
