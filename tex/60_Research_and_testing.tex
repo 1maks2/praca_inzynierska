@@ -4,12 +4,12 @@
 \chapter{Badania stacji bazowej}
 \label{chap:badania}
 
-W rozdziale przedstawiono badania stacji bazowej, których celem było sprawdzenie wymagań sformułowanych w~podrozdziale~\ref{sec:wymagania} oraz ocena dokładności wyznaczanych danych referencyjnych. Najpierw opisano metodykę badań: stanowisko badawcze, scenariusze, dane i~wskaźniki jakości. Następnie omówiono wyniki badań warstwy sprzętowej i~warstwy programowej. Rozdział zamyka zestawienie wyników z~wymaganiami.
+W~rozdziale przedstawiono badania stacji bazowej, których celem było sprawdzenie wymagań sformułowanych w~podrozdziale~\ref{sec:wymagania} oraz ocena dokładności wyznaczanych danych referencyjnych. Najpierw opisano metodykę badań: stanowisko badawcze, scenariusze, dane i~wskaźniki jakości. Następnie omówiono wyniki badań warstwy sprzętowej i~warstwy programowej. Rozdział zamyka zestawienie wyników z~wymaganiami.
 
 \section{Metodyka i~scenariusze badań}
 \label{sec:metodyka}
 
-W podrozdziale opisano stanowisko badawcze i~sposób przetwarzania zarejestrowanych danych, scenariusze badań oraz wskaźniki, na podstawie których oceniono wyniki.
+W~podrozdziale opisano stanowisko badawcze i~sposób przetwarzania zarejestrowanych danych, scenariusze badań oraz wskaźniki, na podstawie których oceniono wyniki.
 
 \subsection{Stanowisko badawcze i~przetwarzanie danych}
 \label{sec:stanowisko}
@@ -110,7 +110,7 @@ Wskaźniki jakości zestawiono w~tabeli~\ref{tab:wskazniki}. Oznaczono w~niej pr
 \section{Badania warstwy sprzętowej}
 \label{sec:badania_sprzet}
 
-W podrozdziale przedstawiono wyniki badań zasięgu odbioru, czasu pracy na zasilaniu bateryjnym, warunków termicznych w~obudowie oraz odporności zapisu na nagłą utratę zasilania.
+W~podrozdziale przedstawiono wyniki badań zasięgu odbioru, czasu pracy na zasilaniu bateryjnym, warunków termicznych w~obudowie oraz odporności zapisu na nagłą utratę zasilania.
 
 \subsection{Zasięg odbioru}
 \label{sec:zasieg}
@@ -201,7 +201,7 @@ Wyniki pomiaru zestawiono w~tabeli~\ref{tab:bateria_wyniki}, a~obserwacje prowad
 
 \begin{table}[!htb]
   \centering
-  \caption{Obserwacje prowadzone w~trakcie testu czasu pracy na baterii: $t$~-- czas od uruchomienia systemu, $B$~-- wskazanie powerbanku, $\vartheta_{\mathrm{CPU}}$~-- temperatura procesora, $N_{\mathrm{s}}$~-- liczba śledzonych statków powietrznych (odczyt z~wyświetlacza stacji)}
+  \caption{Obserwacje prowadzone w~trakcie testu czasu pracy na baterii; $t$ oznacza czas od uruchomienia systemu, $B$ wskazanie powerbanku, $\vartheta_{\mathrm{CPU}}$ temperaturę procesora, a~$N_{\mathrm{s}}$ liczbę śledzonych statków powietrznych odczytaną z~wyświetlacza stacji}
   \label{tab:bateria_obserwacje}
   \begin{tabular}{cccc}
     \toprule
@@ -258,7 +258,7 @@ Bez wentylatora temperatura ustaliła się na poziomie \uzup{}~\si{\degreeCelsiu
 \subsection{Odporność na nagłą utratę zasilania}
 \label{sec:utrata_zasilania}
 
-W scenariuszu T6 sprawdzono, ile nagrania traci się przy różnych sposobach zakończenia pracy stacji. Nagłe odcięcie zasilania wywoływano przez wyciągnięcie przewodu USB-C w~trakcie zapisu, a~wyłączenie przyciskiem przez przytrzymanie przycisku przez \SI{2}{s}. Po ponownym uruchomieniu sprawdzano, czy sesja ma plik opisu \texttt{metadata.yaml}, odtwarzano go poleceniem \texttt{ros2 bag reindex} i~obliczano czas utraconego nagrania jako różnicę między chwilą odcięcia zasilania odczytaną z~dziennika systemowego a~ostatnim odczytanym komunikatem. Wyniki zestawiono w~tabeli~\ref{tab:utrata}.
+W~scenariuszu T6 sprawdzono, ile nagrania traci się przy różnych sposobach zakończenia pracy stacji. Nagłe odcięcie zasilania wywoływano przez wyciągnięcie przewodu USB-C w~trakcie zapisu, a~wyłączenie przyciskiem przez przytrzymanie przycisku przez \SI{2}{s}. Po ponownym uruchomieniu sprawdzano, czy sesja ma plik opisu \texttt{metadata.yaml}, odtwarzano go poleceniem \texttt{ros2 bag reindex} i~obliczano czas utraconego nagrania jako różnicę między chwilą odcięcia zasilania odczytaną z~dziennika systemowego a~ostatnim odczytanym komunikatem. Wyniki zestawiono w~tabeli~\ref{tab:utrata}.
 
 \begin{table}[!htb]
   \centering
@@ -282,7 +282,7 @@ Po nagłym odcięciu zasilania traciło się od \uzup{}~do \uzup{}~\si{min} nagr
 \section{Badania warstwy programowej}
 \label{sec:badania_program}
 
-W podrozdziale przedstawiono weryfikację dekodera na danych syntetycznych, ocenę jakości pozycji wyznaczanych w~terenie, wyniki synchronizacji czasu oraz obciążenie procesora i~ilość rejestrowanych danych.
+W~podrozdziale przedstawiono weryfikację dekodera na danych syntetycznych, ocenę jakości pozycji wyznaczanych w~terenie, wyniki synchronizacji czasu oraz obciążenie procesora i~ilość rejestrowanych danych.
 
 \subsection{Weryfikacja dekodera na danych syntetycznych}
 \label{sec:dane_syntetyczne}
@@ -311,7 +311,7 @@ Wpływ utraty ramek zbadano na \uzup{20} losowych trajektoriach dla każdego pra
 
 \begin{table}[!htb]
   \centering
-  \caption{Wyniki dekodowania ramek syntetycznych przy utracie ramek z~prawdopodobieństwem $p$: $\eta_{V,30}$~-- udział pozycji potwierdzonych po \SI{30}{s} śledzenia, $\bar{T}_{\mathrm{L}}$ i~$\bar{T}_{\mathrm{V}}$~-- średni czas do pierwszej pozycji LOCAL i~VERIFIED, $e_{\max}$~-- maksymalny błąd pozycji}
+  \caption{Wyniki dekodowania ramek syntetycznych przy utracie ramek z~prawdopodobieństwem $p$; $\eta_{V,30}$ oznacza udział pozycji potwierdzonych po \SI{30}{s} śledzenia, $\bar{T}_{\mathrm{L}}$ i~$\bar{T}_{\mathrm{V}}$ średni czas do pierwszej pozycji LOCAL i~VERIFIED, a~$e_{\max}$ maksymalny błąd pozycji}
   \label{tab:syn_utrata}
   \begin{tabular}{ccccccc}
     \toprule
@@ -338,7 +338,7 @@ Granicę poprawnego dekodowania lokalnego zbadano, umieszczając statek powietrz
 
 \begin{table}[!htb]
   \centering
-  \caption{Dekodowanie ramek syntetycznych statku powietrznego w~różnej odległości od stacji: $e_{\mathrm{kon}}$~-- błąd pozycji po ustaleniu jakości końcowej}
+  \caption{Dekodowanie ramek syntetycznych statku powietrznego w~różnej odległości od stacji; $e_{\mathrm{kon}}$ oznacza błąd pozycji po ustaleniu jakości końcowej}
   \label{tab:syn_zasieg}
   \begin{tabular}{cccccc}
     \toprule
