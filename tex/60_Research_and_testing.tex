@@ -1,19 +1,155 @@
+\providecommand{\uzup}[1]{\textcolor{red}{[#1]}}
+\providecommand{\miejsce}[3]{\begin{tikzpicture}\node[draw=gray,dashed,minimum width=#1,minimum height=#2,text width=#1,align=center,inner sep=0pt,text=gray]{#3};\end{tikzpicture}}
+
 \chapter{Badania stacji bazowej}
 \label{chap:badania}
 
+W rozdziale przedstawiono badania stacji bazowej, których celem było sprawdzenie wymagań sformułowanych w~podrozdziale~\ref{sec:wymagania} oraz ocena dokładności wyznaczanych danych referencyjnych. Najpierw opisano metodykę badań: stanowisko badawcze, scenariusze, dane i~wskaźniki jakości. Następnie omówiono wyniki badań warstwy sprzętowej i~warstwy programowej. Rozdział zamyka zestawienie wyników z~wymaganiami.
+
 \section{Metodyka i~scenariusze badań}
 \label{sec:metodyka}
-% Cele badań, scenariusze (sesje: data, miejsce, czas
-% trwania), sposób analizy danych z rosbag2, odwołania do wzorów modelu.
 
-% ---------------------------------------------------------------------
+W podrozdziale opisano stanowisko badawcze i~sposób przetwarzania zarejestrowanych danych, scenariusze badań oraz wskaźniki, na podstawie których oceniono wyniki.
+
+\subsection{Stanowisko badawcze i~przetwarzanie danych}
+\label{sec:stanowisko}
+
+Badania podzielono na dwie grupy. Weryfikacja polegała na szukaniu błędów w~oprogramowaniu na danych o~znanym wyniku. Objęła testy jednostkowe modułu \texttt{adsb\_decoder.py}, kontroli sumy zdań NMEA i~klasy \texttt{ClockOffset} oraz badanie dekodera na ramkach syntetycznych. Walidacja polegała na sprawdzeniu wymagań w~warunkach rzeczywistych podczas sesji terenowych. Stację w~obudowie ustawiano z~anteną ADS-B na statywie i~modułem GPS z~widokiem nieba, zasilaną z~powerbanku, jak na rysunku~\ref{rys:stanowisko}. Każde uruchomienie stacji tworzyło osobną sesję pomiarową. Sesje wykorzystane w~badaniach zestawiono w~tabeli~\ref{tab:sesje}, podając opis miejsca bez współrzędnych stacji.
+
+\begin{figure}[!htb]
+  \centering
+  \miejsce{12cm}{7cm}{zdjęcie stanowiska badawczego: stacja w~obudowie, antena na statywie, moduł GPS z~widokiem nieba}
+  \caption{Stanowisko badawcze podczas sesji terenowej; opracowanie własne}
+  \label{rys:stanowisko}
+\end{figure}
+
+\begin{table}[!htb]
+  \centering
+  \caption{Sesje pomiarowe wykorzystane w~badaniach; kolumna „Antena” podaje wysokość anteny nad terenem}
+  \label{tab:sesje}
+  \small
+  \begin{tabular}{>{\raggedright}p{0.9cm} >{\raggedright}p{1.6cm} >{\raggedright}p{2.8cm} >{\raggedright}p{1.0cm} >{\raggedright}p{1.2cm} >{\raggedright}p{2.0cm} >{\raggedright}p{0.9cm} >{\raggedright\arraybackslash}p{2.2cm}}
+    \toprule
+    ID & Data & Miejsce i~pora & Czas [h] & Antena [m] & Obudowa, wentylator & NTP & Scenariusze \\
+    \midrule
+    R-01 & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\ \addlinespace[3pt]
+    R-02 & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\ \addlinespace[3pt]
+    R-03 & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\ \addlinespace[3pt]
+    R-04 & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\ \addlinespace[3pt]
+    R-05 & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\ \addlinespace[3pt]
+    R-06 & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Nagrania MCAP kopiowano na komputer do analizy i~przetwarzano skryptami w~języku Python, które znajdują się w~repozytorium stacji (załącznik~\ref{app:kod}). Skrypty odczytują pliki biblioteką mcap, bez instalacji środowiska ROS~2~\cite{mcap}. Ramki z~tematu \texttt{/aircraft/frames} są ponownie przetwarzane przez ten sam moduł \texttt{adsb\_decoder.py}, który działa na stacji, dzięki czemu analiza obejmuje także pozycje odrzucone przez dekoder. Znaczniki czasu przeliczano na skalę UTC według modelu z~podrozdziału~\ref{sec:model_czasu}, z~przesunięciem zegara wyznaczonym z~całej sesji.
+
+Pozycje wyznaczone przez stację porównywano z~czterema źródłami odniesienia:
+\begin{itemize}
+  \item trajektorią ramek syntetycznych, znaną dokładnie, dzięki czemu błąd pozycji nie zawiera niepewności odniesienia,
+  \item wiadomościami SBS programu dump1090, który dekoduje te same ramki, więc porównanie ocenia zgodność dwóch dekoderów, a~nie dokładność pozycji,
+  \item pozycjami z~serwisu OpenSky Network~\cite{schafer2014}, pochodzącymi z~niezależnych odbiorników i~niezależnego zegara,
+  \item zależnościami teoretycznymi: rozdzielczością kodowania CPR (podrozdział~\ref{sec:cpr}) i~zasięgiem ze wzoru~\eqref{eq:zasieg}.
+\end{itemize}
+
+\subsection{Scenariusze badań}
+\label{sec:scenariusze}
+
+Scenariusze badań zestawiono w~tabeli~\ref{tab:scenariusze}. Scenariusze T1 i~T2 są testami jednostkowymi. Zawierają przypadki zaprojektowane na granicach klas danych wejściowych, np. przelot przez granicę stref szerokości CPR, skok pozycji tuż poniżej i~tuż powyżej progu oraz statek w~odległości bliskiej granicy jednoznaczności dekodowania lokalnego. Uzupełniają je testy losowe na wielu trajektoriach z~losową utratą ramek. Scenariusze T3 i~T4 są testami integracji całego grafu ROS~2, a~scenariusze od T5 do T9 testami systemu w~terenie.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Scenariusze badań stacji bazowej}
+  \label{tab:scenariusze}
+  \small
+  \begin{tabular}{>{\raggedright}p{0.7cm} >{\raggedright}p{3.6cm} >{\raggedright}p{5.2cm} >{\raggedright}p{1.8cm} >{\raggedright\arraybackslash}p{2.6cm}}
+    \toprule
+    ID & Badanie & Dane i~odniesienie & Wskaźniki & Wymagania \\
+    \midrule
+    T1 & dekoder na danych syntetycznych & ramki DF17 o~znanej trajektorii, utrata ramek, przekłamania bitów, błędna pozycja stacji & W1, W2, W3 & WF-2, WF-3, WF-5, WR-4, WR-5 \\ \addlinespace[3pt]
+    T2 & kontrola zdań NMEA i~korekta zegara & zdania poprawne i~uszkodzone, symulowane przestawienia zegara & -- & WF-4, WR-1 \\ \addlinespace[3pt]
+    T3 & uruchomienie i~praca w~czasie rzeczywistym & działająca stacja, ramki syntetyczne i~nagrane & W5, W8 & WF-6, WN-2, WN-4 \\ \addlinespace[3pt]
+    T4 & odtworzenie nagrania i~porównanie z~dump1090 & nagrane ramki i~wiadomości SBS & W1, W2, W3, W4, W6 & WR-3, WR-5 \\ \addlinespace[3pt]
+    T5 & sesje terenowe & sesje dzienne i~wieczorne, antena w~obudowie i~poza nią & W5, W7, W10 & WF-1, WF-7, WR-2 \\ \addlinespace[3pt]
+    T6 & zasilanie & praca od pełnego naładowania, nagłe odcięcie zasilania, wyłączenie przyciskiem & W10 & WN-1, WN-5, WF-10 \\ \addlinespace[3pt]
+    T7 & warunki termiczne & sesje z~wentylatorem i~bez wentylatora & W10 & WN-6, WF-9 \\ \addlinespace[3pt]
+    T8 & przesunięcie zegara & sesje z~synchronizacją NTP i~bez niej & W9 & WR-1 \\ \addlinespace[3pt]
+    T9 & porównanie z~OpenSky Network & pozycje z~serwisu zapisane w~trakcie sesji & W1, W9 & WR-1, WR-5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Wskaźniki jakości}
+\label{sec:wskazniki}
+
+Wskaźniki jakości zestawiono w~tabeli~\ref{tab:wskazniki}. Oznaczono w~niej przez $N$ liczbę wyznaczonych pozycji, $N_V$ liczbę pozycji potwierdzonych (VERIFIED), $N_R$ liczbę pozycji odrzuconych przez kontrolę wiarygodności, $N_{\mathrm{s}}$ liczbę statków powietrznych, od których odebrano ramki DF17, a~$N_{\mathrm{s,p}}$ liczbę tych statków, dla których wyznaczono pozycję. Czas $T_1$ liczono od pierwszej ramki DF17 danego statku powietrznego do jego pierwszej pozycji. Błąd pozycji $e$ obliczano jako odległość między pozycją stacji a~pozycją odniesienia tego samego statku z~tej samej chwili, z~tolerancją \SI{1}{s}. Wymaganie uznawano za spełnione, gdy wskaźnik osiągnął próg we wszystkich sesjach, w~których go wyznaczono. Wyniki, które nie osiągnęły progu, omówiono jako ograniczenia w~rozdziale~\ref{chap:podsumowanie}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Wskaźniki jakości wyników badań}
+  \label{tab:wskazniki}
+  \small
+  \begin{tabular}{>{\raggedright}p{0.8cm} >{\raggedright}p{3.4cm} >{\raggedright}p{5.0cm} >{\raggedright}p{2.8cm} >{\raggedright\arraybackslash}p{1.9cm}}
+    \toprule
+    ID & Wskaźnik & Definicja & Próg & Wymaganie \\
+    \midrule
+    W1 & błąd pozycji & mediana, P95 i~maksimum błędu $e$ względem odniesienia & mediana $\leq \SI{10}{m}$ & WR-5 \\ \addlinespace[3pt]
+    W2 & udział pozycji potwierdzonych i~odrzuconych & $\eta_V = N_V / N$, $\eta_R = N_R / (N + N_R)$ & $\eta_V \geq \SI{90}{\percent}$ po \SI{30}{s} śledzenia & WR-4 \\ \addlinespace[3pt]
+    W3 & czas do pierwszej pozycji & mediana i~P90 czasu $T_1$ dla pozycji LOCAL, VERIFIED i~dump1090 & -- & WF-3 \\ \addlinespace[3pt]
+    W4 & pokrycie & $\kappa = N_{\mathrm{s,p}} / N_{\mathrm{s}}$ dla dekodera stacji i~dump1090 & -- & WF-3 \\ \addlinespace[3pt]
+    W5 & odbiór ramek & liczba ramek na sekundę, udział ramek DF17 z~poprawną sumą CRC & -- & WF-1 \\ \addlinespace[3pt]
+    W6 & okres aktualizacji & mediana odstępów między kolejnymi pozycjami statku & -- & WF-3 \\ \addlinespace[3pt]
+    W7 & zasięg & maksimum i~P95 odległości pozycji VERIFIED, maksimum w~sektorach co \SI{10}{\degree} & porównanie ze wzorem~\eqref{eq:zasieg} & WF-1 \\ \addlinespace[3pt]
+    W8 & czas przetworzenia ramki & średnia i~P99 czasu przetworzenia jednej ramki przez dekoder & średnia $\leq \SI{1}{ms}$ & WN-4 \\ \addlinespace[3pt]
+    W9 & przesunięcie zegara & $\hat{\delta}$ ze wzoru~\eqref{eq:offset_mediana}, $\sigma_\delta$ ze wzoru~\eqref{eq:offset_rozrzut}, przesunięcie $\tau^{*}$ względem OpenSky & $\sigma_\delta \leq \SI{0.1}{s}$ & WR-1 \\ \addlinespace[3pt]
+    W10 & praca w~terenie & $T_{\mathrm{bat}}$, temperatura maksymalna $\vartheta_{\max}$, utracone nagranie, udział czasu z~pozycją GPS $\eta_{\mathrm{GPS}}$ & $\geq \SI{8}{h}$, $< \SI{80}{\degreeCelsius}$, $\leq \SI{10}{min}$ & WN-1, WN-5, WN-6 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
 \section{Badania warstwy sprzętowej}
 \label{sec:badania_sprzet}
+
+W podrozdziale przedstawiono wyniki badań zasięgu odbioru, czasu pracy na zasilaniu bateryjnym, warunków termicznych w~obudowie oraz odporności zapisu na nagłą utratę zasilania.
 
 \subsection{Zasięg odbioru}
 \label{sec:zasieg}
 
-\providecommand{\uzup}[1]{\textcolor{red}{[#1]}}
+Zasięg odbioru wyznaczono w~scenariuszu T5 jako odległość pozycji potwierdzonych od stacji (wskaźnik W7). Pozycje VERIFIED wybrano dlatego, że błędna pozycja lokalna dalekiego statku powietrznego zawyżałaby zasięg. Wyniki dla sesji \uzup{R-xx} przedstawiono na rysunkach~\ref{rys:zasieg_bieg} i~\ref{rys:zasieg_wys}.
+
+\begin{figure}[!htb]
+  \centering
+  \miejsce{10cm}{10cm}{rys\_zasieg\_bieg\_R-xx.pdf\\ maksymalny zasięg w~sektorach co \SI{10}{\degree}}
+  \caption{Maksymalny zasięg odbioru pozycji potwierdzonych w~sektorach azymutu co \SI{10}{\degree} w~sesji \uzup{R-xx}; opracowanie własne}
+  \label{rys:zasieg_bieg}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \miejsce{16cm}{7.6cm}{rys\_zasieg\_wys\_R-xx.pdf\\ odległość odbioru w~funkcji wysokości statku i~krzywa zasięgu ze wzoru~\eqref{eq:zasieg}}
+  \caption{Odległość odbioru pozycji potwierdzonych w~funkcji wysokości statku powietrznego na tle zasięgu ze wzoru~\eqref{eq:zasieg} w~sesji \uzup{R-xx}; opracowanie własne}
+  \label{rys:zasieg_wys}
+\end{figure}
+
+Największa odległość odbioru wyniosła \uzup{maks.}~\si{km}, a~\SI{95}{\percent} pozycji leżało bliżej niż \uzup{P95}~\si{km}. Zasięg był najkrótszy w~kierunku \uzup{kierunek}, co wynika z~\uzup{zabudowa / ukształtowanie terenu} w~tym kierunku. Na rysunku~\ref{rys:zasieg_wys} punkty leżą \uzup{poniżej krzywej zasięgu}, więc zasięg ograniczała \uzup{geometria horyzontu / czułość odbiornika i~przeszkody}. Antena była zamocowana na wysokości \uzup{h}~\si{m} nad terenem.
+
+Wpływ obudowy na odbiór sprawdzono w~dwóch sesjach przeprowadzonych w~tym samym miejscu, z~anteną poza obudową i~w~obudowie. Wyniki zestawiono w~tabeli~\ref{tab:antena}. \uzup{interpretacja: różnica zasięgu i~liczby ramek}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Porównanie odbioru z~anteną poza obudową i~w~obudowie}
+  \label{tab:antena}
+  \begin{tabular}{lcc}
+    \toprule
+    Wielkość & Antena poza obudową & Antena w~obudowie \\
+    \midrule
+    Sesja & \uzup{R-xx} & \uzup{R-xx} \\
+    Ramki na sekundę (średnio) & \uzup{} & \uzup{} \\
+    Statki DF17 / z~pozycją VERIFIED & \uzup{} & \uzup{} \\
+    Zasięg maks. / P95 [km] & \uzup{} & \uzup{} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \subsection{Czas pracy na zasilaniu bateryjnym}
 \label{sec:czas_pracy}
@@ -40,7 +176,8 @@ gdzie $t_{\mathrm{p}}$ oznacza chwilę uruchomienia systemu, a~$t_{\mathrm{k}}$ 
 \begin{equation}
   \bar{P} \leq \frac{E_{\mathrm{nom}}}{T_{\mathrm{bat}}}.
   \label{eq:p_sr}
-\end{equation} Nierówność wynika ze strat w~przetwornicy powerbanku i~z~tego, że rzeczywista pojemność może być mniejsza od deklarowanej.
+\end{equation}
+Nierówność wynika ze strat w~przetwornicy powerbanku i~z~tego, że rzeczywista pojemność może być mniejsza od deklarowanej.
 
 Wyniki pomiaru zestawiono w~tabeli~\ref{tab:bateria_wyniki}, a~obserwacje prowadzone w~trakcie testu w~tabeli~\ref{tab:bateria_obserwacje}.
 
@@ -83,35 +220,318 @@ Wyniki pomiaru zestawiono w~tabeli~\ref{tab:bateria_wyniki}, a~obserwacje prowad
   \end{tabular}
 \end{table}
 
-Stacja pracowała na jednym naładowaniu powerbanku przez \uzup{T\_bat}~\si{h}, co \uzup{spełnia / nie spełnia} wymaganie minimalnego czasu pracy wynoszące \SI{8}{h}. Wcześniejszy, wstępny pomiar rozpoczęty przy \SI{35}{\percent} naładowania trwał około \SI{4}{h} i~\SI{5}{min}, co przy liniowym spadku wskazania odpowiada \SIrange{11}{12}{h} pracy. Wynik pomiaru od pełnego naładowania jest \uzup{zgodny / niezgodny} z~tym szacunkiem.. Z~zależności~\eqref{eq:p_sr} wynika, że średnia moc pobierana przez stację nie przekraczała \uzup{P}~\si{W}. Wskazanie powerbanku malało \uzup{równomiernie / nierównomiernie}, a~ostatnie \uzup{X}~\si{\percent} odpowiadało \uzup{Y}~\si{min} pracy, dlatego wskaźnik ten nadaje się tylko do zgrubnej oceny pozostałego czasu.
+Stacja pracowała na jednym naładowaniu powerbanku przez \uzup{T\_bat}~\si{h}, co \uzup{spełnia / nie spełnia} wymaganie minimalnego czasu pracy wynoszące \SI{8}{h}. Wcześniejszy, wstępny pomiar rozpoczęty przy \SI{35}{\percent} naładowania trwał około \SI{4}{h} i~\SI{5}{min}, co przy liniowym spadku wskazania odpowiada \SIrange{11}{12}{h} pracy. Wynik pomiaru od pełnego naładowania jest \uzup{zgodny / niezgodny} z~tym szacunkiem. Z~zależności~\eqref{eq:p_sr} wynika, że średnia moc pobierana przez stację nie przekraczała \uzup{P}~\si{W}. Wskazanie powerbanku malało \uzup{równomiernie / nierównomiernie}, a~ostatnie \uzup{X}~\si{\percent} odpowiadało \uzup{Y}~\si{min} pracy, dlatego wskaźnik ten nadaje się tylko do zgrubnej oceny pozostałego czasu.
 
 Przed odcięciem zasilania zarejestrowano \uzup{0} zdarzeń niskiego napięcia. Potwierdza to, że użyty powerbank utrzymuje napięcie \SI{5}{V} do końca pracy i~wyłącza się bez ostrzeżenia, więc automatyczne zamykanie systemu na podstawie pomiaru napięcia nie byłoby skuteczne. Skutki takiego odcięcia dla zarejestrowanej sesji omówiono w~podrozdziale~\ref{sec:utrata_zasilania}, a~temperaturę procesora w~podrozdziale~\ref{sec:termika}.
 
 \subsection{Warunki termiczne}
 \label{sec:termika}
 
+Temperaturę procesora w~zamkniętej obudowie zbadano w~scenariuszu T7, w~dwóch sesjach trwających co najmniej \SI{60}{min} w~tych samych warunkach: z~wentylatorem i~bez wentylatora. Temperatura była rejestrowana co sekundę przez węzeł \texttt{power\_monitor\_node}. Próg \SI{80}{\degreeCelsius} w~wymaganiu WN-6 odpowiada temperaturze, przy której komputer Raspberry Pi 4B zaczyna obniżać częstotliwość taktowania procesora~\cite{rpi_thermal}. Przebiegi temperatury przedstawiono na rysunku~\ref{rys:termika}, a~wartości charakterystyczne w~tabeli~\ref{tab:termika}.
+
+\begin{figure}[!htb]
+  \centering
+  \miejsce{16cm}{6.6cm}{rys\_temp\_wentylator.pdf\\ temperatura procesora w~czasie: z~wentylatorem i~bez wentylatora}
+  \caption{Temperatura procesora w~zamkniętej obudowie w~sesjach z~wentylatorem i~bez wentylatora; opracowanie własne}
+  \label{rys:termika}
+\end{figure}
+
+\begin{table}[!htb]
+  \centering
+  \caption{Temperatura procesora w~zamkniętej obudowie}
+  \label{tab:termika}
+  \begin{tabular}{lcc}
+    \toprule
+    Wielkość & Bez wentylatora & Z~wentylatorem \\
+    \midrule
+    Sesja & \uzup{R-xx} & \uzup{R-xx} \\
+    Temperatura otoczenia [\si{\degreeCelsius}] & \uzup{} & \uzup{} \\
+    Temperatura maksymalna $\vartheta_{\max}$ [\si{\degreeCelsius}] & \uzup{} & \uzup{} \\
+    Temperatura średnia [\si{\degreeCelsius}] & \uzup{} & \uzup{} \\
+    Czas do ustalenia temperatury [min] & \uzup{} & \uzup{} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Bez wentylatora temperatura ustaliła się na poziomie \uzup{}~\si{\degreeCelsius}, a~z~wentylatorem na poziomie \uzup{}~\si{\degreeCelsius}. W~obu przypadkach \uzup{nie przekroczyła / przekroczyła} progu \SI{80}{\degreeCelsius}. \uzup{interpretacja: zapas temperatury przy wyższej temperaturze otoczenia, wpływ nasłonecznienia}.
+
 \subsection{Odporność na nagłą utratę zasilania}
 \label{sec:utrata_zasilania}
-% Test 2026-10-19/20: utracony ostatni plik, odzyskanie metadanych.
 
-% ---------------------------------------------------------------------
+W scenariuszu T6 sprawdzono, ile nagrania traci się przy różnych sposobach zakończenia pracy stacji. Nagłe odcięcie zasilania wywoływano przez wyciągnięcie przewodu USB-C w~trakcie zapisu, a~wyłączenie przyciskiem przez przytrzymanie przycisku przez \SI{2}{s}. Po ponownym uruchomieniu sprawdzano, czy sesja ma plik opisu \texttt{metadata.yaml}, odtwarzano go poleceniem \texttt{ros2 bag reindex} i~obliczano czas utraconego nagrania jako różnicę między chwilą odcięcia zasilania odczytaną z~dziennika systemowego a~ostatnim odczytanym komunikatem. Wyniki zestawiono w~tabeli~\ref{tab:utrata}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Utrata nagrania przy różnych sposobach zakończenia pracy stacji}
+  \label{tab:utrata}
+  \begin{tabular}{>{\raggedright}p{1.3cm} >{\raggedright}p{3.4cm} >{\raggedright}p{1.7cm} >{\raggedright}p{2.6cm} >{\raggedright}p{2.2cm} >{\raggedright\arraybackslash}p{2.0cm}}
+    \toprule
+    Sesja & Zakończenie & Czas sesji [h] & Opis sesji przed odtworzeniem & Odczyt po odtworzeniu & Utracone [min] \\
+    \midrule
+    \uzup{R-01} & odcięcie zasilania & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\ \addlinespace[3pt]
+    \uzup{} & odcięcie zasilania & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\ \addlinespace[3pt]
+    \uzup{} & rozładowanie powerbanku & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\ \addlinespace[3pt]
+    \uzup{} & przycisk & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\ \addlinespace[3pt]
+    \uzup{} & przycisk & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Po nagłym odcięciu zasilania traciło się od \uzup{}~do \uzup{}~\si{min} nagrania, czyli nie więcej niż długość jednego pliku MCAP, co spełnia wymaganie WN-5. Pozostała część sesji była czytelna po odtworzeniu opisu. Po wyłączeniu przyciskiem wszystkie sesje miały kompletny opis i~nie utracono danych (WF-10).
+
 \section{Badania warstwy programowej}
 \label{sec:badania_program}
 
+W podrozdziale przedstawiono weryfikację dekodera na danych syntetycznych, ocenę jakości pozycji wyznaczanych w~terenie, wyniki synchronizacji czasu oraz obciążenie procesora i~ilość rejestrowanych danych.
+
 \subsection{Weryfikacja dekodera na danych syntetycznych}
 \label{sec:dane_syntetyczne}
-% Symulowany przelot, błąd pozycji, odrzucanie błędnych ramek,
-% wykrycie błędnej pozycji stacji.
+
+Ramki syntetyczne tworzył generator napisany na potrzeby badań. Koduje on pozycję metodą CPR z~17 bitami na współrzędną, wysokość barometryczną, prędkość i~znak wywoławczy, a~następnie oblicza sumę CRC zgodnie z~opisem w~książce~\cite{sun2021}. Ramki pozycji i~prędkości są nadawane co \SIrange{0.4}{0.6}{s}, a~ramki identyfikacji co około \SI{5}{s}. Poprawność generatora sprawdzono na przykładzie z~książki~\cite{sun2021}: wygenerowane pole ME było identyczne z~podanym w~przykładzie. Przypadki testowe scenariuszy T1 i~T2 zestawiono zbiorczo w~tabeli~\ref{tab:przypadki}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Wyniki testów jednostkowych i~przypadków zaprojektowanych w~scenariuszach T1 i~T2}
+  \label{tab:przypadki}
+  \begin{tabular}{>{\raggedright}p{1.4cm} >{\raggedright}p{8.6cm} >{\raggedright}p{1.9cm} >{\raggedright\arraybackslash}p{1.9cm}}
+    \toprule
+    Grupa & Sprawdzane zachowanie & Przypadki & Zaliczone \\
+    \midrule
+    T1.1 & przelot bez zakłóceń, błąd pozycji i~czas do pierwszej pozycji & \uzup{} & \uzup{} \\ \addlinespace[3pt]
+    T1.3 & odrzucanie ramek z~przekłamanymi bitami & \uzup{} & \uzup{} \\ \addlinespace[3pt]
+    T1.6 & skok pozycji poniżej i~powyżej progu & \uzup{} & \uzup{} \\ \addlinespace[3pt]
+    T1.7 & przelot przez granicę stref szerokości CPR & \uzup{} & \uzup{} \\ \addlinespace[3pt]
+    T1.8 & azymut i~kąt elewacji w~znanych położeniach & \uzup{} & \uzup{} \\ \addlinespace[3pt]
+    T2 & sumy kontrolne zdań NMEA i~korekta zegara & \uzup{} & \uzup{} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Wpływ utraty ramek zbadano na \uzup{20} losowych trajektoriach dla każdego prawdopodobieństwa utraty $p$. Wyniki zestawiono w~tabeli~\ref{tab:syn_utrata}, a~rozkład czasu do pierwszej pozycji przedstawiono na rysunku~\ref{rys:syn_t1poz}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Wyniki dekodowania ramek syntetycznych przy utracie ramek z~prawdopodobieństwem $p$: $\eta_{V,30}$~-- udział pozycji potwierdzonych po \SI{30}{s} śledzenia, $\bar{T}_{\mathrm{L}}$ i~$\bar{T}_{\mathrm{V}}$~-- średni czas do pierwszej pozycji LOCAL i~VERIFIED, $e_{\max}$~-- maksymalny błąd pozycji}
+  \label{tab:syn_utrata}
+  \begin{tabular}{ccccccc}
+    \toprule
+    $p$ [\%] & Pozycje & $\eta_V$ [\%] & $\eta_{V,30}$ [\%] & $\bar{T}_{\mathrm{L}}$ [s] & $\bar{T}_{\mathrm{V}}$ [s] & $e_{\max}$ [m] \\
+    \midrule
+    0  & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    10 & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    30 & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    50 & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \miejsce{16cm}{7.1cm}{rys\_syn\_t1poz.pdf\\ dystrybuanta czasu do pierwszej pozycji LOCAL i~VERIFIED przy różnej utracie ramek}
+  \caption{Dystrybuanta czasu od pierwszej ramki DF17 do pierwszej pozycji LOCAL i~VERIFIED dla ramek syntetycznych przy różnym prawdopodobieństwie utraty ramek; opracowanie własne}
+  \label{rys:syn_t1poz}
+\end{figure}
+
+Błąd pozycji nie przekroczył \uzup{}~\si{m}, czyli rozdzielczości kodowania CPR, i~nie zależał od utraty ramek. Pierwsza pozycja LOCAL była dostępna po \uzup{}~\si{s}, natomiast czas do pozycji potwierdzonej rósł z~utratą ramek od \uzup{}~do \uzup{}~\si{s}, ponieważ metoda globalna wymaga par wiadomości parzystych i~nieparzystych. Wszystkie ramki z~przekłamanymi bitami zostały odrzucone przez kontrolę sumy CRC.
+
+Granicę poprawnego dekodowania lokalnego zbadano, umieszczając statek powietrzny w~odległościach od \SIrange{100}{440}{km} od stacji. Wyniki zestawiono w~tabeli~\ref{tab:syn_zasieg}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Dekodowanie ramek syntetycznych statku powietrznego w~różnej odległości od stacji: $e_{\mathrm{kon}}$~-- błąd pozycji po ustaleniu jakości końcowej}
+  \label{tab:syn_zasieg}
+  \begin{tabular}{cccccc}
+    \toprule
+    Kierunek & Odległość [km] & Błędne LOCAL & Niezgodne & Jakość końcowa & $e_{\mathrm{kon}}$ [m] \\
+    \midrule
+    N & 100 & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    N & 300 & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    N & 340 & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    N & 400 & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    N & 440 & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    E & 340 & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    E & 400 & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Do odległości około \uzup{}~\si{km} pozycje lokalne były poprawne, co odpowiada granicy \SI{180}{NM} z~podrozdziału~\ref{sec:cpr}. Dalej pierwsze pozycje lokalne były błędne o~\uzup{}~\si{km}, ponieważ dekoder wybierał niewłaściwą strefę CPR. Po ustaleniu pozycji globalnej reguła z~tabeli~\ref{tab:tablica_pozycja} zastępowała je poprawną pozycją GLOBAL. Przesunięcie pozycji stacji o~\SI{1}{km} nie zmieniało pozycji statku powietrznego, ale zmieniało jego azymut o~\uzup{}~\si{\degree}, co uzasadnia wyznaczanie pozycji stacji z~odbiornika GPS.
 
 \subsection{Jakość wyznaczanych pozycji}
 \label{sec:jakosc_pozycji}
-% Czas do pierwszej pozycji (lokalna vs globalna), odsetek VERIFIED,
-% odrzucone pozycje, porównanie z dump1090 (SBS).
+
+Jakość pozycji wyznaczanych w~terenie oceniono w~scenariuszach T4, T5 i~T9. Wskaźniki dla sesji terenowych zestawiono w~tabeli~\ref{tab:jakosc_sesje}, a~ślady statków powietrznych z~przykładowej sesji przedstawiono na rysunku~\ref{rys:mapa}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Wskaźniki jakości pozycji w~sesjach terenowych}
+  \label{tab:jakosc_sesje}
+  \small
+  \begin{tabular}{>{\raggedright}p{6.6cm} cccc}
+    \toprule
+    Wielkość & \uzup{R-xx} & \uzup{R-xx} & \uzup{R-xx} & \uzup{R-xx} \\
+    \midrule
+    Czas trwania [h] & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    Statki DF17 / z~pozycją / VERIFIED & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    Pokrycie $\kappa$ dekoder / dump1090 [\%] & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    $\eta_V$ / $\eta_R$ [\%] & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    Mediana $T_1$: LOCAL / VERIFIED / dump1090 [s] & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    Okres aktualizacji pozycji (mediana) [s] & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    Różnica względem dump1090: mediana / P95 [m] & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \miejsce{12.8cm}{10.2cm}{rys\_mapa\_R-xx.pdf\\ ślady statków powietrznych względem stacji [km], kolor oznacza jakość pozycji}
+  \caption{Ślady statków powietrznych w~układzie współrzędnych związanym ze stacją w~sesji \uzup{R-xx}; kolor oznacza jakość pozycji; opracowanie własne}
+  \label{rys:mapa}
+\end{figure}
+
+Pozycje wyznaczone przez stację różniły się od pozycji programu dump1090 o~\uzup{}~\si{m} (mediana). Program dump1090 podaje współrzędne z~pięcioma miejscami po przecinku, czyli z~rozdzielczością około \SI{1}{m}, więc różnice tego rzędu wynikają z~zaokrąglenia i~potwierdzają poprawność dekodera (WR-5). Rozkład czasu do pierwszej pozycji przedstawiono na rysunku~\ref{rys:t1poz}.
+
+\begin{figure}[!htb]
+  \centering
+  \miejsce{16cm}{7.1cm}{rys\_t1poz\_R-xx.pdf\\ dystrybuanta czasu do pierwszej pozycji: LOCAL, VERIFIED, dump1090}
+  \caption{Dystrybuanta czasu od pierwszej ramki DF17 do pierwszej pozycji LOCAL, VERIFIED oraz pozycji programu dump1090 w~sesji \uzup{R-xx}; opracowanie własne}
+  \label{rys:t1poz}
+\end{figure}
+
+Pozycja lokalna była dostępna po \uzup{}~\si{s} (mediana), czyli szybciej niż pozycja programu dump1090 (\uzup{}~\si{s}). Potwierdzenie pozycji trwało \uzup{}~\si{s}, a~więc znacznie dłużej niż dla danych syntetycznych. \uzup{interpretacja: słabe sygnały na granicy zasięgu, utrata ramek, wymaganie trzech zgodnych wyników metody globalnej}.
+
+Niezależną ocenę dokładności uzyskano w~scenariuszu T9, porównując pozycje stacji z~pozycjami z~serwisu OpenSky Network zapisanymi w~trakcie sesji \uzup{R-xx}. Rozkład błędu oraz medianę błędu w~funkcji przesunięcia czasu $\tau$ przedstawiono na rysunku~\ref{rys:opensky}.
+
+\begin{figure}[!htb]
+  \centering
+  \miejsce{16cm}{6.6cm}{rys\_opensky\_R-xx.pdf\\ lewy panel: rozkład błędu pozycji, prawy panel: mediana błędu w~funkcji przesunięcia czasu $\tau$}
+  \caption{Porównanie pozycji wyznaczonych przez stację z~pozycjami z~serwisu OpenSky Network w~sesji \uzup{R-xx}: (a)~rozkład błędu pozycji, (b)~mediana błędu w~funkcji przesunięcia czasu $\tau$; opracowanie własne}
+  \label{rys:opensky}
+\end{figure}
+
+Mediana błędu względem serwisu OpenSky Network wyniosła \uzup{}~\si{m}. Błąd ten obejmuje także niedokładność odniesienia, ponieważ serwis udostępnia pozycje z~rozdzielczością czasu \uzup{}~\si{s}. Mediana błędu była najmniejsza dla przesunięcia $\tau^{*} = \uzup{}$~\si{s}, co \uzup{potwierdza zgodność skali czasu stacji z~niezależnym źródłem}.
 
 \subsection{Synchronizacja czasu i~dostępność GNSS}
 \label{sec:czas_gnss}
-% Wyznaczone przesunięcie zegara (model z rozdz. 3), przerwy w fixie.
+
+Opóźnienie $d$ we wzorze~\eqref{eq:offset_pomiar} wyznaczono przy zegarze komputera synchronizowanym przez NTP, gdy rzeczywiste przesunięcie jest bliskie zeru. Pomiar powtórzono po \uzup{3}~uruchomieniach stacji, a~wyniki zestawiono w~tabeli~\ref{tab:gps_delay}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Przesunięcie zegara przy synchronizacji NTP po kolejnych uruchomieniach stacji, wyznaczone z~$d = \SI{0.150}{s}$}
+  \label{tab:gps_delay}
+  \begin{tabular}{cccc}
+    \toprule
+    Uruchomienie & Czas od uruchomienia [min] & $\hat{\delta}$ [s] & Rozrzut w~oknie [ms] \\
+    \midrule
+    1 & \uzup{} & \uzup{} & \uzup{} \\
+    2 & \uzup{} & \uzup{} & \uzup{} \\
+    3 & \uzup{} & \uzup{} & \uzup{} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Przesunięcie zegara przy synchronizacji NTP mieściło się w~zakresie \uzup{}~\si{s}, co potwierdza dobór $d = \SI{0.150}{s}$. Zmienność między uruchomieniami, wynosząca \uzup{}~\si{ms}, wynika z~fazy okresowego odczytu portu szeregowego w~węźle \texttt{gps\_node} względem chwili nadania zdania RMC, dlatego niepewność opóźnienia $d$ oszacowano na \uzup{$\pm 10$}~\si{ms}.
+
+Wyniki analizy czasu w~sesjach terenowych zestawiono w~tabeli~\ref{tab:czas_sesje}, a~przykładowy przebieg odchyłek pojedynczych pomiarów od wyznaczonego przesunięcia przedstawiono na rysunku~\ref{rys:zegar}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Synchronizacja czasu i~dostępność pozycji GPS w~sesjach terenowych}
+  \label{tab:czas_sesje}
+  \small
+  \begin{tabular}{>{\raggedright}p{6.6cm} cccc}
+    \toprule
+    Wielkość & \uzup{R-xx} & \uzup{R-xx} & \uzup{R-xx} & \uzup{R-xx} \\
+    \midrule
+    Synchronizacja NTP & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    Przesunięcie zegara $\hat{\delta}$ [s] & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    Rozrzut $\sigma_\delta$ [s] & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    Skoki przesunięcia (liczba) & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    Korekta na bieżąco a~końcowa: mediana różnicy [s] & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    Czas z~pozycją GPS $\eta_{\mathrm{GPS}}$ [\%] & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    Najdłuższa przerwa w~pozycji GPS [s] & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \miejsce{16cm}{6.6cm}{rys\_zegar\_R-xx.pdf\\ odchyłka $\delta_k - \hat{\delta}$ w~czasie sesji}
+  \caption{Odchyłki pojedynczych pomiarów przesunięcia zegara od przesunięcia wyznaczonego z~całej sesji \uzup{R-xx}; opracowanie własne}
+  \label{rys:zegar}
+\end{figure}
+
+Rozrzut przesunięcia nie przekroczył \uzup{}~\si{s}, co spełnia wymaganie WR-1. Pojedyncze odchyłki rzędu \uzup{}~\si{s} wynikają z~opóźnionego odczytu zdania przy chwilowym obciążeniu procesora i~nie wpływają na medianę. W~sesjach bez dostępu do internetu korekta wyznaczana na bieżąco w~węźle \texttt{decoder\_node} różniła się od korekty końcowej o~\uzup{}~\si{s}. Moduł GPS w~obudowie miał pozycję przez \uzup{}~\si{\percent} czasu sesji, więc obudowa \uzup{nie ogranicza} odbioru sygnałów GNSS.
 
 \subsection{Obciążenie procesora i~ilość rejestrowanych danych}
 \label{sec:obciazenie}
-% Obciążenie CPU przez węzły, przyrost danych w MB/h.
+
+Test uruchomienia ze scenariusza T3 potwierdził, że po włączeniu zasilania działają wszystkie usługi, pięć węzłów stacji i~rejestrator, a~tematy są publikowane z~oczekiwaną częstotliwością (WN-2, WF-6). Czas przetwarzania jednej ramki przez dekoder zmierzono na komputerze stacji i~na komputerze do analizy. Wyniki zestawiono w~tabeli~\ref{tab:benchmark}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Czas przetwarzania jednej ramki przez dekoder}
+  \label{tab:benchmark}
+  \begin{tabular}{lcccc}
+    \toprule
+    Komputer & Ramki & Średnia [\si{\micro\second}] & P99 [\si{\micro\second}] & Maks. [\si{\micro\second}] \\
+    \midrule
+    Raspberry Pi 4B & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    komputer do analizy & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Średni czas przetworzenia ramki na komputerze stacji wyniósł \uzup{}~\si{\micro\second}, co spełnia wymaganie WN-4. Przy największym zaobserwowanym natężeniu ruchu, wynoszącym \uzup{}~ramek na sekundę, odstęp między ramkami wynosi średnio \uzup{}~\si{ms}, więc dekoder ma duży zapas wydajności. Obciążenie procesora i~zajętość pamięci w~trakcie \SI{60}{min} pracy przedstawiono na rysunku~\ref{rys:obciazenie}.
+
+\begin{figure}[!htb]
+  \centering
+  \miejsce{16cm}{10.7cm}{rys\_obciazenie\_R-xx.pdf\\ górny panel: obciążenie procesora przez procesy stacji, dolny panel: temperatura i~pamięć RAM}
+  \caption{Obciążenie procesora przez procesy stacji oraz temperatura procesora i~zajętość pamięci RAM w~sesji \uzup{R-xx}; opracowanie własne}
+  \label{rys:obciazenie}
+\end{figure}
+
+Procesy stacji wykorzystywały średnio \uzup{}~\si{\percent} mocy obliczeniowej procesora, z~czego największą część zajmował \uzup{program dump1090 / węzeł decoder\_node}. Nagranie przyrastało o~\uzup{}~\si{MB} na godzinę, zależnie od natężenia ruchu lotniczego. Przy około \SI{30}{GB} wolnego miejsca w~pamięci USB wystarcza to na \uzup{}~\si{h} zapisu, czyli wielokrotnie więcej niż czas pracy na jednym naładowaniu powerbanku.
+
+\section{Zestawienie wyników z~wymaganiami}
+\label{sec:zestawienie_wynikow}
+
+Wyniki badań odniesiono do wymagań z~podrozdziału~\ref{sec:wymagania} w~tabeli~\ref{tab:wymagania_wyniki}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Zestawienie wyników badań z~wymaganiami stawianymi stacji bazowej}
+  \label{tab:wymagania_wyniki}
+  \small
+  \begin{tabular}{>{\raggedright}p{1.9cm} >{\raggedright}p{2.2cm} >{\raggedright}p{7.8cm} >{\raggedright\arraybackslash}p{2.0cm}}
+    \toprule
+    Wymaganie & Scenariusz & Wynik & Spełnione \\
+    \midrule
+    WF-1 & T5 & \uzup{} & \uzup{} \\
+    WF-2 & T1 & \uzup{} & \uzup{} \\
+    WF-3 & T1, T4 & \uzup{} & \uzup{} \\
+    WF-4 & T2, T8 & \uzup{} & \uzup{} \\
+    WF-5 & T1 & \uzup{} & \uzup{} \\
+    WF-6 & T3 & \uzup{} & \uzup{} \\
+    WF-7 & T5 & \uzup{} & \uzup{} \\
+    WF-8 & inspekcja & \uzup{} & \uzup{} \\
+    WF-9 & T7 & \uzup{} & \uzup{} \\
+    WF-10 & T6 & \uzup{} & \uzup{} \\ \addlinespace[3pt]
+    WN-1 & T6 & \uzup{} & \uzup{} \\
+    WN-2 & T3 & \uzup{} & \uzup{} \\
+    WN-3 & inspekcja & \uzup{} & \uzup{} \\
+    WN-4 & T3 & \uzup{} & \uzup{} \\
+    WN-5 & T6 & \uzup{} & \uzup{} \\
+    WN-6 & T7 & \uzup{} & \uzup{} \\
+    WN-7 & inspekcja & \uzup{} & \uzup{} \\ \addlinespace[3pt]
+    WR-1 & T8, T9 & \uzup{} & \uzup{} \\
+    WR-2 & T5 & \uzup{} & \uzup{} \\
+    WR-3 & T4 & \uzup{} & \uzup{} \\
+    WR-4 & T1, T4 & \uzup{} & \uzup{} \\
+    WR-5 & T1, T4, T9 & \uzup{} & \uzup{} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\uzup{podsumowanie: które wymagania spełniono, które częściowo i~dlaczego; odesłanie do podrozdziału~\ref{sec:rozwoj}}.
