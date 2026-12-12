@@ -63,7 +63,9 @@ Wymagania sformułowano na podstawie opisu tematu pracy, przeznaczenia danych op
 \label{rys:przypadki_uzycia}
 \end{figure}
 
-Uruchomienie stacji (PU-1) zawsze obejmuje rejestrację sesji pomiarowej (PU-2), a~ta odbiór i~dekodowanie wiadomości ADS-B (PU-3) oraz wyznaczanie pozycji i~czasu stacji (PU-8). Rejestracja sesji jest najważniejszym przypadkiem użycia, ponieważ jej wynikiem są dane referencyjne. Warunkiem wstępnym jest antena GPS z~widokiem na niebo. Sesja rozpoczyna się samoczynnie po włączeniu zasilania i~kończy po przytrzymaniu przycisku przez \SI{2}{s}, a~zgaśnięcie diody stanu informuje, że zasilanie można odłączyć. Przewidziano trzy sytuacje odbiegające od tego przebiegu. Bez pozycji GPS pozycje statków powietrznych wyznacza się tylko dekodowaniem globalnym, bez położenia względem stacji. Przerwane połączenie z~programem dump1090 jest ponawiane co \SI{2}{s} bez przerywania zapisu pozostałych tematów. Po nagłym odcięciu zasilania może zostać utracona część zapisu z~ostatnich \SI{10}{min}.
+Uruchomienie stacji (PU-1) zawsze obejmuje rejestrację sesji pomiarowej (PU-2), a~ta odbiór i~dekodowanie wiadomości ADS-B (PU-3) oraz wyznaczanie pozycji i~czasu stacji (PU-8). Rejestracja sesji jest najważniejszym przypadkiem użycia, ponieważ jej wynikiem są dane referencyjne. Sesja rozpoczyna się samoczynnie po włączeniu zasilania i~kończy po przytrzymaniu przycisku przez \SI{2}{s}, a~zgaśnięcie diody stanu informuje, że zasilanie można odłączyć. Do wyznaczenia położenia statków powietrznych względem stacji potrzebna jest antena GPS z~widokiem na niebo. Przewidziano trzy sytuacje odbiegające od tego przebiegu. Bez pozycji GPS pozycje statków powietrznych wyznacza się tylko dekodowaniem globalnym, bez położenia względem stacji. Przerwane połączenie z~programem dump1090 jest ponawiane co \SI{2}{s} bez przerywania zapisu pozostałych tematów. Po nagłym odcięciu zasilania może zostać utracona część zapisu z~ostatnich \SI{10}{min}.
+
+Pozostałe przypadki użycia nie zmieniają przebiegu rejestracji. Operator śledzi stan stacji na wyświetlaczu (PU-4) i~wyłącza ją przyciskiem (PU-5). Użytkownik danych odbiera komunikaty w~trakcie pracy stacji (PU-6) albo kopiuje zapisane sesje po zakończeniu pomiarów (PU-7).
 
 Każdemu wymaganiu nadano identyfikator złożony z~liter określających grupę oraz numeru: WF oznacza wymagania funkcjonalne, WN pozafunkcjonalne, a~WR wymagania wynikające z~zastosowania danych jako referencyjnych. W~tabelach podano również sposób weryfikacji: test (działanie dla danych o~znanym wyniku), pomiar (porównanie wartości liczbowej z~progiem) albo inspekcję (sprawdzenie konfiguracji, kodu lub plików). Identyfikatory wykorzystano w~rozdziałach od~\ref{chap:sprzet} do~\ref{chap:badania} do wskazania realizacji i~weryfikacji wymagań.
 
@@ -89,7 +91,7 @@ Wymagania funkcjonalne, określające usługi udostępniane przez stację bazow�
     WF-6 & Publikowanie surowych ramek, pozycji i~czasu stacji oraz stanu statków powietrznych jako komunikatów ROS~2 w~tematach o~ustalonych nazwach i~typach. & inspekcja \\ \addlinespace[3pt]
     WF-7 & Zapis wszystkich publikowanych tematów do plików w~pamięci stacji przez cały czas jej pracy. & test \\ \addlinespace[3pt]
     WF-8 & Prezentacja na wbudowanym wyświetlaczu śledzonych statków powietrznych, pozycji stacji, stanu rejestracji, temperatury procesora i~ostrzeżenia o~zbyt niskim napięciu zasilania. & inspekcja \\ \addlinespace[3pt]
-    WF-9 & Pomiar i~rejestracja temperatury procesora oraz sygnalizacji zbyt niskiego napięcia zasilania. & test \\ \addlinespace[3pt]
+    WF-9 & Pomiar i~rejestracja temperatury procesora oraz informacji o~zbyt niskim napięciu zasilania. & test \\ \addlinespace[3pt]
     WF-10 & Wyłączenie stacji przyciskiem z~poprawnym zamknięciem plików zapisu oraz sygnalizacja stanu pracy diodą. & test \\
     \bottomrule
   \end{tabular}
@@ -120,7 +122,7 @@ Wymagania pozafunkcjonalne zestawiono w~tabeli~\ref{tab:wn}. Większość z~nich
   \end{tabular}
 \end{table}
 
-Czas pracy w~wymaganiu WN-1 przyjęto tak, aby jedno naładowanie wystarczało na cały dzień pomiarów. Wymaganie WN-3 ma także znaczenie dla prywatności, ponieważ zapisane dane zawierają dokładną pozycję stacji. Próg w~wymaganiu WN-4 dobrano z~dużym zapasem, ponieważ przy kilkudziesięciu ramkach na sekundę średni odstęp między nimi wynosi kilkanaście milisekund. Próg w~wymaganiu WN-6 odpowiada temperaturze, przy której oprogramowanie układowe komputera Raspberry Pi~4B zaczyna obniżać częstotliwość taktowania procesora~\cite{rpi_thermal}, co mogłoby naruszyć wymaganie WN-4.
+Czas pracy w~wymaganiu WN-1 przyjęto tak, aby jedno naładowanie wystarczało na cały dzień pomiarów. Wymaganie WN-3 ma także znaczenie dla prywatności, ponieważ zapisane dane zawierają dokładną pozycję stacji. Próg w~wymaganiu WN-4 dobrano z~dużym zapasem, ponieważ przy kilkudziesięciu ramkach na sekundę średni odstęp między nimi wynosi kilkadziesiąt milisekund. Spełnienie wymagania sprawdzono także w~okresie największego natężenia ruchu lotniczego (rozdział~\ref{chap:badania}). Próg w~wymaganiu WN-6 odpowiada temperaturze, przy której oprogramowanie układowe komputera Raspberry Pi~4B zaczyna obniżać częstotliwość taktowania procesora~\cite{rpi_thermal}, co mogłoby naruszyć wymaganie WN-4.
 
 \subsection{Wymagania dotyczące danych referencyjnych}
 \label{sec:wymagania_referencja}
@@ -136,16 +138,16 @@ Dane referencyjne muszą pozwolić stwierdzić, gdzie względem stacji znajdowa�
     \toprule
     ID & Wymaganie & Weryfikacja \\
     \midrule
-    WR-1 & Znaczniki czasu wyników w~skali UTC, wyznaczane na podstawie czasu z~odbiornika GPS niezależnie od zegara komputera, z~informacją o~źródle czasu w~każdym komunikacie; rozrzut wyznaczanego przesunięcia zegara (odchylenie standardowe) nie większy niż \SI{0.1}{s}. & pomiar \\ \addlinespace[3pt]
+    WR-1 & Znaczniki czasu wyników w~skali UTC, wyznaczane na podstawie czasu z~odbiornika GPS niezależnie od nastawy zegara komputera, z~informacją o~źródle czasu w~każdym komunikacie; rozrzut wyznaczanego przesunięcia zegara (odchylenie standardowe) nie większy niż \SI{0.1}{s}. & pomiar \\ \addlinespace[3pt]
     WR-2 & Zapis pozycji stacji wyznaczonej przez odbiornik GPS przez cały czas sesji, razem z~pozostałymi danymi. & inspekcja \\ \addlinespace[3pt]
     WR-3 & Bezstratny zapis surowych danych wejściowych: wszystkich odebranych ramek, wiadomości z~niezależnego dekodera oraz par złożonych z~czasu GPS i~odpowiadającego mu wskazania zegara komputera, umożliwiający ponowne przetworzenie sesji po jej zakończeniu. & inspekcja \\ \addlinespace[3pt]
-    WR-4 & Ocena wiarygodności każdej pozycji, z~wyróżnieniem pozycji potwierdzonych przez dwie niezależne metody dekodowania, oraz odrzucanie wszystkich ramek z~błędną sumą CRC. & test \\ \addlinespace[3pt]
-    WR-5 & Błąd pozycji względem znanej trajektorii nie większy niż \SI{10}{m} oraz mediana różnicy względem pozycji z~niezależnego dekodera nie większa niż \SI{10}{m}. & test, pomiar \\
+    WR-4 & Ocena wiarygodności każdej pozycji, z~wyróżnieniem pozycji potwierdzonych przez dwie niezależne metody dekodowania, oraz odrzucanie wszystkich ramek, których suma CRC pozostaje błędna po korekcji wykonanej przez demodulator. & test \\ \addlinespace[3pt]
+    WR-5 & Mediana błędu pozycji względem znanej trajektorii syntetycznej oraz mediana różnicy względem pozycji z~niezależnego dekodera nie większe niż \SI{10}{m}. & test, pomiar \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Wymaganie WR-1 ma największy wpływ na przydatność danych. W~terenie zegar komputera nie jest synchronizowany przez internet i~może różnić się od czasu UTC o~nieznaną wartość, która przenosi się na znaczniki czasu wszystkich zapisanych danych. Statek powietrzny lecący z~prędkością \SI{230}{m/s} pokonuje w~ciągu \SI{0.1}{s} około \SI{23}{m}, dlatego przyjęty próg odpowiada błędowi położenia porównywalnemu z~wymaganą dokładnością pozycji. Wymaganie WR-3 pozwala przetworzyć sesję ponownie, jeżeli błąd w~wyznaczaniu pozycji lub czasu zostanie wykryty dopiero po pomiarach.
+Wymaganie WR-1 ma największy wpływ na przydatność danych. W~terenie zegar komputera nie jest synchronizowany przez internet i~może różnić się od czasu UTC o~nieznaną wartość, która przenosi się na znaczniki czasu wszystkich zapisanych danych. Statek powietrzny lecący z~prędkością \SI{230}{m/s} pokonuje w~ciągu \SI{0.1}{s} około \SI{23}{m}, dlatego przyjęty próg odpowiada błędowi położenia porównywalnemu z~wymaganą dokładnością pozycji.
 
 Wymagania WR-4 i~WR-5 wynikają z~ograniczeń systemu ADS-B opisanych w~podrozdziale~\ref{sec:adsb}. Część ramek jest uszkadzana lub tracona, a~pojedyncza wiadomość o~pozycji nie wskazuje jednoznacznie strefy kodowania CPR (podrozdział~\ref{sec:cpr}). Odebranej pozycji nie można więc przyjąć jako danych referencyjnych bez sprawdzenia jej zgodności z~innymi informacjami. Próg \SI{10}{m} w~wymaganiu WR-5 przyjęto jako dwukrotność rozdzielczości kodowania CPR, która wynosi około \SI{5}{m}. Wykrywanie celowo fałszowanych wiadomości wykracza poza zakres pracy. Rozwiązania przedstawione w~podrozdziale~\ref{sec:istniejace} nie spełniają łącznie wymagań WN-3, WR-1 i~WR-2, co uzasadnia zaprojektowanie własnej stacji bazowej.
 
@@ -219,7 +221,7 @@ Schemat blokowy warstwy sprzętowej przedstawiono na rysunku~\ref{rys:sprzet}. C
 \label{rys:sprzet}
 \end{figure}
 
-Stacja nie wymaga monitora, klawiatury ani połączenia sieciowego (WN-2), dlatego do jej obsługi przewidziano trzy elementy połączone z~wyprowadzeniami GPIO. Wyświetlacz TFT pokazuje śledzone statki powietrzne i~stan stacji (WF-8). Przycisk zasilania i~dioda stanu służą do poprawnego wyłączania stacji (WF-10). Stacja jest zasilana z~powerbanka (WN-1), a~system i~zapisywane dane znajdują się w~pamięci USB (WF-7). Komputer do analizy nie jest potrzebny w~trakcie pomiarów (WN-3). Łączy się go ze stacją przez sieć Wi-Fi tylko w~celu konfiguracji, podglądu komunikatów lub skopiowania zapisanych sesji. Wykonanie warstwy sprzętowej opisano w~rozdziale~\ref{chap:sprzet}.
+Stacja nie wymaga monitora, klawiatury ani połączenia sieciowego (WN-2), dlatego do jej obsługi przewidziano trzy elementy połączone z~wyprowadzeniami GPIO. Wyświetlacz TFT pokazuje śledzone statki powietrzne i~stan stacji (WF-8). Przycisk zasilania i~dioda stanu służą do poprawnego wyłączania stacji (WF-10). Stacja jest zasilana z~powerbanka (WN-1), a~system i~zapisywane dane znajdują się w~pamięci USB (WF-7). Komputer do analizy nie jest potrzebny w~trakcie pomiarów (WN-2). Łączy się go ze stacją przez sieć Wi-Fi tylko w~celu konfiguracji, podglądu komunikatów lub skopiowania zapisanych sesji.
 
 \subsection{Architektura programowa}
 \label{sec:architektura_program}
@@ -235,12 +237,12 @@ Oprogramowanie stacji realizuje pięć zadań, wynikających z~wymagań funkcjon
 
 Do odtwarzania ramek wykorzystano istniejący, sprawdzony program, ponieważ zadanie to nie zależy od położenia stacji. Program ten udostępnia surowe ramki oraz wiadomości zdekodowane przez siebie. Dekodowanie i~wyznaczanie pozycji wykonuje własne oprogramowanie, ponieważ wymaga pozycji stacji i~czasu UTC z~odbiornika GPS, a~także oceny wiarygodności każdej pozycji. Wiadomości zdekodowane przez program odtwarzający ramki są mimo to zapisywane, ponieważ stanowią wynik drugiego, niezależnego dekodera, z~którym można porównać wyniki stacji (WR-3, WR-5).
 
-Pozostałe zadania realizują osobne węzły ROS~2, które wymieniają dane przez tematy. Zapisywane są wszystkie tematy, zarówno dane surowe, czyli ramki, wiadomości niezależnego dekodera i~czas GPS, jak i~wyniki przetwarzania. Dane referencyjne są więc dostępne na bieżąco (WF-3), a~całą sesję można przetworzyć ponownie po zakończeniu pomiarów (WR-3). Zapis jest dzielony na pliki obejmujące krótkie odcinki czasu, co ogranicza ilość danych traconych po nagłym odcięciu zasilania (WN-5). Całe oprogramowanie startuje samoczynnie po włączeniu zasilania (WN-2), a~środowisko ROS~2 można odtworzyć na innym komputerze (WN-7). Realizację oprogramowania, w~tym węzły, tematy i~komunikaty, opisano w~rozdziale~\ref{chap:oprogramowanie}.
+Pozostałe zadania realizują osobne węzły ROS~2, które wymieniają dane przez tematy. Zapisywane są wszystkie tematy, zarówno dane surowe, jak i~wyniki przetwarzania. Dane referencyjne są więc dostępne na bieżąco (WF-3), a~całą sesję można przetworzyć ponownie po zakończeniu pomiarów (WR-3). Zapis jest dzielony na pliki obejmujące krótkie odcinki czasu, co ogranicza ilość danych traconych po nagłym odcięciu zasilania (WN-5). Całe oprogramowanie startuje samoczynnie po włączeniu zasilania (WN-2), a~środowisko ROS~2 można odtworzyć na innym komputerze (WN-7). Realizację oprogramowania, w~tym węzły, tematy i~komunikaty, opisano w~rozdziale~\ref{chap:oprogramowanie}.
 
 \section{Model wyznaczania danych referencyjnych}
 \label{sec:model}
 
-W~podrozdziale przedstawiono model czasu, który pozwala wyrazić znaczniki czasu wyników w~skali UTC, model geometryczny położenia statku powietrznego względem stacji oraz analizę dokładności danych referencyjnych. Wyznaczanie pozycji z~wiadomości ADS-B opisano w~podrozdziale~\ref{sec:cpr}, a~ocenę jej wiarygodności w~podrozdziale~\ref{sec:dekodowanie}.
+W~podrozdziale przedstawiono model czasu, który pozwala wyrazić znaczniki czasu wyników w~skali UTC, model geometryczny położenia statku powietrznego względem stacji oraz analizę dokładności danych referencyjnych. Wyznaczanie pozycji z~wiadomości ADS-B opisano w~podrozdziale~\ref{sec:cpr}, a~ocenę jej wiarygodności w~podrozdziale~\ref{sec:dekodowanie}. Dla jednoznaczności podano nazwy węzłów, tematów i~pól komunikatów, które opisano w~rozdziale~\ref{chap:oprogramowanie}.
 
 \subsection{Model czasu}
 \label{sec:model_czasu}
@@ -266,7 +268,7 @@ Do wyznaczenia przesunięcia służą komunikaty z~tematu \texttt{/gps/time\_ref
 \end{gdzie}
 Opóźnienie $d$ wyznaczono doświadczalnie przy zegarze komputera synchronizowanym przez internet za pomocą protokołu NTP, czyli wtedy, gdy rzeczywiste przesunięcie jest bliskie zeru. Otrzymano wartość $d = \SI{0.150}{s}$, którą przyjęto jako parametr węzła \texttt{decoder\_node}. Pomiar opisano w~rozdziale~\ref{chap:badania}.
 
-Kolejne pomiary różnią się nieznacznie między sobą. Niektóre mogą być wyraźnie zawyżone, np.\ gdy węzeł \texttt{gps\_node} odczyta port później z~powodu chwilowego obciążenia procesora. Z~tego powodu przesunięcie wyznacza się jako medianę ostatnich $N$ pomiarów:
+Kolejne pomiary różnią się nieznacznie między sobą. Niektóre mogą być wyraźnie zaniżone, np.\ gdy węzeł \texttt{gps\_node} odczyta port później z~powodu chwilowego obciążenia procesora, przez co wskazanie $t_k$ jest większe. Z~tego powodu przesunięcie wyznacza się jako medianę ostatnich $N$ pomiarów:
 \begin{equation}
   \hat{\delta} = \operatorname{med}\left(\delta_{k-N+1}, \delta_{k-N+2}, \ldots, \delta_k\right),
   \label{eq:offset_mediana}
@@ -284,14 +286,14 @@ Mediana, inaczej niż średnia arytmetyczna, nie zmienia się istotnie pod wpły
   \item $\sigma_{\delta}$ -- odchylenie standardowe pomiarów przesunięcia, w~sekundach,
   \item $\bar{\delta}$ -- średnia arytmetyczna pomiarów w~oknie, w~sekundach.
 \end{gdzie}
-Wartość $\sigma_{\delta}$ ze wzoru~\eqref{eq:offset_rozrzut} jest miarą niepewności wyznaczonego przesunięcia i~porównuje się ją z~progiem wymagania WR-1. Czas UTC dowolnego zdarzenia, któremu zegar komputera przypisał znacznik $t$, wyznacza się z~przesunięcia~\eqref{eq:offset_mediana} jako
+Wartość $\sigma_{\delta}$ ze wzoru~\eqref{eq:offset_rozrzut} opisuje rozrzut pojedynczych pomiarów i~porównuje się ją z~progiem wymagania WR-1. Niepewność mediany z~$N$ pomiarów jest mniejsza, więc takie porównanie jest ostrożne. Wartość $\sigma_{\delta}$ nie obejmuje jednak błędów systematycznych, np.\ niedokładnie wyznaczonego opóźnienia $d$. Czas UTC dowolnego zdarzenia, któremu zegar komputera przypisał znacznik $t$, wyznacza się z~przesunięcia~\eqref{eq:offset_mediana} jako
 \begin{equation}
   \hat{\tau} = t + \hat{\delta}.
   \label{eq:korekta_czasu}
 \end{equation}
 Węzeł \texttt{decoder\_node} stosuje wzór~\eqref{eq:korekta_czasu} do znaczników \texttt{header.stamp} i~\texttt{position\_stamp} komunikatów \texttt{AircraftState} od chwili zgromadzenia trzech pomiarów. Do tego czasu publikuje znaczniki zegara komputera i~informuje o~tym w~polu \texttt{time\_source} (podrozdział~\ref{sec:tematy}).
 
-Przesunięcie $\delta$ nie jest stałe w~całej sesji, lecz zmienia się skokowo w~dwóch sytuacjach. Pierwszą jest synchronizacja zegara komputera przez NTP po uzyskaniu dostępu do sieci. Drugą jest poprawienie czasu UTC przez odbiornik GPS po uwzględnieniu aktualnej liczby sekund przestępnych (podrozdział~\ref{sec:gnss}). Badania wykazały, że użyty moduł GPS przez ponad \SI{10}{min} po uzyskaniu pozycji podawał czas UTC wcześniejszy o~\SI{2}{s} (rozdział~\ref{chap:badania}). Powolny dryf częstotliwości zegara komputera, rzędu kilku części na milion, zmienia natomiast przesunięcie w~ciągu minuty o~mniej niż \SI{1}{ms} i~jest śledzony przez przesuwające się okno pomiarów. Do wykrywania skoków przyjęto następujące reguły:
+Przesunięcie $\delta$ nie jest stałe w~całej sesji, lecz zmienia się skokowo w~dwóch sytuacjach. Pierwszą jest synchronizacja zegara komputera przez NTP po uzyskaniu dostępu do sieci. Drugą jest poprawienie czasu UTC przez odbiornik GPS po uwzględnieniu aktualnej liczby sekund przestępnych (podrozdział~\ref{sec:gnss}). Badania wykazały, że użyty moduł GPS przez ponad \SI{10}{min} po uzyskaniu pozycji podawał czas UTC wcześniejszy o~\SI{2}{s} (rozdział~\ref{chap:badania}). Powolny dryf częstotliwości zegara komputera zmienia natomiast przesunięcie stopniowo i~jest śledzony przez przesuwające się okno pomiarów. Do wykrywania skoków przyjęto następujące reguły:
 \begin{enumerate}
   \item Pomiar różniący się od bieżącej mediany o~nie więcej niż \SI{1}{s} dołącza się do okna.
   \item Pomiar różniący się od mediany o~więcej niż \SI{1}{s} uznaje się za odstający i~nie dołącza się go do okna.
@@ -299,14 +301,14 @@ Przesunięcie $\delta$ nie jest stałe w~całej sesji, lecz zmienia się skokowo
 \end{enumerate}
 Skok zostaje więc wykryty po około \SI{3}{s}, a~wyniki opublikowane w~tym czasie mają znaczniki wyznaczone z~poprzedniego przesunięcia.
 
-Pary $(t_k, \tau_k)$ są zapisywane w~każdej sesji zgodnie z~wymaganiem WR-3, dlatego przesunięcie można wyznaczyć ponownie po zakończeniu pomiarów. W~przetwarzaniu sesji przyjmuje się medianę pomiarów z~ostatnich \SI{10}{min} sesji, wykonanych po ostatnim wykrytym skoku. Wybór końcowej części sesji wynika z~tego, że skok czasu odbiornika GPS może nastąpić dopiero w~trakcie rejestracji.
+Pary $(t_k, \tau_k)$ są zapisywane w~każdej sesji zgodnie z~wymaganiem WR-3, dlatego przesunięcie można wyznaczyć ponownie po zakończeniu pomiarów. W~przetwarzaniu sesji przyjmuje się medianę pomiarów z~ostatnich \SI{10}{min} sesji, wykonanych po ostatnim wykrytym skoku. Wybór końcowej części sesji wynika z~tego, że skok czasu odbiornika GPS może nastąpić dopiero w~trakcie rejestracji. Takie postępowanie zakłada, że zegar komputera nie był przestawiany w~trakcie sesji, co w~terenie bez dostępu do sieci jest spełnione.
 
 \subsection{Położenie statku powietrznego względem stacji}
 \label{sec:model_geometria}
 
-Położenie statku powietrznego względem stacji opisuje się odległością skośną $\rho$, azymutem $A$ i~kątem elewacji $\varepsilon$ (wymaganie WF-5). Azymut jest kątem między kierunkiem północnym a~rzutem kierunku do statku powietrznego na płaszczyznę horyzontu stacji, mierzonym w~stronę wschodu. Kąt elewacji jest kątem między kierunkiem do statku powietrznego a~płaszczyzną horyzontu. Azymut i~kąt elewacji określają kierunek, w~którym statek powietrzny jest widoczny z~miejsca ustawienia stacji, a~więc także jego położenie na obrazie z~kamery o~znanej orientacji.
+Położenie statku powietrznego względem stacji opisuje się odległością skośną $\rho$, azymutem $A$ i~kątem elewacji $\varepsilon$ (wymaganie WF-5). Azymut jest kątem między kierunkiem północnym a~rzutem kierunku do statku powietrznego na płaszczyznę horyzontu stacji, mierzonym w~stronę wschodu. Kąt elewacji jest kątem między kierunkiem do statku powietrznego a~płaszczyzną horyzontu. Azymut i~kąt elewacji określają kierunek, w~którym statek powietrzny jest widoczny z~miejsca ustawienia stacji, a~więc także jego położenie na obrazie z~kamery ustawionej przy stacji, o~znanej orientacji i~skalibrowanym obiektywie.
 
-Danymi wejściowymi są szerokość $\varphi_{\mathrm{s}}$, długość $\lambda_{\mathrm{s}}$ i~wysokość $h_{\mathrm{s}}$ stacji z~tematu \texttt{/gps/fix} oraz szerokość $\varphi$ i~długość $\lambda$ geograficzna statku powietrznego wyznaczone z~wiadomości ADS-B. Obie wysokości muszą być odniesione do tej samej powierzchni, tzn.\ do elipsoidy WGS-84. Zdanie GGA zawiera wysokość anteny nad poziomem morza $H$ oraz odstęp geoidy od elipsoidy $N$ (tabela~\ref{tab:nmea}), dlatego węzeł \texttt{gps\_node} publikuje wysokość stacji obliczoną ze wzoru~\eqref{eq:wysokosci}. Za wysokość statku powietrznego $h$ przyjmuje się wysokość geometryczną wyznaczoną przez jego odbiornik GNSS. Jeżeli statek powietrzny nadaje tylko wysokość barometryczną, poprawia się ją o~różnicę wysokości geometrycznej i~barometrycznej, nadawaną w~wiadomościach o~prędkości~\cite{sun2021}. Wysokość barometryczną bez poprawki stosuje się tylko wtedy, gdy różnica ta nie jest znana, a~rodzaj użytej wysokości podaje pole \texttt{altitude\_type}. Wysokość barometryczna po poprawce jest oznaczana w~tym polu jako geometryczna.
+Danymi wejściowymi są szerokość $\varphi_{\mathrm{s}}$, długość $\lambda_{\mathrm{s}}$ i~wysokość $h_{\mathrm{s}}$ stacji z~tematu \texttt{/gps/fix} oraz szerokość $\varphi$ i~długość $\lambda$ geograficzna statku powietrznego wyznaczone z~wiadomości ADS-B. Obie wysokości muszą być odniesione do tej samej powierzchni, tzn.\ do elipsoidy WGS-84. Zdanie GGA zawiera wysokość anteny nad poziomem morza $H$ oraz odstęp geoidy od elipsoidy $N$ (tabela~\ref{tab:nmea}), dlatego węzeł \texttt{gps\_node} publikuje wysokość stacji $h_{\mathrm{s}} = H + N$ (podrozdział~\ref{sec:gnss}). Za wysokość statku powietrznego $h$ przyjmuje się wysokość geometryczną wyznaczoną przez jego odbiornik GNSS. Jeżeli statek powietrzny nadaje tylko wysokość barometryczną, poprawia się ją o~różnicę wysokości geometrycznej i~barometrycznej, nadawaną w~wiadomościach o~prędkości~\cite{sun2021}. Wysokość barometryczną bez poprawki stosuje się tylko wtedy, gdy różnica ta nie jest znana, a~rodzaj użytej wysokości podaje pole \texttt{altitude\_type}. Wysokość barometryczna po poprawce jest oznaczana w~tym polu jako geometryczna.
 
 Obie pozycje przelicza się na współrzędne kartezjańskie w~układzie ECEF (ang.~\textit{Earth-centered, Earth-fixed}). Początek tego układu leży w~środku Ziemi, oś $Z$ jest skierowana do bieguna północnego, a~oś $X$ leży w~płaszczyźnie równika i~południka zerowego~\cite{hofmann2008}. Dla punktu o~współrzędnych $\varphi$, $\lambda$, $h$ na elipsoidzie WGS-84 współrzędne te wynoszą~\cite{hofmann2008}
 \begin{equation}
@@ -351,7 +353,7 @@ Z~tych współrzędnych otrzymuje się szukane wielkości:
 \end{equation}
 przy czym ujemne wartości azymutu powiększa się o~\ang{360}, aby $A$ należał do przedziału $[\ang{0}, \ang{360})$.
 
-Układ ENU uwzględnia krzywiznę Ziemi. Statek powietrzny odległy o~$s$ od stacji znajduje się niżej względem płaszczyzny jej horyzontu, niż wynikałoby to z~różnicy wysokości, w~przybliżeniu o~$s^2/(2R_{\mathrm{Z}})$, czyli o~około \SI{196}{m} dla $s = \SI{50}{km}$. Dla statku powietrznego odległego od stacji o~\SI{50}{km} i~położonego o~około \SI{9.7}{km} wyżej ze wzorów~\eqref{eq:ecef}, \eqref{eq:enu} i~\eqref{eq:katy} otrzymuje się $\varepsilon \approx \ang{10.74}$. Potraktowanie odległości i~różnicy wysokości jak przyprostokątnych trójkąta prostokątnego dałoby kąt elewacji większy o~około \ang{0.25}.
+Przeliczenie współrzędnych przez układ ECEF uwzględnia krzywiznę Ziemi. Statek powietrzny odległy o~$s$ od stacji znajduje się niżej względem płaszczyzny jej horyzontu, niż wynikałoby to z~różnicy wysokości, w~przybliżeniu o~$s^2/(2R_{\mathrm{Z}})$, czyli o~około \SI{196}{m} dla $s = \SI{50}{km}$. Dla statku powietrznego odległego od stacji o~\SI{50}{km} i~położonego o~około \SI{9.7}{km} wyżej od niej ze wzorów~\eqref{eq:ecef}, \eqref{eq:enu} i~\eqref{eq:katy} otrzymuje się $\varepsilon \approx \ang{10.74}$. Potraktowanie odległości i~różnicy wysokości jak przyprostokątnych trójkąta prostokątnego dałoby kąt elewacji większy o~około \ang{0.24}.
 
 Odległość $s$ mierzoną po powierzchni Ziemi oblicza się wzorem haversine dla kuli o~średnim promieniu $R_{\mathrm{Z}} = \SI{6371}{km}$. Nie służy ona do wyznaczania kierunku, lecz do kontroli wiarygodności pozycji, tzn.\ sprawdzenia zasięgu odbioru, zgodności dwóch metod dekodowania i~skoków pozycji, oraz do analizy zasięgu stacji.
 
@@ -367,8 +369,6 @@ Dokładność danych referencyjnych zależy od dokładności pozycji statku powi
   \item $\Delta\alpha$ -- błąd azymutu lub kąta elewacji, w~radianach,
   \item $\Delta x$ -- błąd położenia prostopadły do kierunku obserwacji, w~metrach.
 \end{gdzie}
-Błąd czasu $\Delta\tau$ przekłada się na błąd położenia $\Delta x = v\,\Delta\tau$, gdzie $v$ jest prędkością statku powietrznego. Oszacowania zestawiono w~tabeli~\ref{tab:budzet_bledow} dla prędkości $v = \SI{230}{m/s}$ i~odległości $\rho = \SI{10}{km}$, przy której ze wzoru~\eqref{eq:blad_katowy} \SI{1}{m} błędu położenia odpowiada około \ang{0.0057}. Statki powietrzne w~takiej odległości zajmują na obrazie z~kamery najwięcej pikseli, więc błąd kierunku jest dla nich najbardziej widoczny.
-
 \begin{table}[!htb]
   \centering
   \caption{Oszacowanie wpływu źródeł błędów na dane referencyjne dla $v = \SI{230}{m/s}$ i~$\rho = \SI{10}{km}$}
@@ -379,9 +379,11 @@ Błąd czasu $\Delta\tau$ przekłada się na błąd położenia $\Delta x = v\,\
     Źródło błędu & Wartość & $\Delta x$ [m] & $\Delta\alpha$ [\si{\degree}] & Sposób ograniczenia \\
     \midrule
     rozdzielczość kodowania CPR & ok.\ \SI{5}{m} & 5 & \num{0.03} & brak, wynika ze standardu \\ \addlinespace[3pt]
+    dokładność odbiornika GNSS statku powietrznego & zwykle do \SI{30}{m} & 30 & \num{0.17} & brak, zależy od wyposażenia statku \\ \addlinespace[3pt]
+    nieskompensowane opóźnienie pozycji w~statku powietrznym & do \SI{0.6}{s} & 138 & \num{0.79} & brak, zależy od wyposażenia statku \\ \addlinespace[3pt]
     błąd pozycji stacji z~odbiornika GPS & kilka metrów & 5 & \num{0.03} & mediana pozycji nieruchomej stacji z~całej sesji, wyznaczana po sesji \\ \addlinespace[3pt]
     rozrzut przesunięcia zegara $\sigma_{\delta}$ & do \SI{0.1}{s} & 23 & \num{0.13} & mediana z~okna, wymaganie WR-1 \\ \addlinespace[3pt]
-    opóźnienie odczytu ramek z~programu dump1090 & do \SI{50}{ms} & 12 & \num{0.07} & ocena przesunięcia względem danych zewnętrznych \\ \addlinespace[3pt]
+    odczyt ramek z~programu dump1090 co \SI{50}{ms} & do \SI{50}{ms} & 12 & \num{0.07} & ocena przesunięcia względem danych zewnętrznych \\ \addlinespace[3pt]
     wiek pozycji przy użyciu znacznika \texttt{header.stamp} & do \SI{0.5}{s} & 115 & \num{0.66} & znacznik \texttt{position\_stamp} \\ \addlinespace[3pt]
     nieskorygowany skok czasu odbiornika GPS & \SI{2}{s} & 460 & \num{2.6} & wykrywanie skoków, korekta po sesji \\ \addlinespace[3pt]
     wysokość stacji nad poziomem morza zamiast nad elipsoidą & $N \approx \SI{40}{m}$ & 40 & \num{0.23} & wysokość $h_{\mathrm{s}} = H + N$ w~węźle \texttt{gps\_node} \\ \addlinespace[3pt]
@@ -390,6 +392,8 @@ Błąd czasu $\Delta\tau$ przekłada się na błąd położenia $\Delta x = v\,\
   \end{tabular}
 \end{table}
 
-Z~zestawienia wynika, że o~dokładności danych referencyjnych decydują przede wszystkim znaczniki czasu, a~nie dokładność samej pozycji. Nieskorygowany skok czasu odbiornika GPS daje błąd około stukrotnie większy niż rozdzielczość kodowania CPR. Uzasadnia to zapis surowych par czasu (WR-3), wykrywanie skoków przesunięcia oraz rozróżnienie znaczników \texttt{header.stamp} i~\texttt{position\_stamp}. Źródła niezwiązane z~czasem, z~wyjątkiem wysokości barometrycznej, powodują błąd kierunku nie większy niż \ang{0.25}. Przyjęty w~wymaganiu WR-1 próg \SI{0.1}{s} odpowiada błędowi kierunku tego samego rzędu co pozostałe źródła.
+Błąd czasu $\Delta\tau$ przekłada się na błąd położenia $\Delta x = v\,\Delta\tau$, gdzie $v$ jest prędkością statku powietrznego. Oszacowania zestawiono w~tabeli~\ref{tab:budzet_bledow} dla prędkości $v = \SI{230}{m/s}$ i~odległości $\rho = \SI{10}{km}$, przy której ze wzoru~\eqref{eq:blad_katowy} \SI{1}{m} błędu położenia odpowiada około \ang{0.0057}. Błąd kierunku jest odwrotnie proporcjonalny do odległości, dlatego dla statków powietrznych bliższych niż \SI{10}{km} jest odpowiednio większy. We wszystkich oszacowaniach przyjęto najgorszy przypadek, w~którym cały błąd położenia jest prostopadły do kierunku obserwacji.
 
-Ponadto przyjęto, że stacja jest nieruchoma w~trakcie sesji, a~pozycję z~wiadomości ADS-B przypisuje się chwili odebrania ramki. Pominięto czas propagacji sygnału radiowego, który dla odległości \SI{450}{km} wynosi około \SI{1.5}{ms}, co odpowiada przesunięciu statku powietrznego o~mniej niż \SI{0.4}{m}, oraz opóźnienie przesyłania komunikatów między węzłami, rzędu ułamka milisekundy (podrozdział~\ref{sec:ros2}). Podane wartości są oszacowaniami. Ich weryfikację na danych syntetycznych oraz przez porównanie z~danymi z~niezależnych odbiorników przedstawiono w~rozdziale~\ref{chap:badania}.
+Z~zestawienia wynika, że o~dokładności danych referencyjnych decydują przede wszystkim znaczniki czasu, a~nie dokładność samej pozycji. Nieskorygowany skok czasu odbiornika GPS daje błąd około stukrotnie większy niż rozdzielczość kodowania CPR. Uzasadnia to zapis surowych par czasu (WR-3), wykrywanie skoków przesunięcia oraz rozróżnienie znaczników \texttt{header.stamp} i~\texttt{position\_stamp}. Wartość \SI{0.5}{s} dla znacznika \texttt{header.stamp} wynika z~nadawania wiadomości o~pozycji dwa razy na sekundę i~rośnie przy utracie ramek. Nieskompensowanego opóźnienia pozycji w~systemie pokładowym statku powietrznego stacja nie może skorygować~\cite{easa_csacns}. Źródła niezwiązane z~czasem, z~wyjątkiem wysokości barometrycznej, powodują błąd kierunku nie większy niż \ang{0.25}. Przyjęty w~wymaganiu WR-1 próg \SI{0.1}{s} odpowiada błędowi kierunku tego samego rzędu co pozostałe źródła.
+
+Ponadto przyjęto, że stacja jest nieruchoma w~trakcie sesji, a~pozycję z~wiadomości ADS-B przypisuje się chwili odebrania ramki. Pominięto czas propagacji sygnału radiowego, który dla odległości \SI{450}{km} wynosi około \SI{1.5}{ms}, co odpowiada przesunięciu statku powietrznego o~mniej niż \SI{0.4}{m}, oraz opóźnienie przesyłania komunikatów między węzłami, mniejsze niż \SI{1}{ms} (podrozdział~\ref{sec:ros2}). Podane wartości są oszacowaniami. Ich weryfikację na danych syntetycznych oraz przez porównanie z~danymi z~niezależnych odbiorników przedstawiono w~rozdziale~\ref{chap:badania}.
