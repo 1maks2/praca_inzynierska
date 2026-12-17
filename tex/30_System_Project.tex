@@ -107,15 +107,15 @@ Do obsługi stacji w~terenie służą wyświetlacz, przycisk i~dioda stanu (WF-8
     etyk/.style={font=\scriptsize, align=center, fill=white, inner sep=1pt},
 ]
 \node[draw, very thick, fill=akcent!20, align=center,
-      minimum width=44mm, minimum height=44mm] (rpi) at (0,0)
+      minimum width=44mm, minimum height=34mm] (rpi) at (0,0)
      {\textbf{Komputer}\\\textbf{jednopłytkowy}\\[2mm]
       \scriptsize system operacyjny,\\ \scriptsize ROS~2,\\
       \scriptsize demodulator ramek};
-\node[blok] (sdr) at (-6.3, 1.3) {Odbiornik SDR};
-\node[blok] (gps) at (-6.3,-1.3) {Odbiornik GPS};
-\node[zewn] (adsb) at (-6.3, 3.6)
+\node[blok] (sdr) at (-6.3, 1.0) {Odbiornik SDR};
+\node[blok] (gps) at (-6.3,-1.0) {Odbiornik GPS};
+\node[zewn] (adsb) at (-6.3, 3.0)
      {statki powietrzne\\(ADS-B, \SI{1090}{\mega\hertz})};
-\node[zewn] (sat) at (-6.3,-3.6)
+\node[zewn] (sat) at (-6.3,-3.0)
      {satelity GPS\\(L1, \SI{1575.42}{\mega\hertz})};
 \draw[radio] (adsb) -- node[etyk, right=1mm, fill=none]
      {antena} (sdr);
@@ -123,40 +123,66 @@ Do obsługi stacji w~terenie służą wyświetlacz, przycisk i~dioda stanu (WF-8
      {antena GPS} (gps);
 \draw[dane] (sdr.east) -- (sdr.east -| rpi.west);
 \draw[dane] (gps.east) -- (gps.east -| rpi.west);
-\node[blok] (tft) at (6.3, 1.5) {Wyświetlacz};
+\node[blok] (tft) at (6.3, 1.2) {Wyświetlacz};
 \node[blok] (led) at (6.3, 0.0) {Dioda stanu};
-\node[blok] (btn) at (6.3,-1.5) {Przycisk zasilania};
+\node[blok] (btn) at (6.3,-1.2) {Przycisk zasilania};
 \draw[dane] (tft.west -| rpi.east) -- (tft.west);
 \draw[dane] (led.west -| rpi.east) -- (led.west);
 \draw[dane] (btn.west) -- (btn.west -| rpi.east);
-\node[blok=31mm] (pb)  at (-1.9,-4.0) {Akumulator\\przenośny};
-\node[blok=31mm] (usb) at ( 1.9,-4.0) {Pamięć masowa\\(system, zapis sesji)};
+\node[blok=31mm] (pb)  at (-1.9,-3.3) {Akumulator\\przenośny};
+\node[blok=31mm] (usb) at ( 1.9,-3.3) {Pamięć masowa\\(system, zapis sesji)};
 \draw[zasil] (pb.north) -- (pb.north |- rpi.south);
 \draw[<->, thick] (usb.north) -- (usb.north |- rpi.south);
-\node[blok=36mm, fill=white, dashed] (pc) at (0, 3.9)
+\node[blok=36mm, fill=white, dashed] (pc) at (0, 3.3)
      {Komputer do analizy\\(opcjonalnie)};
 \draw[opcja] (pc.south) -- node[etyk, right=1pt, fill=none]
      {sieć przewodowa\\lub bezprzewodowa} (rpi.north);
 \end{tikzpicture}
-\caption{Schemat blokowy warstwy sprzętowej stacji bazowej; strzałki ciągłe oznaczają kierunek przepływu danych, gruba szara strzałka zasilanie, strzałki faliste sygnały radiowe, a~linia przerywana połączenie opcjonalne}
+\caption{Schemat blokowy warstwy sprzętowej stacji bazowej; strzałki ciągłe oznaczają przepływ danych, gruba szara zasilanie, faliste sygnały radiowe, a~przerywana połączenie opcjonalne}
 \label{rys:sprzet}
 \end{figure}
 
 \subsection{Architektura programowa}
 \label{sec:architektura_program}
 
-Oprogramowanie stacji realizuje pięć zadań, wynikających z~wymagań funkcjonalnych:
-\begin{itemize}
-  \item odtwarzanie ramek Mode~S z~próbek sygnału odbiornika SDR i~kontrola ich sumy CRC (WF-1),
-  \item dekodowanie wiadomości ADS-B, wyznaczanie pozycji statków powietrznych z~oceną ich wiarygodności oraz obliczanie położenia statków względem stacji (WF-2, WF-3, WF-5, WR-4),
-  \item odczyt pozycji stacji i~czasu UTC z~odbiornika GPS oraz korekta zegara komputera (WF-4, WR-1),
-  \item udostępnianie wszystkich danych jako komunikatów ROS~2 i~ich zapis w~pamięci stacji (WF-6, WF-7),
-  \item prezentacja stanu stacji na wyświetlaczu, monitorowanie temperatury i~zasilania oraz obsługa przycisku zasilania (WF-8, WF-9, WF-10).
-\end{itemize}
+Oprogramowanie stacji realizuje pięć funkcji, przedstawionych wraz z~przepływem danych na rysunku~\ref{rys:funkcje}. Pierwsza odtwarza ramki Mode~S z~próbek sygnału odbiornika SDR i~sprawdza ich sumę CRC (WF-1). Druga dekoduje wiadomości ADS-B, wyznacza pozycje statków powietrznych z~oceną ich wiarygodności i~oblicza położenie statków względem stacji (WF-2, WF-3, WF-5, WR-4). Potrzebną do tego pozycję stacji i~czas UTC dostarcza trzecia funkcja, która odczytuje dane z~odbiornika GPS i~na ich podstawie koryguje znaczniki czasu wyników (WF-4, WR-1).
 
-Do odtwarzania ramek wykorzystano istniejący, sprawdzony program, ponieważ zadanie to nie zależy od położenia stacji. Program ten udostępnia surowe ramki oraz wiadomości zdekodowane przez siebie. Dekodowanie i~wyznaczanie pozycji wykonuje własne oprogramowanie, ponieważ wymaga pozycji stacji i~czasu UTC z~odbiornika GPS, a~także oceny wiarygodności każdej pozycji. Wiadomości zdekodowane przez program odtwarzający ramki są mimo to zapisywane, ponieważ stanowią wynik drugiego, niezależnego dekodera, z~którym można porównać wyniki stacji (WR-3, WR-5).
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[
+    font=\footnotesize,
+    >={Stealth[length=2mm]},
+    fun/.style={draw, thick, fill=akcent!10, align=center,
+                minimum height=11mm, inner sep=3pt, text width=#1},
+    fun/.default=33mm,
+    dane/.style={->, thick},
+    etyk/.style={font=\scriptsize, align=center, fill=white, inner sep=1pt},
+    wej/.style={font=\scriptsize, align=right, anchor=east},
+]
+\node[fun] (f1) at (0, 1.6) {Odtwarzanie ramek\\Mode~S (WF-1)};
+\node[fun] (f3) at (0,-0.5) {Odczyt pozycji stacji\\i~czasu UTC\\(WF-4)};
+\node[fun] (f5) at (0,-2.5) {Prezentacja stanu\\i~monitorowanie\\(WF-8, WF-9, WF-10)};
+\node[fun=32mm] (f2) at (4.6, 1.6) {Dekodowanie\\i~wyznaczanie pozycji\\(WF-2, WF-3, WF-5)};
+\node[fun=25mm, minimum height=52mm] (f4) at (8.9,-0.3) {Udostępnianie\\i~zapis danych\\(WF-6, WF-7)};
+\node[wej] (w1) at (-1.95, 1.6) {próbki\\sygnału};
+\node[wej] (w3) at (-1.95,-0.5) {zdania\\NMEA};
+\node[wej] (w5) at (-1.95,-2.5) {temperatura,\\napięcie,\\przycisk};
+\draw[dane] (w1.east) -- (f1.west);
+\draw[dane] (w3.east) -- (f3.west);
+\draw[dane] (w5.east) -- (f5.west);
+\draw[dane] (f1.east) -- node[etyk, above=1pt, fill=none] {ramki} (f2.west);
+\draw[dane] ([yshift=2mm]f3.east) -| node[etyk, pos=0.75, right=1pt, fill=none, align=left] {pozycja stacji,\\czas UTC} (f2.south);
+\draw[dane] ([yshift=-2mm]f3.east) -- node[etyk, pos=0.7, below=1pt, fill=none] {pozycja stacji, czas UTC} ([yshift=-2mm]f3.east -| f4.west);
+\draw[dane] (f2.east) -- node[etyk, above=1pt, fill=none] {wyniki} (f2.east -| f4.west);
+\draw[dane] (f1.north) -- ++(0,0.5) -| node[etyk, pos=0.25, above=1pt, fill=none] {ramki surowe} (f4.north);
+\draw[<->, thick] (f5.east) -- node[etyk, above=1pt, fill=none] {stan stacji i~statków, temperatura, napięcie} (f5.east -| f4.west);
+\draw[dane] (f4.east) -- ++(0.7,0) node[etyk, anchor=west, align=left, fill=none] {odbiorcy\\danych,\\sesje};
+\end{tikzpicture}
+\caption{Funkcje oprogramowania stacji bazowej i~przepływ danych między nimi; w~nawiasach podano realizowane wymagania funkcjonalne}
+\label{rys:funkcje}
+\end{figure}
 
-Pozostałe zadania realizują osobne węzły ROS~2, które wymieniają dane przez tematy. Zapisywane są wszystkie tematy, zarówno dane surowe, jak i~wyniki przetwarzania. Dane referencyjne są więc dostępne na bieżąco (WF-3), a~całą sesję można przetworzyć ponownie po zakończeniu pomiarów (WR-3). Zapis jest dzielony na pliki obejmujące krótkie odcinki czasu, co ogranicza ilość danych traconych po nagłym odcięciu zasilania (WN-5). Całe oprogramowanie startuje samoczynnie po włączeniu zasilania (WN-2), a~środowisko ROS~2 można odtworzyć na innym komputerze (WN-7). Realizację oprogramowania, w~tym węzły, tematy i~komunikaty, opisano w~rozdziale~\ref{chap:oprogramowanie}.
+Wszystkie dane, zarówno surowe, jak i~wyniki przetwarzania, są udostępniane jako komunikaty ROS~2 i~zapisywane w~pamięci stacji (WF-6, WF-7). Odbiorca może więc korzystać z~nich na bieżąco (WF-3), a~całą sesję można przetworzyć ponownie po zakończeniu pomiarów (WR-3). Ostatnia funkcja prezentuje stan stacji na wyświetlaczu, monitoruje temperaturę procesora i~napięcie zasilania oraz obsługuje przycisk zasilania (WF-8, WF-9, WF-10). Realizację oprogramowania opisano w~rozdziale~\ref{chap:oprogramowanie}.
 
 \section{Model wyznaczania danych referencyjnych}
 \label{sec:model}
@@ -291,10 +317,6 @@ Dokładność danych referencyjnych zależy od dokładności pozycji statku powi
 
 Znacznik czasu wyniku nie jest chwilą, w~której statek powietrzny wyznaczył swoją pozycję. Między tymi chwilami występuje szereg opóźnień, które zestawiono w~tabeli~\ref{tab:opoznienia} dla rozwiązania opisanego w~rozdziałach~\ref{chap:sprzet} i~\ref{chap:oprogramowanie}. Znacznik czasu nadaje węzeł dekodujący na początku obsługi każdej ramki, przed jej dekodowaniem. Opóźnienia powstające przed tą chwilą opóźniają znacznik, czyli pozycja dotyczy chwili wcześniejszej niż znacznik. Opóźnienia powstające później, np.\ przy przesyłaniu komunikatów przez sieć, wydłużają tylko czas dostarczenia wyniku i~nie wpływają na jego dokładność, o~ile odbiorca korzysta ze znacznika zapisanego w~komunikacie.
 
-W~torze ADS-B największe jest opóźnienie w~systemie pokładowym statku powietrznego, którego stacja nie może zmierzyć ani skorygować~\cite{easa_csacns}. Opóźnienia powstające w~samej stacji przed nadaniem znacznika czasu sumują się do około \SI{0.11}{s} powiększonych o~czas demodulacji, czyli najwyżej do około \SI{0.16}{s}. Średnia wartość tych opóźnień wynosi około \SI{53}{ms} powiększone o~czas demodulacji, na co składają się połowa czasu gromadzenia bufora (\SI{27.3}{ms}), połowa okresu odczytu ramek (\SI{25}{ms}) i~przesłanie ramki (\SI{1}{ms}). Bez czasu demodulacji odpowiada to przy prędkości \SI{230}{m/s} około \SI{12}{m}. Składniki te wynikają z~ustawień programów stacji lub z~pomiaru (podrozdział~\ref{sec:obciazenie}), dlatego ich sumę można odjąć od znaczników czasu podobnie jak opóźnienie $d$. W~torze GPS opóźnienie propagacji kompensuje sam odbiornik, a~opóźnienia przygotowania, transmisji i~odczytu zdania kompensuje stała $d$ ze wzoru~\eqref{eq:offset_pomiar}. Pozostaje tylko ich zmienność, która jest widoczna w~rozrzucie $\sigma_{\delta}$ i~jest tłumiona przez medianę.
-
-Błąd czasu $\Delta\tau$ przekłada się na błąd położenia $\Delta x = v\,\Delta\tau$, gdzie $v$ jest prędkością statku powietrznego. Oszacowania zestawiono w~tabeli~\ref{tab:budzet_bledow} dla prędkości $v = \SI{230}{m/s}$ i~odległości $\rho = \SI{10}{km}$, przy której ze wzoru~\eqref{eq:blad_katowy} \SI{1}{m} błędu położenia odpowiada około \ang{0.0057}. Błąd kierunku jest odwrotnie proporcjonalny do odległości, dlatego dla statków powietrznych bliższych niż \SI{10}{km} jest odpowiednio większy. We wszystkich oszacowaniach przyjęto najgorszy przypadek, w~którym cały błąd położenia jest prostopadły do kierunku obserwacji.
-
 \begin{table}[H]
   \centering
   \caption{Opóźnienia danych od statku powietrznego i~satelitów GPS do nadania znacznika czasu}
@@ -319,9 +341,13 @@ Błąd czasu $\Delta\tau$ przekłada się na błąd położenia $\Delta x = v\,\
     oczekiwanie na odczyt portu & 0--\SI{27}{ms} & odczyt co \SI{100}{ms}, zdanie czytane do końca & rozrzut $d$ ok.\ \SI{\pm 10}{ms} \\
     \bottomrule
   \end{tabular}
+\end{table}
 
-  \vspace{14pt}
+W~torze ADS-B największe jest opóźnienie w~systemie pokładowym statku powietrznego, którego stacja nie może zmierzyć ani skorygować~\cite{easa_csacns}. Opóźnienia powstające w~samej stacji przed nadaniem znacznika czasu sumują się do około \SI{0.11}{s} powiększonych o~czas demodulacji, czyli najwyżej do około \SI{0.16}{s}. Średnia wartość tych opóźnień wynosi około \SI{53}{ms} powiększone o~czas demodulacji, na co składają się połowa czasu gromadzenia bufora (\SI{27.3}{ms}), połowa okresu odczytu ramek (\SI{25}{ms}) i~przesłanie ramki (\SI{1}{ms}). Bez czasu demodulacji odpowiada to przy prędkości \SI{230}{m/s} około \SI{12}{m}. Składniki te wynikają z~ustawień programów stacji lub z~pomiaru (podrozdział~\ref{sec:obciazenie}), dlatego ich sumę można odjąć od znaczników czasu podobnie jak opóźnienie $d$. W~torze GPS opóźnienie propagacji kompensuje sam odbiornik, a~opóźnienia przygotowania, transmisji i~odczytu zdania kompensuje stała $d$ ze wzoru~\eqref{eq:offset_pomiar}. Pozostaje tylko ich zmienność, która jest widoczna w~rozrzucie $\sigma_{\delta}$ i~jest tłumiona przez medianę.
 
+Błąd czasu $\Delta\tau$ przekłada się na błąd położenia $\Delta x = v\,\Delta\tau$, gdzie $v$ jest prędkością statku powietrznego. Oszacowania zestawiono w~tabeli~\ref{tab:budzet_bledow} dla prędkości $v = \SI{230}{m/s}$ i~odległości $\rho = \SI{10}{km}$, przy której ze wzoru~\eqref{eq:blad_katowy} \SI{1}{m} błędu położenia odpowiada około \ang{0.0057}. Błąd kierunku jest odwrotnie proporcjonalny do odległości, dlatego dla statków powietrznych bliższych niż \SI{10}{km} jest odpowiednio większy. We wszystkich oszacowaniach przyjęto najgorszy przypadek, w~którym cały błąd położenia jest prostopadły do kierunku obserwacji.
+
+\begin{table}[H]
   \centering
   \caption{Oszacowanie wpływu źródeł błędów na dane referencyjne dla $v = \SI{230}{m/s}$ i~$\rho = \SI{10}{km}$}
   \label{tab:budzet_bledow}

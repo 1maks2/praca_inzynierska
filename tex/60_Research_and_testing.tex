@@ -67,7 +67,7 @@ Scenariusze badań zestawiono w~tabeli~\ref{tab:scenariusze}. Scenariusze T1 i~T
     ID & Badanie & Dane i~odniesienie & Wskaźniki & Wymagania \\
     \midrule
     T1 & dekoder na danych syntetycznych & ramki DF17 o~znanej trajektorii, utrata ramek, przekłamania bitów, błędna pozycja stacji & W1, W2, W3 & WF-2, WF-3, WF-5, WR-4, WR-5 \\ \addlinespace[3pt]
-    T2 & kontrola zdań NMEA i~korekta zegara & zdania poprawne i~uszkodzone, symulowane przestawienia zegara & -- & WF-4, WR-1 \\ \addlinespace[3pt]
+    T2 & kontrola zdań NMEA i~korekta znaczników czasu & zdania poprawne i~uszkodzone, symulowane przestawienia zegara & -- & WF-4, WR-1 \\ \addlinespace[3pt]
     T3 & uruchomienie i~praca w~czasie rzeczywistym & działająca stacja, ramki syntetyczne i~nagrane & W5, W8 & WF-6, WN-2, WN-4 \\ \addlinespace[3pt]
     T4 & odtworzenie nagrania i~porównanie z~dump1090 & nagrane ramki i~wiadomości SBS & W1, W2, W3, W4, W6 & WR-3, WR-5 \\ \addlinespace[3pt]
     T5 & sesje terenowe & sesje dzienne i~wieczorne, antena w~obudowie i~poza nią & W5, W7, W10 & WF-1, WF-7, WR-2 \\ \addlinespace[3pt]
@@ -302,7 +302,7 @@ Ramki syntetyczne tworzył generator napisany na potrzeby badań. Koduje on pozy
     T1.6 & skok pozycji poniżej i~powyżej progu & \uzup{} & \uzup{} \\ \addlinespace[3pt]
     T1.7 & przelot przez granicę stref szerokości CPR & \uzup{} & \uzup{} \\ \addlinespace[3pt]
     T1.8 & azymut i~kąt elewacji w~znanych położeniach & \uzup{} & \uzup{} \\ \addlinespace[3pt]
-    T2 & sumy kontrolne zdań NMEA i~korekta zegara & \uzup{} & \uzup{} \\
+    T2 & sumy kontrolne zdań NMEA i~korekta znaczników czasu & \uzup{} & \uzup{} \\
     \bottomrule
   \end{tabular}
 \end{table}

@@ -23,8 +23,8 @@ Zakres pracy obejmuje:
 \begin{itemize}
   \item sformułowanie wymagań, projekt architektury stacji i~model wyznaczania danych referencyjnych,
   \item porównanie i~wybór odbiornika SDR oraz platformy wbudowanej, budowę prototypu z~komputerem Raspberry Pi~4B i~odbiornikiem RTL-SDR Blog V3 oraz obudowę wykonaną w~technice druku 3D,
-  \item węzły ROS~2 Jazzy w~kontenerze Docker, w~tym własny dekoder wyznaczający pozycje statków powietrznych dwiema niezależnymi metodami oraz ich położenie względem stacji,
-  \item korektę zegara komputera na podstawie czasu z~odbiornika GPS, działającą bez dostępu do internetu,
+  \item węzły ROS~2 Jazzy w~kontenerze Docker, w~tym własny dekoder wyznaczający pozycje statków powietrznych dwiema metodami rozstrzygania niejednoznaczności CPR oraz ich położenie względem stacji,
+  \item korektę znaczników czasu wyników na podstawie czasu z~odbiornika GPS, działającą bez dostępu do internetu,
   \item zapis wszystkich danych surowych i~przetworzonych narzędziem rosbag2, odporny na nagłą utratę zasilania,
   \item badania dekodera, dokładności czasu, zasięgu odbioru, czasu pracy na baterii i~warunków termicznych.
 \end{itemize}
