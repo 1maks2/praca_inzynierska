@@ -99,14 +99,18 @@ Węzły ROS~2 stacji i~tematy, przez które wymieniają dane, przedstawiono na r
 \label{rys:graf_ros}
 \end{figure}
 
-Węzły ROS~2 działają w~kontenerze Docker~\cite{docker_docs}, zbudowanym na podstawie obrazu \texttt{ros:jazzy-ros-base}. Wersję biblioteki pyModeS ustalono na 3.6.0, ponieważ od niej zależą wyniki dekodowania (WN-7). Kontener korzysta z~sieci komputera~\cite{docker_host_net}, dlatego porty programu dump1090 są w~nim dostępne pod adresem \texttt{127.0.0.1}, a~komunikaty ROS~2 docierają do komputera do analizy dołączonego do tej samej sieci i~mającego ten sam numer domeny \texttt{ROS\_DOMAIN\_ID} (podrozdział~\ref{sec:ros2}). Do kontenera przekazano urządzenia portu szeregowego, magistrali SPI i~wyprowadzeń GPIO. Katalog z~kodem i~zapisanymi sesjami pozostaje w~systemie plików komputera, więc sesje nie znikają po usunięciu kontenera. Kod tworzy przestrzeń roboczą ROS~2 z~dwoma pakietami, budowanymi narzędziem colcon przy każdym uruchomieniu kontenera: \texttt{aircraft\_interfaces} z~definicją komunikatu \texttt{AircraftState} oraz \texttt{aircraft\_tracker} z~pięcioma węzłami i~modułami \texttt{adsb\_decoder.py} i~\texttt{clock\_offset.py}.
+Węzły ROS~2 działają w~kontenerze Docker~\cite{docker_docs}, zbudowanym na podstawie obrazu \texttt{ros:jazzy-ros-base}. Wersję biblioteki pyModeS ustalono na 3.6.0, ponieważ od niej zależą wyniki dekodowania (WN-7). Kontener korzysta z~sieci komputera~\cite{docker_host_net}, dlatego porty programu dump1090 są w~nim dostępne pod adresem \texttt{127.0.0.1}, a~komunikaty ROS~2 docierają do zewnętrznej analizy w tej samej sieci z~tym samym numerem domeny \texttt{ROS\_DOMAIN\_ID} (podrozdział~\ref{sec:ros2}). Do kontenera przekazano urządzenia portu szeregowego, magistrali SPI i~wyprowadzeń GPIO. Katalog z~kodem i~zapisanymi sesjami pozostaje w~systemie plików komputera, więc sesje nie znikają po usunięciu kontenera. Kod tworzy przestrzeń roboczą ROS~2 z~dwoma pakietami, budowanymi narzędziem colcon przy każdym uruchomieniu kontenera: \texttt{aircraft\_interfaces} z~definicją komunikatu \texttt{AircraftState} oraz \texttt{aircraft\_tracker} z~pięcioma węzłami i~modułami \texttt{adsb\_decoder.py} i~\texttt{clock\_offset.py}.
 
 \section{Tematy i~komunikaty}
 \label{sec:tematy}
 
 Tematy publikowane przez stację tworzą jej interfejs, z~którego korzystają węzeł wyświetlacza, rejestrator rosbag2 i~dowolny program zewnętrzny. Tematy zestawiono w~tabeli~\ref{tab:tematy}. Ich nazwy pogrupowano według źródła danych w~trzech przestrzeniach nazw: \texttt{/aircraft} dla danych o~statkach powietrznych, \texttt{/gps} dla danych z~odbiornika GPS i~\texttt{/system} dla stanu komputera.
 
-\begin{table}[!htb]
+Tam, gdzie było to możliwe, zastosowano standardowe typy komunikatów z~pakietów \texttt{std\_msgs} i~\texttt{sensor\_msgs}. Rozpoznają je narzędzia ROS~2 oraz programy innych autorów, dlatego z~danych można korzystać bez znajomości oprogramowania stacji. Czas GPS publikuje się w~komunikacie \texttt{TimeReference}, który zawiera dwa znaczniki czasu: czas z~zewnętrznego źródła w~polu \texttt{time\_ref} oraz wskazanie zegara komputera w~chwili odczytu zdania NMEA w~polu \texttt{header.stamp}. Każdy komunikat tego tematu jest więc jednym pomiarem przesunięcia zegara komputera, wykorzystywanym w~modelu czasu (podrozdział~\ref{sec:model}).
+
+Ramki oraz wiadomości SBS, czyli wiadomości zdekodowane przez program dump1090 i~zapisane w~formacie tekstowym nazywanym też BaseStation~\cite{dump1090}, są publikowane jako tekst w~postaci otrzymanej od programu, dzięki czemu można je w~dowolnej chwili zdekodować ponownie (WR-3). Wszystkie tematy korzystają z~profilu QoS z~niezawodnym dostarczaniem komunikatów i~historią ograniczoną do ostatnich komunikatów (podrozdział~\ref{sec:ros2}). Kolejkę subskrypcji ramek w~węźle \texttt{decoder\_node} wydłużono do 100 komunikatów, aby chwilowe spowolnienie przetwarzania przy dużym ruchu nie powodowało pomijania ramek.
+
+\begin{table}[H]
   \centering
   \caption{Tematy ROS~2 publikowane przez stację bazową}
   \label{tab:tematy}
@@ -125,10 +129,6 @@ Tematy publikowane przez stację tworzą jej interfejs, z~którego korzystają w
     \bottomrule
   \end{tabular}
 \end{table}
-
-Tam, gdzie było to możliwe, zastosowano standardowe typy komunikatów z~pakietów \texttt{std\_msgs} i~\texttt{sensor\_msgs}. Rozpoznają je narzędzia ROS~2 oraz programy innych autorów, dlatego z~danych można korzystać bez znajomości oprogramowania stacji. Czas GPS publikuje się w~komunikacie \texttt{TimeReference}, który zawiera dwa znaczniki czasu: czas z~zewnętrznego źródła w~polu \texttt{time\_ref} oraz wskazanie zegara komputera w~chwili odczytu zdania NMEA w~polu \texttt{header.stamp}. Każdy komunikat tego tematu jest więc jednym pomiarem przesunięcia zegara komputera, wykorzystywanym w~modelu czasu (podrozdział~\ref{sec:model}).
-
-Ramki oraz wiadomości SBS, czyli wiadomości zdekodowane przez program dump1090 i~zapisane w~formacie tekstowym nazywanym też BaseStation~\cite{dump1090}, są publikowane jako tekst w~postaci otrzymanej od programu, dzięki czemu można je w~dowolnej chwili zdekodować ponownie (WR-3). Wszystkie tematy korzystają z~profilu QoS z~niezawodnym dostarczaniem komunikatów i~historią ograniczoną do ostatnich komunikatów (podrozdział~\ref{sec:ros2}). Kolejkę subskrypcji ramek w~węźle \texttt{decoder\_node} wydłużono do 100 komunikatów, aby chwilowe spowolnienie przetwarzania przy dużym ruchu nie powodowało pomijania ramek.
 
 Stan statków powietrznych publikowany jest w~temacie \texttt{/aircraft/state} w~komunikacie \texttt{AircraftState}, zdefiniowanym w~osobnym pakiecie \texttt{aircraft\_interfaces}. Pola komunikatu zestawiono w~tabeli~\ref{tab:aircraftstate}, która pełni funkcję słownika danych. Przy projektowaniu komunikatu przyjęto następujące zasady:
 \begin{itemize}
@@ -173,7 +173,7 @@ Stan statków powietrznych publikowany jest w~temacie \texttt{/aircraft/state} w
 Komunikat jest publikowany po każdej ramce DF17 z~poprawną sumą CRC, np.\ po odebraniu prędkości lub znaku wywoławczego. Znacznik \texttt{header.stamp} określa chwilę odebrania tej ramki, a~znacznik \texttt{position\_stamp} chwilę odebrania ramki, z~której pochodzi pozycja. Rozróżnienie to ma znaczenie dla danych referencyjnych. Wiadomości o~pozycji są nadawane dwa razy na sekundę~\cite{sun2021}, więc pozycja w~komunikacie wysłanym po ramce z~prędkością może być starsza nawet o~około \SI{0.5}{s}, co odpowiada błędowi ponad \SI{100}{m} (tabela~\ref{tab:budzet_bledow}). Pozycję należy więc przypisywać chwili \texttt{position\_stamp}, a~nie chwili \texttt{header.stamp}.
 
 Pola \texttt{time\_source} i~\texttt{clock\_offset} pozwalają pominąć komunikaty opublikowane przed odebraniem pierwszego czasu GPS (WR-1), pole \texttt{position\_quality} pozwala wybrać tylko pozycje potwierdzone (WR-4), a~pola od \texttt{ground\_distance} do \texttt{elevation} realizują wymaganie WF-5.
-
+\newpage
 \section{Węzły akwizycji danych}
 \label{sec:akwizycja}
 

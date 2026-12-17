@@ -9,10 +9,10 @@ W~rozdziale opisano wykonanie warstwy sprzętowej stacji bazowej, której archit
 Dobór podzespołów przeprowadzono na podstawie analizy porównawczej parametrów katalogowych dostępnych rozwiązań. Przyjęto przy tym kryteria wynikające z~wymagań przedstawionych w~podrozdziale~\ref{sec:wymagania}:
 \begin{itemize}
   \item dostępność interfejsów potrzebnych do dołączenia odbiornika SDR (USB), odbiornika GPS (UART), wyświetlacza (SPI) oraz przycisku i~diody (wyprowadzenia GPIO), wynikająca z~wymagań WF-1, WF-4, WF-8 i~WF-10,
-  \item zasilanie napięciem \SI{5}{V} z~powerbanka i~pobór mocy pozwalający na co najmniej \SI{8}{h} pracy (WN-1),
+  \item zasilanie napięciem \SI{5}{V} z~przenośnego źródła zasilania i~pobór mocy pozwalający na co najmniej \SI{8}{h} pracy (WN-1),
   \item obsługa środowiska ROS~2 Jazzy na platformie o~najwyższym poziomie wsparcia (WN-7),
   \item wydajność wystarczająca do przetwarzania ramek w~czasie rzeczywistym (WN-4),
-  \item zgodność odbiornika SDR z~programem dump1090 (WF-1).
+  \item dostępność otwartego oprogramowania do demodulacji ramek Mode~S dla wybranego odbiornika SDR (WF-1).
 \end{itemize}
 Jako dodatkowe kryterium uwzględniono dostępność podzespołów, co pozwoliło skrócić czas budowy prototypu i~ograniczyć jego koszt.
 
@@ -21,55 +21,55 @@ Jako dodatkowe kryterium uwzględniono dostępność podzespołów, co pozwolił
 
 Opis tematu pracy wymienia jako przykłady platform wbudowanych komputery Raspberry Pi i~NVIDIA Jetson. Do porównania wybrano więc dwie ostatnie generacje komputerów jednopłytkowych Raspberry Pi oraz zestaw uruchomieniowy NVIDIA Jetson Orin Nano. Ich parametry zestawiono w~tabeli~\ref{tab:platformy}.
 
-\begin{table}[!htb]
+\begin{table}[H]
   \centering
-  \caption{Porównanie platform obliczeniowych; opracowanie własne na podstawie~\cite{rpi_hw,jetson_gsg,jetson_howto,jetpack62,jetpack72,rep2000,ros2jazzyrelease}}
+  \caption{Porównanie platform obliczeniowych; moc komputerów Raspberry Pi obliczono z~typowego prądu (\SI{0.6}{A} i~\SI{0.8}{A}) przy napięciu \SI{5}{V}; opracowanie własne na podstawie~\cite{rpi_hw,jetson_gsg,jetson_howto,jetpack62,jetpack72,rep2000,ros2jazzyrelease}}
   \label{tab:platformy}
   \footnotesize
-  \begin{tabular}{>{\raggedright}p{2.6cm} >{\raggedright}p{3.9cm} >{\raggedright}p{2.1cm} >{\raggedright}p{3.3cm} >{\raggedright\arraybackslash}p{1.7cm}}
+  \begin{tabular}{>{\raggedright}p{2.0cm} >{\raggedright}p{1.8cm} >{\raggedright}p{3.1cm} >{\raggedright}p{1.7cm} >{\raggedright}p{3.0cm} >{\raggedright\arraybackslash}p{1.6cm}}
     \toprule
-    Platforma & Pobór mocy i~zasilanie & GPIO, UART, SPI & ROS~2 Jazzy & Obliczenia na GPU (CUDA) \\
+    Platforma & Pobór mocy [W] & Zasilanie & GPIO, UART, SPI & ROS~2 Jazzy & Obliczenia na GPU (CUDA) \\
     \midrule
-    Raspberry Pi 4B & typowo \SI{0.6}{A} przy \SI{5}{V}; USB-C \SI{5}{V}, \SI{3}{A}; urządzenia USB łącznie do \SI{1.2}{A} & tak, złącze 40-stykowe & poziom~1 (Ubuntu~24.04, arm64) & nie \\ \addlinespace[3pt]
-    Raspberry Pi 5 & typowo \SI{0.8}{A} przy \SI{5}{V}; USB-C \SI{5}{V}, \SI{5}{A}; przy zasilaczu \SI{3}{A} urządzenia USB łącznie do \SI{0.6}{A} & tak, złącze 40-stykowe & poziom~1 (Ubuntu~24.04, arm64) & nie \\ \addlinespace[3pt]
-    NVIDIA Jetson Orin Nano & domyślny tryb \SI{25}{W}; gniazdo DC \SI{19}{V}, złącze USB-C tylko do danych & tak, złącze 40-stykowe & JetPack~6: Ubuntu~22.04, poziom~3; JetPack~7.2: Ubuntu~24.04, poziom~1 & tak \\
+    Raspberry Pi 4B & typowo 3 & USB-C \SI{5}{V}, \SI{3}{A}; urządzenia USB łącznie do \SI{1.2}{A} & tak, złącze 40-stykowe & poziom~1 (Ubuntu~24.04, arm64) & nie \\ \addlinespace[3pt]
+    Raspberry Pi 5 & typowo 4 & USB-C \SI{5}{V}, \SI{5}{A}; przy zasilaczu \SI{3}{A} urządzenia USB łącznie do \SI{0.6}{A} & tak, złącze 40-stykowe & poziom~1 (Ubuntu~24.04, arm64) & nie \\ \addlinespace[3pt]
+    NVIDIA Jetson Orin Nano & do 25 (domyślny tryb mocy) & gniazdo DC \SI{19}{V}; złącze USB-C tylko do danych & tak, złącze 40-stykowe & JetPack~6: Ubuntu~22.04, poziom~3; JetPack~7.2: Ubuntu~24.04, poziom~1 & tak \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Najbardziej ograniczającym kryterium okazał się pobór mocy. Górną granicę średniej mocy pobieranej przez stację wyznacza energia zgromadzona w~powerbanku oraz wymagany czas pracy:
+Najbardziej ograniczającym kryterium okazał się pobór mocy. Górną granicę średniej mocy pobieranej przez stację wyznacza energia zgromadzona w~źródle zasilania oraz wymagany czas pracy:
 \begin{equation}
   \bar{P}_{\max} = \frac{E_{\mathrm{nom}}}{T_{\min}}, \qquad E_{\mathrm{nom}} = Q_{\mathrm{nom}}\,U_{\mathrm{ogn}},
   \label{eq:moc_maks}
 \end{equation}
 \begin{gdzie}
   \item $\bar{P}_{\max}$ -- największa dopuszczalna średnia moc pobierana przez stację, w~watach,
-  \item $E_{\mathrm{nom}}$ -- energia znamionowa powerbanka, w~watogodzinach,
+  \item $E_{\mathrm{nom}}$ -- energia znamionowa źródła zasilania, w~watogodzinach,
   \item $T_{\min}$ -- wymagany czas pracy, równy \SI{8}{h} (WN-1),
-  \item $Q_{\mathrm{nom}}$ -- deklarowana pojemność powerbanka, w~amperogodzinach,
-  \item $U_{\mathrm{ogn}}$ -- napięcie znamionowe ogniw powerbanka, w~woltach.
+  \item $Q_{\mathrm{nom}}$ -- deklarowana pojemność źródła zasilania, w~amperogodzinach,
+  \item $U_{\mathrm{ogn}}$ -- napięcie znamionowe ogniw źródła zasilania, w~woltach.
 \end{gdzie}
-Użyty powerbank ma deklarowaną pojemność \SI{22500}{mAh}. Przy napięciu ogniw \SI{3.7}{V}, podanym na etykiecie, jego energia znamionowa wynosi około \SI{83}{Wh}, a~ze wzoru~\eqref{eq:moc_maks} otrzymuje się $\bar{P}_{\max} \approx \SI{10.4}{W}$. Rzeczywista granica jest niższa, ponieważ część energii jest tracona w~przetwornicy powerbanka, a~rzeczywista pojemność może być mniejsza od deklarowanej.
+Użyte źródło zasilania ma deklarowaną pojemność \SI{22500}{mAh}. Przy napięciu ogniw \SI{3.7}{V}, podanym na etykiecie, jego energia znamionowa wynosi około \SI{83}{Wh}, a~ze wzoru~\eqref{eq:moc_maks} otrzymuje się $\bar{P}_{\max} \approx \SI{10.4}{W}$. Rzeczywista granica jest niższa, ponieważ część energii jest tracona w~przetwornicy źródła zasilania, a~rzeczywista pojemność może być mniejsza od deklarowanej.
 
-Komputer Raspberry Pi 4B pobiera typowo \SI{600}{mA}, czyli około \SI{3}{W}, bez dołączonych urządzeń~\cite{rpi_hw}. Odbiornik RTL-SDR Blog~V3 pobiera od \SI{270}{mA} do \SI{280}{mA}~\cite{rtlsdrv3}, czyli około \SI{1.4}{W}. Łącznie daje to około \SI{4.4}{W}, a~więc mniej niż połowę wyznaczonej granicy. Pozostały zapas pokrywa pobór wyświetlacza, odbiornika GPS i~wentylatora oraz straty w~powerbanku.
+Komputer Raspberry Pi 4B pobiera typowo \SI{600}{mA}, czyli około \SI{3}{W}, bez dołączonych urządzeń~\cite{rpi_hw}. Odbiornik RTL-SDR Blog~V3 pobiera od \SI{270}{mA} do \SI{280}{mA}~\cite{rtlsdrv3}, czyli około \SI{1.4}{W}. Łącznie daje to około \SI{4.4}{W}, a~więc mniej niż połowę wyznaczonej granicy. Pozostały zapas pokrywa pobór wyświetlacza, odbiornika GPS i~wentylatora oraz straty w~źródle zasilania.
 
-Odrzucone platformy nie spełniają tych kryteriów z~różnych powodów. Zestaw Jetson Orin Nano pracuje domyślnie w~trybie \SI{25}{W}~\cite{jetson_howto}, czyli ponad dwukrotnie przekracza wyznaczoną granicę, i~wymaga zasilania napięciem \SI{19}{V}~\cite{jetson_gsg}. W~chwili doboru platformy, w~marcu 2026~roku, jego oprogramowanie JetPack~6 opierało się na systemie Ubuntu~22.04~\cite{jetpack62}, w~którym wersja Jazzy ma najniższy, trzeci poziom wsparcia~\cite{rep2000}, a~obsługę Ubuntu~24.04 wprowadzono dopiero w~wersji JetPack~7.2~\cite{jetpack72}. Procesor graficzny tego zestawu byłby przydatny dopiero w~algorytmie wykrywania statków powietrznych na obrazie, który wykracza poza zakres pracy. Komputer Raspberry Pi 5 przy wyjściu \SI{3}{A}, jakie ma powerbank, ogranicza łączny prąd urządzeń USB do \SI{600}{mA}, z~czego blisko połowę wykorzystałby sam odbiornik SDR~\cite{rpi_hw}. Jego większa moc obliczeniowa nie jest stacji potrzebna, ponieważ najbardziej wymagające zadanie, czyli demodulację w~programie dump1090, odbiorniki hobbystyczne wykonują na starszych komputerach Raspberry Pi (podrozdział~\ref{sec:istniejace}).
+Odrzucone platformy nie spełniają tych kryteriów z~różnych powodów. Zestaw Jetson Orin Nano pracuje domyślnie w~trybie \SI{25}{W}~\cite{jetson_howto}, czyli ponad dwukrotnie przekracza wyznaczoną granicę, i~wymaga zasilania napięciem \SI{19}{V}~\cite{jetson_gsg}. W~chwili doboru platformy, w~marcu 2026~roku, jego oprogramowanie JetPack~6 opierało się na systemie Ubuntu~22.04~\cite{jetpack62}, w~którym wersja Jazzy ma najniższy, trzeci poziom wsparcia~\cite{rep2000}, a~obsługę Ubuntu~24.04 wprowadzono dopiero w~wersji JetPack~7.2, wydanej w~czerwcu 2026~roku~\cite{jetpack72}. Procesor graficzny tego zestawu byłby przydatny dopiero w~algorytmie wykrywania statków powietrznych na obrazie, który wykracza poza zakres pracy. Komputer Raspberry Pi 5 przy wyjściu \SI{3}{A}, jakie ma użyte źródło zasilania, ogranicza łączny prąd urządzeń USB do \SI{600}{mA}, z~czego blisko połowę wykorzystałby sam odbiornik SDR~\cite{rpi_hw}. Jego większa moc obliczeniowa nie jest stacji potrzebna, ponieważ najbardziej wymagające zadanie, czyli demodulację w~programie dump1090, odbiorniki hobbystyczne wykonują na starszych komputerach Raspberry Pi (podrozdział~\ref{sec:istniejace}).
 
 Wybrano więc komputer Raspberry Pi 4B, który mieści się z~zapasem w~budżecie mocy przy zasilaniu \SI{5}{V}, \SI{3}{A}, ma pierwszy poziom wsparcia ROS~2 Jazzy w~systemie Ubuntu~24.04~\cite{ros2jazzyrelease,rep2000} i~był dostępny już na początku pracy. Jego wyprowadzenia GPIO pracują przy napięciu \SI{3.3}{V} i~nie tolerują napięcia \SI{5}{V}~\cite{rpi_hw}, co ogranicza dobór elementów dołączanych do złącza GPIO.
 
 \subsection{Odbiornik SDR}
 \label{sec:dobor_sdr}
 
-Odbiornik SDR musi odbierać sygnały o~częstotliwości \SI{1090}{\mega\hertz} i~próbkować je z~częstotliwością co najmniej \SI{2}{MS/s} (podrozdział~\ref{sec:sdr}). Musi również współpracować z~programem dump1090, który w~stacji odtwarza ramki z~próbek sygnału (podrozdział~\ref{sec:architektura_program}). Na komputerze stacji zainstalowano odmianę dump1090-mutability z~repozytorium systemu Ubuntu~24.04 (wersja 1.15\textasciitilde 20180310). Program ten korzysta z~biblioteki librtlsdr, dlatego obsługuje wyłącznie odbiorniki zbudowane na układzie RTL2832U~\cite{dump1090mut}. Porównane odbiorniki zestawiono w~tabeli~\ref{tab:sdr}.
+Odbiornik SDR musi odbierać sygnały o~częstotliwości \SI{1090}{\mega\hertz} i~próbkować je z~częstotliwością co najmniej \SI{2}{MS/s} (podrozdział~\ref{sec:sdr}). Drugim kryterium jest dostępność otwartego oprogramowania, które demoduluje ramki Mode~S z~próbek sygnału. Najbardziej znany program tego rodzaju, dump1090, współpracuje z~odbiornikami zbudowanymi na układzie RTL2832U~\cite{sun2021,dump1090}. Porównane odbiorniki zestawiono w~tabeli~\ref{tab:sdr}.
 
 \begin{table}[!htb]
   \centering
-  \caption{Porównanie odbiorników SDR; opracowanie własne na podstawie~\cite{rtlsdrv3,rtlsdr_prostickplus,airspy_mini,hackrf_one,dump1090mut}}
+  \caption{Porównanie odbiorników SDR; opracowanie własne na podstawie~\cite{rtlsdrv3,rtlsdr_prostickplus,airspy_mini,hackrf_one,dump1090}}
   \label{tab:sdr}
   \footnotesize
   \begin{tabular}{>{\raggedright}p{2.5cm} >{\raggedright}p{1.8cm} >{\raggedright}p{0.9cm} >{\raggedright}p{2.8cm} >{\raggedright}p{2.0cm} >{\raggedright\arraybackslash}p{3.4cm}}
     \toprule
-    Odbiornik & Zakres [MHz] & ADC [bit] & Filtr i~wzmacniacz \SI{1090}{\mega\hertz} & dump1090-mutability & Uwagi \\
+    Odbiornik & Zakres [MHz] & ADC [bit] & Filtr i~wzmacniacz \SI{1090}{\mega\hertz} & Obsługa przez dump1090 & Uwagi \\
     \midrule
     RTL-SDR Blog V3 & 0,5--1766 & 8 & brak; zasilanie zewnętrznego wzmacniacza przez \textit{bias tee} \SI{4.5}{V} & tak & generator TCXO \SI{1}{ppm}, obudowa aluminiowa \\ \addlinespace[3pt]
     FlightAware Pro Stick Plus & tylko okolice 1090 (filtr 1075--1105) & 8 & wbudowane & tak & przeznaczony wyłącznie do odbioru ADS-B \\ \addlinespace[3pt]
@@ -79,12 +79,12 @@ Odbiornik SDR musi odbierać sygnały o~częstotliwości \SI{1090}{\mega\hertz} 
   \end{tabular}
 \end{table}
 
-Odbiorniki RTL-SDR Blog~V3 i~FlightAware Pro Stick Plus zbudowano na tych samych układach RTL2832U i~R820T2, więc oba współpracują z~programem dump1090-mutability, natomiast Airspy Mini i~HackRF One wymagałyby innego programu do demodulacji. Pro Stick Plus ma wbudowany wzmacniacz i~filtr pasmowy, który chroni odbiornik przed przesterowaniem przez silne nadajniki w~miastach, lecz ogranicza jego zastosowanie do pasma \SI{1090}{\mega\hertz}~\cite{rtlsdr_prostickplus}. Do budowy stacji wybrano uniwersalny odbiornik RTL-SDR Blog~V3 z~generatorem kwarcowym o~stabilności \SI{1}{ppm} i~obudową aluminiową~\cite{rtlsdrv3}. Jego włączany programowo układ \textit{bias tee} dostarcza napięcia \SI{4.5}{V} przy prądzie do około \SI{180}{mA}~\cite{rtlsdrv3}, co pozwala w~przyszłości umieścić przy antenie filtr i~wzmacniacz bez wymiany odbiornika. Nowsza wersja V4 nie była dostępna w~chwili zakupu, a~Pro Stick Plus stanowi naturalną alternatywę przy pracy w~otoczeniu silnych nadajników.
+Odbiorniki RTL-SDR Blog~V3 i~FlightAware Pro Stick Plus zbudowano na tych samych układach RTL2832U i~R820T2, więc oba obsługuje program dump1090, natomiast Airspy Mini i~HackRF One wymagałyby innego oprogramowania do demodulacji. Pro Stick Plus ma wbudowany wzmacniacz i~filtr pasmowy \SI{1090}{\mega\hertz}, które poprawiają odbiór słabych sygnałów i~chronią odbiornik przed przesterowaniem przez silne nadajniki, np.\ w~miastach~\cite{rtlsdr_prostickplus}. Ograniczenie tego odbiornika do pasma \SI{1090}{\mega\hertz} nie ma znaczenia dla stacji, dlatego pod względem parametrów najlepiej odpowiada on jej zadaniu. Do budowy prototypu wybrano jednak odbiornik RTL-SDR Blog~V3, ponieważ był dostępny w~chwili budowy, a~nowsza wersja V4 nie była dostępna. Ma on generator kwarcowy o~stabilności \SI{1}{ppm} i~obudowę aluminiową~\cite{rtlsdrv3}. Jego włączany programowo układ \textit{bias tee} dostarcza napięcia \SI{4.5}{V} przy prądzie do około \SI{180}{mA}~\cite{rtlsdrv3}, co pozwala umieścić przy antenie zewnętrzny filtr i~wzmacniacz bez wymiany odbiornika. W~wersji docelowej stacji, zwłaszcza do pracy w~otoczeniu silnych nadajników, zaleca się odbiornik Pro Stick Plus albo taki zewnętrzny filtr ze wzmacniaczem.
 
 \subsection{Zestawienie podzespołów}
 \label{sec:zestawienie}
 
-Wybrane podzespoły zestawiono w~tabeli~\ref{tab:podzespoly}. Moduł odbiornika GPS, wyświetlacz i~powerbank dobrano spośród łatwo dostępnych elementów o~interfejsach zgodnych z~komputerem Raspberry Pi.
+Wybrane podzespoły zestawiono w~tabeli~\ref{tab:podzespoly}. Moduł odbiornika GPS, wyświetlacz i~źródło zasilania dobrano spośród łatwo dostępnych elementów o~interfejsach zgodnych z~komputerem Raspberry Pi.
 
 \begin{table}[!htb]
   \centering
@@ -103,7 +103,7 @@ Wybrane podzespoły zestawiono w~tabeli~\ref{tab:podzespoly}. Moduł odbiornika 
     Wyświetlacz & TJCTM24024-SPI & przekątna 2,4~cala, $240\times320$ pikseli, sterownik ILI9341, magistrala SPI \\ \addlinespace[3pt]
     Elementy obsługi & przycisk zwierny, czerwona dioda LED & rezystor szeregowy diody \SI{560}{\ohm} \\ \addlinespace[3pt]
     Chłodzenie & radiator na procesorze, wentylator $40\times40\times\SI{10}{mm}$, \SI{5}{V} & wentylator zasilany ze złącza GPIO \\ \addlinespace[3pt]
-    Zasilanie & powerbank LYNXER RPP-272 & deklarowana pojemność \SI{22500}{mAh}, dwa wyjścia USB-C \SI{5}{V}, \SI{3}{A} \\
+    Źródło zasilania & powerbank LYNXER RPP-272 & deklarowana pojemność \SI{22500}{mAh}, dwa wyjścia USB-C \SI{5}{V}, \SI{3}{A} \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -113,7 +113,7 @@ Gniazdo kart microSD w~użytym egzemplarzu komputera zostało uszkodzone, dlateg
 \section{Tor odbioru radiowego}
 \label{sec:tor_radiowy}
 
-Tor odbioru radiowego, realizujący wymaganie WF-1, tworzą antena, odbiornik RTL-SDR Blog~V3 oraz program dump1090-mutability, zgodnie z~zasadą przedstawioną na rysunku~\ref{rys:tor_sdr}. W~stacji zastosowano dipol z~zestawu RTL-SDR Blog. Zestaw zawiera podstawę dipola z~przewodem współosiowym RG174 o~długości \SI{60}{cm} zakończonym wtykiem SMA oraz dwie pary elementów teleskopowych. Do odbioru sygnałów ADS-B przeznaczone są krótsze elementy o~długości od \SI{5}{cm} do \SI{13}{cm}~\cite{rtlsdr_dipole}. W~stacji użyto krótkich elementów złożonych do najmniejszej długości, dla której według producenta rezonans wypada najbliżej częstotliwości ADS-B. Każde ramię wystaje z~podstawy na około \SI{6.5}{cm}, a~wraz z~częścią ukrytą w~podstawie ma około \SI{8}{cm}, przy ćwierci długości fali wynoszącej \SI{6.9}{cm} (podrozdział~\ref{sec:sdr}). Dokładna długość elementów nie ma jednak dużego znaczenia~\cite{rtlsdr_dipole}.
+Tor odbioru radiowego, realizujący wymaganie WF-1, tworzą antena i~odbiornik RTL-SDR Blog~V3, zgodnie z~zasadą przedstawioną na rysunku~\ref{rys:tor_sdr}. Demodulację ramek wykonuje oprogramowanie stacji (podrozdział~\ref{sec:srodowisko}). W~stacji zastosowano dipol z~zestawu RTL-SDR Blog. Zawiera on podstawę dipola z~przewodem współosiowym RG174 o~długości \SI{60}{cm} zakończonym wtykiem SMA oraz dwie pary elementów teleskopowych. Do odbioru sygnałów ADS-B przeznaczone są krótsze elementy o~długości od \SI{5}{cm} do \SI{13}{cm}~\cite{rtlsdr_dipole}. W~stacji użyto krótkich elementów złożonych do najmniejszej długości, dla której według producenta rezonans wypada najbliżej częstotliwości ADS-B. Każde ramię wystaje z~podstawy na około \SI{6.5}{cm}, a~wraz z~częścią ukrytą w~podstawie ma około \SI{8}{cm}, przy ćwierci długości fali wynoszącej \SI{6.9}{cm} (podrozdział~\ref{sec:sdr}). Dokładna długość elementów nie ma jednak dużego znaczenia~\cite{rtlsdr_dipole}.
 
 Sygnały ADS-B mają polaryzację pionową, dlatego dipol zamontowano pionowo~\cite{rtlsdr_adsb_tut}. Niedopasowanie polaryzacji pionowej i~poziomej powoduje straty sygnału rzędu \SI{20}{dB}~\cite{rtlsdr_dipole}. Pionowa antena ma największy zysk w~kierunku horyzontu, co sprzyja odbiorowi odległych statków powietrznych, a~statki widoczne wysoko nad horyzontem są blisko stacji i~ich sygnał jest silny~\cite{rtlsdr_fa_antenna}.
 
@@ -121,25 +121,25 @@ Antena znajduje się na zewnątrz obudowy, a~wtyk SMA jej przewodu jest wkręcan
 
 Wzór~\eqref{eq:zasieg} opisuje zasięg przy braku przeszkód. Budynki i~ukształtowanie terenu zasłaniają przede wszystkim odległe statki powietrzne, widoczne nisko nad horyzontem, dlatego stację należy ustawiać w~miejscu o~możliwie odsłoniętym horyzoncie. Zmierzony zasięg przedstawiono w~podrozdziale~\ref{sec:zasieg}.
 
-Program dump1090-mutability jest uruchamiany przez usługę systemd tylko z~opcją \texttt{-{}-net}, która włącza udostępnianie danych przez porty TCP (podrozdział~\ref{sec:srodowisko}). Pozostałe parametry mają więc wartości domyślne: częstotliwość \SI{1090}{\mega\hertz}, największe dostępne wzmocnienie tunera oraz częstotliwość próbkowania \SI{2.4}{MS/s}~\cite{dump1090mut}. Korekty częstotliwości nie stosowano, ponieważ przy stabilności generatora \SI{1}{ppm} błąd nie przekracza około \SI{1.1}{kHz}, co jest pomijalne wobec pasma \SI{2.4}{\mega\hertz}.
+Odbiornik pracuje na częstotliwości \SI{1090}{\mega\hertz} z~największym dostępnym wzmocnieniem tunera i~częstotliwością próbkowania \SI{2.4}{MS/s} (podrozdział~\ref{sec:srodowisko}). Korekty częstotliwości nie stosowano, ponieważ przy stabilności generatora \SI{1}{ppm} błąd nie przekracza około \SI{1.1}{kHz}, co jest pomijalne wobec pasma \SI{2.4}{\mega\hertz}.
 
-Największe wzmocnienie sprzyja odbiorowi słabych sygnałów, lecz w~pobliżu silnych nadajników może przesterować odbiornik bez filtra pasmowego. Wzmocnienie można wtedy zmniejszyć opcją \texttt{-{}-gain}~\cite{dump1090mut} albo zastosować przy antenie filtr i~wzmacniacz (podrozdział~\ref{sec:dobor_sdr}).
+Największe wzmocnienie sprzyja odbiorowi słabych sygnałów, lecz w~pobliżu silnych nadajników może przesterować odbiornik bez filtra pasmowego. Wzmocnienie można wtedy zmniejszyć w~ustawieniach programu demodulującego albo zastosować przy antenie filtr i~wzmacniacz (podrozdział~\ref{sec:dobor_sdr}).
 
 \section{Odbiornik GPS}
 \label{sec:odbiornik_gps}
 
-Odbiornik GPS wyznacza pozycję stacji oraz czas UTC (WF-4, WR-2). W~stacji zastosowano moduł o~wymiarach $\SI{28.2}{mm}\times\SI{28.2}{mm}$ z~ceramiczną anteną o~wymiarach $\SI{25}{mm}\times\SI{25}{mm}$ umieszczoną na płytce. Moduł przesyła co sekundę zdania NMEA typów RMC, VTG, GGA, GSA i~GSV. Wszystkie zdania mają identyfikator \texttt{GP}, co oznacza, że moduł korzysta wyłącznie z~satelitów systemu GPS (podrozdział~\ref{sec:gnss}). Węzeł \texttt{gps\_node} wykorzystuje zdania GGA, zawierające pozycję i~wysokość, oraz zdania RMC, zawierające czas UTC i~datę (tabela~\ref{tab:nmea}). Pozostałe zdania są pomijane.
+Odbiornik GPS wyznacza pozycję stacji oraz czas UTC (WF-4, WR-1, WR-2). W~stacji zastosowano moduł o~wymiarach $\SI{28.2}{mm}\times\SI{28.2}{mm}$ z~ceramiczną anteną o~wymiarach $\SI{25}{mm}\times\SI{25}{mm}$ umieszczoną na płytce. Odczyt wersji poleceniem MON-VER protokołu UBX wykazał, że moduł jest oparty na układzie u-blox~7 z~oprogramowaniem w~wersji~1.00~\cite{ublox7}. Oprócz zdań NMEA moduł obsługuje więc binarny protokół UBX producenta, który udostępnia także informację o~ważności podawanego czasu UTC. Moduł przesyła co sekundę zdania NMEA typów RMC, VTG, GGA, GSA i~GSV. Wszystkie zdania mają identyfikator \texttt{GP}, co oznacza, że moduł korzysta wyłącznie z~satelitów systemu GPS (podrozdział~\ref{sec:gnss}). Oprogramowanie stacji wykorzystuje zdania GGA, zawierające pozycję i~wysokość, oraz zdania RMC, zawierające czas UTC i~datę (tabela~\ref{tab:nmea}). Zdania VTG (prędkość odbiornika), GSA (użyte satelity i~współczynniki geometrii) i~GSV (widoczne satelity) są pomijane. Odczyt zdań opisano w~podrozdziale~\ref{sec:akwizycja}.
 
-Moduł połączono z~interfejsem UART komputera przez wyprowadzenia GPIO14 (TXD) i~GPIO15 (RXD). Domyślnie na tych wyprowadzeniach dostępny jest uproszczony mini UART, którego szybkość transmisji zależy od zegara procesora graficznego, a~pełny układ PL011 obsługuje moduł Bluetooth~\cite{rpi_config}. Nakładka \texttt{disable-bt} w~pliku \texttt{config.txt} wyłącza więc moduł Bluetooth i~przyłącza układ PL011 do wyprowadzeń GPIO jako urządzenie \texttt{/dev/ttyAMA0}~\cite{rpi_overlays}, a~konsola systemu nie jest kierowana na ten port. Transmisja odbywa się z~szybkością \SI{9600}{bit/s} w~formacie 8N1. Moduł jest zasilany napięciem \SI{5}{V} ze złącza GPIO i~współpracuje z~komputerem bez konwertera poziomów, co wskazuje, że jego wyjście pracuje na poziomie \SI{3.3}{V}. Wyjście impulsu PPS modułu nie jest wykorzystywane, choć mogłoby poprawić dokładność wyznaczania czasu.
+Moduł połączono z~interfejsem UART komputera przez wyprowadzenia GPIO14 (TXD) i~GPIO15 (RXD). Domyślnie na tych wyprowadzeniach dostępny jest uproszczony mini UART, którego szybkość transmisji zależy od zegara procesora graficznego, a~pełny układ PL011 obsługuje moduł Bluetooth~\cite{rpi_config}. Nakładka \texttt{disable-bt} w~pliku \texttt{config.txt} wyłącza więc moduł Bluetooth i~przyłącza układ PL011 do wyprowadzeń GPIO jako urządzenie \texttt{/dev/ttyAMA0}~\cite{rpi_overlays}, a~konsola systemu nie jest kierowana na ten port. Transmisja odbywa się z~szybkością \SI{9600}{bit/s} w~formacie 8N1. Moduł jest zasilany napięciem \SI{5}{V} ze złącza GPIO, ale jego wyjście TX pracuje w~logice \SI{3.3}{V}, co sprawdzono pomiarem, dlatego połączono je z~wejściem RXD komputera bezpośrednio, bez konwertera poziomów. Wyjście impulsu PPS modułu nie jest wykorzystywane, choć mogłoby poprawić dokładność wyznaczania czasu.
 
-Antena odbiornika GPS musi mieć widok na niebo. W~pomieszczeniu moduł okresowo tracił pozycję, dlatego odsłonięta antena jest warunkiem wstępnym rejestracji sesji pomiarowej (podrozdział~\ref{sec:wymagania}). W~obudowie moduł umieszczono bezpośrednio pod pokrywą z~tworzywa sztucznego (podrozdział~\ref{sec:obudowa}). Wpływ obudowy na dostępność pozycji GPS oceniono w~podrozdziale~\ref{sec:czas_gnss}.
+Antena odbiornika GPS musi mieć widok na niebo. W~pomieszczeniu moduł okresowo tracił pozycję, dlatego odsłonięta antena jest warunkiem wstępnym rejestracji sesji pomiarowej. W~obudowie moduł umieszczono bezpośrednio pod pokrywą z~tworzywa sztucznego (podrozdział~\ref{sec:obudowa}).
 
-Zdanie RMC dociera do komputera około \SI{0.15}{s} po początku sekundy, której dotyczy. Opóźnienie to uwzględniono w~modelu czasu jako parametr $d$ we wzorze~\eqref{eq:offset_pomiar}. 
+Zdanie RMC dociera do komputera około \SI{0.15}{s} po początku sekundy, której dotyczy, co wyznaczono pomiarowo (tabela~\ref{tab:gps_delay}). Opóźnienie to uwzględniono w~modelu czasu jako parametr~$d$ we wzorze~\eqref{eq:offset_pomiar}. Po zimnym starcie moduł może przez pewien czas podawać czas UTC przesunięty o~\SI{2}{s}, co zbadano w~podrozdziale~\ref{sec:czas_gnss}.
 
 \section{Elementy obsługi i~schemat połączeń}
 \label{sec:polaczenia}
 
-Do obsługi stacji bez monitora i~klawiatury służą trzy elementy dołączone do złącza GPIO komputera: wyświetlacz, dioda stanu i~przycisk zasilania (WF-8, WF-10). Schemat ich połączeń wraz z~połączeniami odbiornika GPS przedstawiono na rysunku~\ref{rys:polaczenia}. Zasilanie pobierają ze złącza GPIO: moduł GPS z~wyprowadzeń 2 (\SI{5}{V}) i~9 (GND), wyświetlacz z~wyprowadzeń 1 (\SI{3.3}{V}) i~6 (GND) oraz 17 (\SI{3.3}{V}, podświetlenie), a~wentylator z~wyprowadzeń 4 (\SI{5}{V}) i~14 (GND).
+Do obsługi stacji bez monitora i~klawiatury służą trzy elementy dołączone do złącza GPIO komputera: wyświetlacz, dioda stanu i~przycisk zasilania (WF-8, WF-10). Schemat ich połączeń wraz z~połączeniami odbiornika GPS przedstawiono na rysunku~\ref{rys:polaczenia}. Zasilanie pobierają ze złącza GPIO: moduł GPS z~wyprowadzeń 2 (\SI{5}{V}) i~9 (GND), wyświetlacz z~wyprowadzeń 17 (\SI{3.3}{V}) i~20 (GND), a~wentylator z~wyprowadzeń 4 (\SI{5}{V}) i~14 (GND).
 
 \begin{figure}[!htb]
 \centering
@@ -158,8 +158,8 @@ Do obsługi stacji bez monitora i~klawiatury służą trzy elementy dołączone 
 \node[font=\scriptsize\bfseries, align=center, anchor=south] at (1.75,0.5)
      {Raspberry Pi 4B,\\złącze GPIO};
 \foreach \i/\n/\f in {0/5/GPIO3 (SCL1), 1/8/GPIO14 (TXD), 2/10/GPIO15 (RXD),
-                      3/11/GPIO17, 4/18/GPIO24, 5/19/GPIO10 (MOSI),
-                      6/21/GPIO9 (MISO), 7/22/GPIO25, 8/23/GPIO11 (SCLK),
+                      3/11/GPIO17, 4/12/GPIO18, 5/18/GPIO24,
+                      6/19/GPIO10 (MOSI), 7/22/GPIO25, 8/23/GPIO11 (SCLK),
                       9/24/GPIO8 (CE0), 10/34/GND, 11/39/GND} {
   \node[nr] (p\n) at (0.45,{-\i*\dy}) {\n};
   \node[fn] at (0.85,{-\i*\dy}) {\f};
@@ -193,50 +193,50 @@ Do obsługi stacji bez monitora i~klawiatury służą trzy elementy dołączone 
      at (6.2,{-6.5*\dy}) {};
 \node[font=\scriptsize\bfseries, align=center] at (6.85,{-6.5*\dy})
      {wyświetlacz\\TFT\\ILI9341};
-\foreach \i/\s/\k in {4/DC/->, 5/MOSI/->, 6/MISO/<-, 7/RESET/->,
+\foreach \i/\s/\k in {4/LED/->, 5/DC/->, 6/MOSI/->, 7/RESET/->,
                       8/SCK/->, 9/CS/->} {
   \node[we] at (4.75,{-\i*\dy}) {\s};
   \draw[pol, \k] (3.5,{-\i*\dy}) -- (4.7,{-\i*\dy});
 }
 \end{tikzpicture}
-\caption{Schemat połączeń sygnałowych elementów obsługi i~odbiornika GPS ze złączem GPIO komputera Raspberry Pi~4B; wyprowadzenia opisano numerem fizycznym i~nazwą w~numeracji BCM, strzałki wskazują kierunek sygnałów, a~$R$ oznacza rezystor szeregowy diody}
+\caption{Schemat połączeń sygnałowych elementów obsługi i~odbiornika GPS ze złączem GPIO komputera Raspberry Pi~4B; wyprowadzenia opisano numerem fizycznym i~nazwą w~numeracji BCM, strzałki wskazują kierunek sygnałów, LED oznacza wejście sterujące podświetleniem wyświetlacza, a~$R$ rezystor szeregowy diody stanu}
 \label{rys:polaczenia}
 \end{figure}
 
-Wyświetlacz ze sterownikiem ILI9341 (tabela~\ref{tab:podzespoly}) połączono z~magistralą SPI0 komputera~\cite{rpi_overlays}. Oprócz linii magistrali wyświetlacz wymaga dwóch dodatkowych sygnałów: DC, rozróżniającego polecenia od danych, oraz RESET. Podłączono je do wyprowadzeń GPIO24 i~GPIO25.
+Wyświetlacz ze sterownikiem ILI9341 (tabela~\ref{tab:podzespoly}) połączono z~magistralą SPI0 komputera~\cite{rpi_overlays}. Oprócz linii magistrali wyświetlacz wymaga trzech dodatkowych sygnałów: DC, rozróżniającego polecenia od danych, RESET oraz sygnału włączającego podświetlenie. Podłączono je odpowiednio do wyprowadzeń GPIO24, GPIO25 i~GPIO18, dzięki czemu podświetlenie można wyłączać programowo. Linia MISO magistrali nie jest wykorzystywana, ponieważ dane są przesyłane tylko do wyświetlacza.
 
-Dioda stanu jest połączona szeregowo z~rezystorem \SI{560}{\ohm} między wyprowadzeniem GPIO17 a~masą. Przy napięciu przewodzenia czerwonej diody około \SI{2}{V} jej prąd wynosi około \SI{2.3}{mA}, czyli znacznie mniej niż dopuszczalne dla wyprowadzenia \SI{16}{mA}~\cite{rpi_hw}. Diodą steruje nakładka systemowa \texttt{gpio-poweroff}. Utrzymuje ona na wyprowadzeniu stan wysoki w~trakcie pracy systemu i~zmienia go na niski po zakończeniu procedury wyłączania~\cite{rpi_overlays}. Zgaśnięcie diody informuje więc operatora, że system zakończył pracę i~zasilanie można odłączyć. Dokumentacja nakładki zastrzega, że po jej użyciu komputer nie jest zerowany po wyłączeniu systemu i~pobiera zwiększony prąd do czasu odłączenia zasilania~\cite{rpi_overlays}. Odłączenie powerbanka po zgaśnięciu diody jest więc koniecznym krokiem procedury wyłączania (podrozdział~\ref{sec:wymagania}).
+Dioda stanu jest połączona szeregowo z~rezystorem \SI{560}{\ohm} między wyprowadzeniem GPIO17 a~masą. Przy napięciu przewodzenia czerwonej diody około \SI{2}{V} jej prąd wynosi około \SI{2.3}{mA}, czyli znacznie mniej niż dopuszczalne dla wyprowadzenia \SI{16}{mA}~\cite{rpi_hw}. Diodą steruje nakładka systemowa \texttt{gpio-poweroff}. Utrzymuje ona na wyprowadzeniu stan wysoki w~trakcie pracy systemu i~zmienia go na niski po zakończeniu procedury wyłączania~\cite{rpi_overlays}. Zgaśnięcie diody informuje więc operatora, że system zakończył pracę i~zasilanie można odłączyć. Dokumentacja nakładki zastrzega, że po jej użyciu komputer nie jest zerowany po wyłączeniu systemu i~pobiera zwiększony prąd do czasu odłączenia zasilania~\cite{rpi_overlays}. Odłączenie źródła zasilania po zgaśnięciu diody jest więc koniecznym krokiem procedury wyłączania.
 
-Przycisk zasilania jest zwierny i~łączy wyprowadzenie GPIO3 z~masą. Wyprowadzenie to ma na płytce komputera stały rezystor podciągający \SI{1.8}{\kilo\ohm}~\cite{rpi_hw}, dlatego przycisk nie wymaga dodatkowych elementów. GPIO3 jest jednocześnie linią zegarową SCL magistrali I2C, dlatego w~pliku \texttt{config.txt} magistrala ta pozostaje wyłączona. Naciśnięcie przycisku obsługuje skrypt opisany w~podrozdziale~\ref{sec:interfejs}. Zwarcie GPIO3 z~masą uruchamia ponadto zatrzymany komputer~\cite{rpi_overlays}, co uzasadniało wybór tego wyprowadzenia. Próba na stacji potwierdziła, że naciśnięcie przycisku po zgaśnięciu diody ponownie uruchamia system. Wyprowadzenia GPIO3 i~GPIO17 obsługuje wyłącznie system operacyjny, a~nie węzły ROS~2 działające w~kontenerze.
+Przycisk zasilania jest zwierny i~łączy wyprowadzenie GPIO3 z~masą. Wyprowadzenie to ma na płytce komputera stały rezystor podciągający \SI{1.8}{\kilo\ohm}~\cite{rpi_hw}, dlatego przycisk nie wymaga dodatkowych elementów. GPIO3 jest jednocześnie linią zegarową SCL magistrali I2C, dlatego w~pliku \texttt{config.txt} magistrala ta pozostaje wyłączona. Naciśnięcie przycisku obsługuje skrypt opisany w~podrozdziale~\ref{sec:interfejs}. Zwarcie GPIO3 z~masą uruchamia ponadto zatrzymany komputer~\cite{rpi_overlays}, co uzasadnia wybór tego wyprowadzenia. Próba w~scenariuszu T6 potwierdziła, że naciśnięcie przycisku po zgaśnięciu diody ponownie uruchamia system (podrozdział~\ref{sec:utrata_zasilania}). Wyprowadzenia GPIO3 i~GPIO17 obsługuje wyłącznie system operacyjny, a~nie węzły ROS~2 działające w~kontenerze.
 
 \section{Zasilanie i~obudowa}
 \label{sec:zasilanie}
 
-W~podrozdziale opisano zasilanie stacji z~powerbanka oraz obudowę, w~której umieszczono wszystkie podzespoły.
+W~podrozdziale opisano przenośne źródło zasilania stacji oraz obudowę, w~której umieszczono wszystkie podzespoły.
 
 \subsection{Zasilanie}
 \label{sec:zasilanie_bateria}
 
-Stację zasila powerbank LYNXER RPP-272 (tabela~\ref{tab:podzespoly}). Jedno z~jego wyjść USB-C służy również do ładowania, a~wydajność wyjścia \SI{5}{V}, \SI{3}{A} odpowiada zasilaczowi zalecanemu dla komputera Raspberry Pi~4B~\cite{rpi_hw}. Komputer połączono z~drugim wyjściem USB-C przewodem z~wtykiem kątowym, a~pozostałe urządzenia stacji są zasilane z~komputera przez porty USB i~złącze GPIO. Czas pracy na baterii przedstawiono w~podrozdziale~\ref{sec:czas_pracy}.
+Stacja wymaga źródła napięcia \SI{5}{V} o~wydajności \SI{3}{A}, odpowiadającego zasilaczowi zalecanemu dla komputera Raspberry Pi~4B~\cite{rpi_hw}. Może nim być dowolny akumulator z~przetwornicą i~wyjściem USB-C, np.\ pakiet ogniw litowo-jonowych. W~prototypie użyto powerbanka LYNXER RPP-272 (tabela~\ref{tab:podzespoly}), którego jedno z~dwóch wyjść USB-C służy również do ładowania. Komputer połączono z~drugim wyjściem przewodem z~wtykiem kątowym, a~pozostałe urządzenia stacji są zasilane z~komputera przez porty USB i~złącze GPIO. Czas pracy na jednym naładowaniu przedstawiono w~podrozdziale~\ref{sec:czas_pracy}.
 
-Powerbank utrzymuje napięcie \SI{5}{V} aż do nagłego odcięcia zasilania. Komputer Raspberry Pi wykrywa spadek napięcia poniżej około \SI{4.63}{V}~\cite{rpi_hw}, a~węzeł \texttt{power\_monitor\_node} publikuje tę informację (WF-9), lecz przy użytym powerbanku sygnał ten nie poprzedza rozładowania. Stacja nie otrzymuje też informacji o~stopniu naładowania powerbanka. Rozładowanie kończy więc pracę stacji bez ostrzeżenia i~bez poprawnego zamknięcia plików, dlatego operator powinien wyłączać stację przyciskiem przed rozładowaniem powerbanka.
+Użyte źródło zasilania utrzymuje napięcie \SI{5}{V} aż do nagłego odcięcia. Komputer Raspberry Pi wykrywa spadek napięcia poniżej około \SI{4.63}{V}~\cite{rpi_hw}, a~oprogramowanie stacji publikuje tę informację (WF-9, podrozdział~\ref{sec:akwizycja}). W~badaniu czasu pracy sygnał ten nie pojawił się jednak przed odcięciem zasilania (podrozdział~\ref{sec:czas_pracy}), a~stacja nie otrzymuje informacji o~stopniu naładowania źródła. Rozładowanie kończy więc pracę stacji bez ostrzeżenia i~bez poprawnego zamknięcia plików. Operator powinien dlatego wyłączyć stację przyciskiem przed upływem czasu pracy wyznaczonego w~podrozdziale~\ref{sec:czas_pracy}. Skutki nagłego odcięcia zasilania dla zapisanych danych oceniono w~podrozdziale~\ref{sec:utrata_zasilania}.
 
 \subsection{Obudowa}
 \label{sec:obudowa}
 
-Obudowa ma chronić podzespoły podczas transportu i~pracy w~terenie oraz utrzymywać je w~stałym położeniu względem siebie. Musi przy tym zapewniać chłodzenie procesora (WN-6), widok anteny GPS na niebo, wyprowadzenie anteny ADS-B na zewnątrz oraz dostęp do wyświetlacza, przycisku i~diody. Obudowę zaprojektowano w~programie FreeCAD~1.1~\cite{freecad} jako model parametryczny, opisany skryptem w~języku Python, w~którym wymiary wszystkich części wynikają z~wymiarów podzespołów i~luzów montażowych. Poprawność modelu sprawdzano, wykrywając kolizje części obudowy z~uproszczonymi modelami podzespołów.
+Obudowa ma chronić podzespoły podczas transportu i~pracy w~terenie oraz utrzymywać je w~stałym położeniu względem siebie. Musi przy tym zapewniać chłodzenie procesora (WN-6), widok anteny GPS na niebo, wyprowadzenie anteny ADS-B na zewnątrz oraz dostęp do wyświetlacza, przycisku i~diody. Obudowę zaprojektowano w~programie FreeCAD~1.1~\cite{freecad} jako model parametryczny, opisany skryptem w~języku Python, w~którym wymiary wszystkich części wynikają z~wymiarów podzespołów i~luzów montażowych.
 
-Obudowę wydrukowano z~tworzywa PLA na drukarce 3D. Jej wymiary zewnętrzne wynoszą $\SI{185}{mm}\times\SI{119}{mm}\times\SI{85}{mm}$ bez uszu łączących części. Rozmieszczenie podzespołów przedstawiono na rysunku~\ref{rys:obudowa}. Część dolna mieści powerbank i~odbiornik SDR, część górna komputer z~pamięcią USB, przycisk zasilania i~diodę stanu, a~pokrywa wyświetlacz, wentylator nad procesorem i~antenę GPS dociśniętą listwą. Rygiel zapobiega wysunięciu się powerbanka, a~części łączą śruby M3.
+Obudowę wydrukowano z~tworzywa PLA na drukarce 3D. Jej wymiary zewnętrzne wynoszą $\SI{185}{mm}\times\SI{119}{mm}\times\SI{85}{mm}$ bez uszu łączących części. Rozmieszczenie podzespołów przedstawiono na rysunku~\ref{rys:obudowa}. Część dolna mieści źródło zasilania i~odbiornik SDR, część górna komputer z~pamięcią USB, przycisk zasilania i~diodę stanu, a~pokrywa wyświetlacz, wentylator nad procesorem i~antenę GPS dociśniętą listwą. Rygiel zapobiega wysunięciu się źródła zasilania, a~części łączą śruby M3.
 
 \begin{figure}[!htb]
   \centering
   \includegraphics[width=0.52\textwidth]{obudowa_rozstrzelona.pdf}
-  \caption{Widok rozstrzelony obudowy stacji bazowej wraz z~podzespołami: (1)~część dolna, (2)~część górna, (3)~pokrywa, (4)~powerbank, (5)~odbiornik RTL-SDR Blog~V3, (6)~wyświetlacz, (7)~wentylator, (8)~rygiel, (9)~przycisk zasilania, (10)~dioda stanu, (11)~ucho łączące część dolną z~górną, (12)~komputer Raspberry Pi~4B, (13)~moduł GPS, (14)~docisk modułu GPS, (15)~otwór na przewód sieciowy}
+  \caption{Widok rozstrzelony obudowy stacji bazowej wraz z~podzespołami: (1)~część dolna, (2)~część górna, (3)~pokrywa, (4)~źródło zasilania, (5)~odbiornik RTL-SDR Blog~V3, (6)~wyświetlacz, (7)~wentylator, (8)~rygiel, (9)~przycisk zasilania, (10)~dioda stanu, (11)~ucho łączące część dolną z~górną, (12)~komputer Raspberry Pi~4B, (13)~moduł GPS, (14)~docisk modułu GPS}
   \label{rys:obudowa}
 \end{figure}
 
-Między anteną GPS a~niebem znajduje się jedynie warstwa tworzywa pokrywy. Otwór na przewód sieciowy pozwala połączyć stację z~komputerem do analizy bez otwierania obudowy, a~gniazda powerbanka są dostępne przez otwór w~przedniej ściance, co umożliwia jego ładowanie bez wyjmowania.
+Między anteną GPS a~niebem znajduje się jedynie warstwa tworzywa pokrywy. Otwór w~tylnej ściance części górnej, naprzeciw gniazda sieciowego komputera, pozwala połączyć stację z~komputerem do analizy bez otwierania obudowy. Kanał źródła zasilania jest otwarty od przodu, dlatego jego gniazda są dostępne z~zewnątrz, co umożliwia ładowanie bez wyjmowania.
 
-Tworzywo PLA mięknie i~odkształca się w~temperaturze powyżej \SI{60}{\degreeCelsius}, a~promieniowanie ultrafioletowe powoduje jego degradację~\cite{prusa_pla}. Obudowa z~PLA nadaje się więc do pomiarów, lecz do długotrwałej pracy w~pełnym słońcu przewidziano wydruk z~tworzywa ASA, odpornego na promieniowanie ultrafioletowe i~temperaturę do \SI{93}{\degreeCelsius}~\cite{prusa_asa}.
+Prototyp obudowy wydrukowano z~tworzywa PLA, które mięknie i~odkształca się w~temperaturze powyżej \SI{60}{\degreeCelsius}, a~pod wpływem promieniowania ultrafioletowego ulega degradacji~\cite{prusa_pla}. Badania prowadzono przy niskiej temperaturze otoczenia, dlatego tworzywo to wystarczało do budowy prototypu. Wersję docelową, przeznaczoną do pracy w gorszych warunkach przewidziano z~tworzywa ASA, odpornego na promieniowanie ultrafioletowe i~temperaturę do \SI{93}{\degreeCelsius}~\cite{prusa_asa}.
 
 Opisana warstwa sprzętowa realizuje wymagania dotyczące odbioru sygnałów, wyznaczania pozycji i~czasu stacji, obsługi przez operatora oraz zasilania. Oprogramowanie, które z~niej korzysta, przedstawiono w~rozdziale~\ref{chap:oprogramowanie}.
