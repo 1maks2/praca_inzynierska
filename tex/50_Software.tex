@@ -6,11 +6,15 @@ W~rozdziale opisano oprogramowanie stacji bazowej, którego architekturę przeds
 \section{Środowisko uruchomieniowe}
 \label{sec:srodowisko}
 
-Na komputerze stacji zainstalowano system Ubuntu~24.04 LTS dla procesorów arm64, uruchamiany w~trybie tekstowym z~pamięci USB (podrozdział~\ref{sec:zestawienie}). Menedżer usług systemd~\cite{systemd_service} uruchamia trzy usługi: \texttt{dump1090.service} z~programem dump1090, \texttt{ros2-adsb.service} z~kontenerem zawierającym węzły ROS~2 oraz \texttt{power-button.service} obsługującą przycisk zasilania.
+Na komputerze stacji zainstalowano system Ubuntu~24.04 LTS dla procesorów arm64, uruchamiany w~trybie tekstowym z~pamięci USB (podrozdział~\ref{sec:zestawienie}). Menedżer usług systemd~\cite{systemd_service} uruchamia trzy usługi: \texttt{dump1090.service} z~programem dump1090, \texttt{ros2-adsb.service} z~kontenerem zawierającym węzły ROS~2 oraz \texttt{power-button.service} obsługującą przycisk zasilania. Do demodulacji ramek wybrano program dump1090-mutability w~wersji 1.15\textasciitilde 20180310, dostępny jako pakiet systemu Ubuntu~\cite{dump1090mut}. Usługa uruchamia go tylko z~opcją \texttt{-{}-net}, która udostępnia ramki i~wiadomości SBS przez porty TCP. Pozostałe parametry, m.in.\ największe wzmocnienie tunera i~częstotliwość próbkowania \SI{2.4}{MS/s}, mają wartości domyślne~\cite{dump1090mut}.
+
+Węzły ROS~2 działają w~kontenerze Docker~\cite{docker_docs}, zbudowanym na podstawie obrazu \texttt{ros:jazzy-ros-base}. Wersję biblioteki pyModeS ustalono na 3.6.0, ponieważ od niej zależą wyniki dekodowania (WN-7). Kontener korzysta z~sieci komputera~\cite{docker_host_net}, dlatego porty programu dump1090 są w~nim dostępne pod adresem \texttt{127.0.0.1}, a~komunikaty ROS~2 docierają do zewnętrznej analizy w~tej samej sieci z~tym samym numerem domeny \texttt{ROS\_DOMAIN\_ID} (podrozdział~\ref{sec:ros2}).
+
+Do kontenera przekazano urządzenia portu szeregowego, magistrali SPI i~wyprowadzeń GPIO. Katalog z~kodem i~zapisanymi sesjami pozostaje w~systemie plików komputera, więc sesje nie znikają po usunięciu kontenera. Katalog z~kodem zawiera przestrzeń roboczą ROS~2 z~dwoma pakietami, budowanymi narzędziem colcon przy każdym uruchomieniu kontenera: \texttt{aircraft\_interfaces} z~definicją komunikatu \texttt{AircraftState} oraz \texttt{aircraft\_tracker} z~pięcioma węzłami i~modułami \texttt{adsb\_decoder.py} i~\texttt{clock\_offset.py}.
 
 Węzły ROS~2 stacji i~tematy, przez które wymieniają dane, przedstawiono na rysunku~\ref{rys:graf_ros}. Każdy węzeł ma jedno, wyraźnie określone zadanie, a~dane między węzłami są przekazywane wyłącznie przez tematy. Takie rozdzielenie zadań ma trzy zalety. Błąd w~jednym węźle, np.\ utrata połączenia z~programem dump1090, nie zatrzymuje pozostałych węzłów ani zapisu danych. Każdy strumień danych trafia do osobnego tematu, dzięki czemu można go zapisać i~analizować niezależnie od pozostałych. Nowy odbiorca danych, np.\ węzeł obsługi kamery, może subskrybować istniejące tematy bez zmian w~oprogramowaniu stacji (WF-6).
 
-\begin{figure}[!htb]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[
     font=\footnotesize,
@@ -95,20 +99,18 @@ Węzły ROS~2 stacji i~tematy, przez które wymieniają dane, przedstawiono na r
         label={[etyk, anchor=north, text width=25mm]south:Ubuntu na RPi\\(poza kontenerem)}] (gosp) {};
 \end{scope}
 \end{tikzpicture}
-\caption{Graf obliczeniowy ROS~2 stacji bazowej; prostokąty zaokrąglone oznaczają węzły, prostokąty o~ostrych narożnikach tematy z~typem komunikatu, a~szare prostokąty źródła danych poza kontenerem; strzałka prowadzi od wydawcy do subskrybenta; ramka przerywana obejmuje tematy rejestrowane przez rosbag2}
+\caption{Graf obliczeniowy ROS~2 stacji bazowej; prostokąty zaokrąglone oznaczają węzły, prostokąty o~ostrych narożnikach tematy z~typem komunikatu, a~szare prostokąty źródła danych poza kontenerem; strzałka prowadzi od wydawcy do subskrybenta; strzałka przerywana «import» oznacza moduł wykorzystywany przez węzeł; ramka przerywana obejmuje tematy rejestrowane przez rosbag2}
 \label{rys:graf_ros}
 \end{figure}
-
-Węzły ROS~2 działają w~kontenerze Docker~\cite{docker_docs}, zbudowanym na podstawie obrazu \texttt{ros:jazzy-ros-base}. Wersję biblioteki pyModeS ustalono na 3.6.0, ponieważ od niej zależą wyniki dekodowania (WN-7). Kontener korzysta z~sieci komputera~\cite{docker_host_net}, dlatego porty programu dump1090 są w~nim dostępne pod adresem \texttt{127.0.0.1}, a~komunikaty ROS~2 docierają do zewnętrznej analizy w tej samej sieci z~tym samym numerem domeny \texttt{ROS\_DOMAIN\_ID} (podrozdział~\ref{sec:ros2}). Do kontenera przekazano urządzenia portu szeregowego, magistrali SPI i~wyprowadzeń GPIO. Katalog z~kodem i~zapisanymi sesjami pozostaje w~systemie plików komputera, więc sesje nie znikają po usunięciu kontenera. Kod tworzy przestrzeń roboczą ROS~2 z~dwoma pakietami, budowanymi narzędziem colcon przy każdym uruchomieniu kontenera: \texttt{aircraft\_interfaces} z~definicją komunikatu \texttt{AircraftState} oraz \texttt{aircraft\_tracker} z~pięcioma węzłami i~modułami \texttt{adsb\_decoder.py} i~\texttt{clock\_offset.py}.
 
 \section{Tematy i~komunikaty}
 \label{sec:tematy}
 
 Tematy publikowane przez stację tworzą jej interfejs, z~którego korzystają węzeł wyświetlacza, rejestrator rosbag2 i~dowolny program zewnętrzny. Tematy zestawiono w~tabeli~\ref{tab:tematy}. Ich nazwy pogrupowano według źródła danych w~trzech przestrzeniach nazw: \texttt{/aircraft} dla danych o~statkach powietrznych, \texttt{/gps} dla danych z~odbiornika GPS i~\texttt{/system} dla stanu komputera.
 
-Tam, gdzie było to możliwe, zastosowano standardowe typy komunikatów z~pakietów \texttt{std\_msgs} i~\texttt{sensor\_msgs}. Rozpoznają je narzędzia ROS~2 oraz programy innych autorów, dlatego z~danych można korzystać bez znajomości oprogramowania stacji. Czas GPS publikuje się w~komunikacie \texttt{TimeReference}, który zawiera dwa znaczniki czasu: czas z~zewnętrznego źródła w~polu \texttt{time\_ref} oraz wskazanie zegara komputera w~chwili odczytu zdania NMEA w~polu \texttt{header.stamp}. Każdy komunikat tego tematu jest więc jednym pomiarem przesunięcia zegara komputera, wykorzystywanym w~modelu czasu (podrozdział~\ref{sec:model}).
+Tam, gdzie było to możliwe, zastosowano standardowe typy komunikatów z~pakietów \texttt{std\_msgs} i~\texttt{sensor\_msgs}. Rozpoznają je narzędzia ROS~2 oraz programy innych autorów, dlatego z~danych można korzystać bez znajomości oprogramowania stacji. Czas GPS publikuje się w~komunikacie \texttt{TimeReference}, który zawiera dwa znaczniki czasu: czas z~zewnętrznego źródła w~polu \texttt{time\_ref} oraz wskazanie zegara komputera w~chwili odczytu zdania NMEA w~polu \texttt{header.stamp}. Każdy komunikat tego tematu jest więc jednym pomiarem przesunięcia zegara komputera, wykorzystywanym w~modelu czasu (podrozdział~\ref{sec:model_czasu}).
 
-Ramki oraz wiadomości SBS, czyli wiadomości zdekodowane przez program dump1090 i~zapisane w~formacie tekstowym nazywanym też BaseStation~\cite{dump1090}, są publikowane jako tekst w~postaci otrzymanej od programu, dzięki czemu można je w~dowolnej chwili zdekodować ponownie (WR-3). Wszystkie tematy korzystają z~profilu QoS z~niezawodnym dostarczaniem komunikatów i~historią ograniczoną do ostatnich komunikatów (podrozdział~\ref{sec:ros2}). Kolejkę subskrypcji ramek w~węźle \texttt{decoder\_node} wydłużono do 100 komunikatów, aby chwilowe spowolnienie przetwarzania przy dużym ruchu nie powodowało pomijania ramek.
+Ramki oraz wiadomości SBS, czyli wiadomości zdekodowane przez program dump1090 i~zapisane w~formacie tekstowym nazywanym też BaseStation~\cite{dump1090}, są publikowane jako tekst w~postaci otrzymanej od programu, dzięki czemu można je w~dowolnej chwili zdekodować ponownie (WR-3). Nazwa tematu \texttt{/aircraft/raw} oznacza dane nieprzetworzone przez stację, choć wiadomości SBS zdekodował już program dump1090. Wszystkie tematy korzystają z~profilu QoS z~niezawodnym dostarczaniem komunikatów i~historią ograniczoną do ostatnich komunikatów (podrozdział~\ref{sec:ros2}). Kolejkę subskrypcji ramek w~węźle \texttt{decoder\_node} wydłużono do 100 komunikatów, co ogranicza ryzyko pomijania ramek przy chwilowym spowolnieniu przetwarzania.
 
 \begin{table}[H]
   \centering
@@ -148,19 +150,19 @@ Stan statków powietrznych publikowany jest w~temacie \texttt{/aircraft/state} w
     \midrule
     \texttt{header.stamp}     & \texttt{Time}    & --  & chwila odebrania ostatniej ramki DF17 \\
     \texttt{header.frame\_id} & \texttt{string}  & --  & \texttt{gps\_link}, czyli położenie anteny odbiornika GPS stacji \\
-    \texttt{time\_source}     & \texttt{uint8}   & --  & źródło znaczników czasu: 0 zegar komputera bez korekty, 1 czas UTC wyznaczony z~GPS \\
-    \texttt{clock\_offset}    & \texttt{float64} & s   & przesunięcie dodane do wskazania zegara komputera \\
+    \texttt{time\_source}     & \texttt{uint8}   & --  & źródło znaczników czasu: 0 zegar komputera bez korekty, 1 skala UTC wyznaczona z~GPS \\
+    \texttt{clock\_offset}    & \texttt{float64} & s   & przesunięcie dodane do znaczników czasu; NaN przed odebraniem czasu GPS \\
     \texttt{icao}             & \texttt{string}  & --  & adres ICAO transpondera, np.\ \texttt{461E16} \\
     \texttt{callsign}         & \texttt{string}  & --  & znak wywoławczy, pusty do chwili jego odebrania \\
     \texttt{latitude}         & \texttt{float64} & \si{\degree} & szerokość geograficzna w~układzie WGS-84 \\
     \texttt{longitude}        & \texttt{float64} & \si{\degree} & długość geograficzna w~układzie WGS-84 \\
     \texttt{position\_quality}& \texttt{uint8}   & --  & jakość pozycji: 0 brak, 1 LOCAL, 2 GLOBAL, 3 VERIFIED \\
-    \texttt{position\_stamp}  & \texttt{Time}    & --  & chwila odebrania ramki, z~której pochodzi pozycja \\
+    \texttt{position\_stamp}  & \texttt{Time}    & --  & chwila odebrania ramki, z~której pochodzi pozycja; zero, gdy brak pozycji \\
     \texttt{altitude}         & \texttt{float64} & m   & najlepsza dostępna wysokość statku powietrznego \\
     \texttt{altitude\_type}   & \texttt{uint8}   & --  & rodzaj wysokości: 0 nieznana, 1 barometryczna, 2 geometryczna lub barometryczna z~poprawką \\
     \texttt{altitude\_baro}   & \texttt{float64} & m   & wysokość barometryczna \\
     \texttt{ground\_speed}    & \texttt{float64} & m/s & prędkość względem ziemi \\
-    \texttt{track}            & \texttt{float64} & \si{\degree} & kurs mierzony od północy w~kierunku wschodu \\
+    \texttt{track}            & \texttt{float64} & \si{\degree} & kąt drogi, czyli kierunek ruchu względem ziemi, mierzony od północy w~kierunku wschodu \\
     \texttt{vertical\_rate}   & \texttt{float64} & m/s & prędkość pionowa, dodatnia przy wznoszeniu \\
     \texttt{ground\_distance} & \texttt{float64} & m   & odległość od stacji mierzona po powierzchni Ziemi \\
     \texttt{slant\_distance}  & \texttt{float64} & m   & odległość od stacji w~linii prostej \\
@@ -173,20 +175,23 @@ Stan statków powietrznych publikowany jest w~temacie \texttt{/aircraft/state} w
 Komunikat jest publikowany po każdej ramce DF17 z~poprawną sumą CRC, np.\ po odebraniu prędkości lub znaku wywoławczego. Znacznik \texttt{header.stamp} określa chwilę odebrania tej ramki, a~znacznik \texttt{position\_stamp} chwilę odebrania ramki, z~której pochodzi pozycja. Rozróżnienie to ma znaczenie dla danych referencyjnych. Wiadomości o~pozycji są nadawane dwa razy na sekundę~\cite{sun2021}, więc pozycja w~komunikacie wysłanym po ramce z~prędkością może być starsza nawet o~około \SI{0.5}{s}, co odpowiada błędowi ponad \SI{100}{m} (tabela~\ref{tab:budzet_bledow}). Pozycję należy więc przypisywać chwili \texttt{position\_stamp}, a~nie chwili \texttt{header.stamp}.
 
 Pola \texttt{time\_source} i~\texttt{clock\_offset} pozwalają pominąć komunikaty opublikowane przed odebraniem pierwszego czasu GPS (WR-1), pole \texttt{position\_quality} pozwala wybrać tylko pozycje potwierdzone (WR-4), a~pola od \texttt{ground\_distance} do \texttt{elevation} realizują wymaganie WF-5.
-\newpage
+
+\FloatBarrier
 \section{Węzły akwizycji danych}
 \label{sec:akwizycja}
 
-Węzeł \texttt{sdr\_radar\_node} co \SI{50}{ms} odczytuje dane z~dwóch połączeń TCP z~programem dump1090. Wiadomości SBS z~portu 30003, już zdekodowane przez program dump1090, publikuje w~temacie \texttt{/aircraft/raw}, a~surowe ramki w~formacie AVR z~portu 30002, np.\ \texttt{*8D461E16231893B61E08203120B1;}, w~temacie \texttt{/aircraft/frames}. Po utracie połączenia węzeł łączy się ponownie co \SI{2}{s}. Komunikaty z~ramkami nie mają znacznika czasu, a~czas odebrania ramki określa węzeł \texttt{decoder\_node} w~chwili jej przetwarzania (tabela~\ref{tab:budzet_bledow}).
+Węzeł \texttt{sdr\_radar\_node} co \SI{50}{ms} odczytuje dane z~dwóch połączeń TCP z~programem dump1090. Wiadomości SBS z~portu 30003, już zdekodowane przez program dump1090, publikuje w~temacie \texttt{/aircraft/raw}, a~surowe ramki z~portu 30002 w~formacie AVR, czyli zapisane szesnastkowo między znakami \texttt{*} i~\texttt{;}, np.\ \texttt{*8D461E16231893B61E08203120B1;}, w~temacie \texttt{/aircraft/frames}. Po utracie połączenia węzeł łączy się ponownie co \SI{2}{s}. Komunikaty z~ramkami nie mają znacznika czasu, a~czas odebrania ramki określa węzeł \texttt{decoder\_node} w~chwili jej przetwarzania (tabela~\ref{tab:opoznienia}).
 
-Węzeł \texttt{gps\_node} co \SI{100}{ms} odczytuje zdania NMEA z~portu \texttt{/dev/ttyAMA0}, sprawdza ich sumę kontrolną (podrozdział~\ref{sec:gnss}) i~odrzuca zdania uszkodzone. Ze zdania GGA publikuje w~temacie \texttt{/gps/fix} pozycję stacji z~wysokością nad elipsoidą $h = H + N$ (podrozdział~\ref{sec:gnss}). Ze zdania RMC publikuje w~temacie \texttt{/gps/time\_ref} czas UTC z~odbiornika wraz ze wskazaniem zegara komputera, pobranym zaraz po odczytaniu zdania. Węzeł \texttt{power\_monitor\_node} co sekundę odczytuje z~katalogu \texttt{/sys/class/hwmon}~\cite{linux_hwmon} temperaturę procesora i~alarm zbyt niskiego napięcia zasilania i~publikuje je w~tematach \texttt{/system/cpu\_temp} i~\texttt{/system/undervoltage} (WF-9).
+Węzeł \texttt{gps\_node} co \SI{100}{ms} odczytuje zdania NMEA z~portu \texttt{/dev/ttyAMA0}, sprawdza ich sumę kontrolną i~odrzuca zdania uszkodzone. Ze zdania GGA publikuje w~temacie \texttt{/gps/fix} pozycję stacji z~wysokością nad elipsoidą $h = H + N$ (podrozdział~\ref{sec:gnss}). Ze zdania RMC publikuje w~temacie \texttt{/gps/time\_ref} czas UTC z~odbiornika wraz ze wskazaniem zegara komputera, pobranym zaraz po odczytaniu zdania. Węzeł \texttt{power\_monitor\_node} co sekundę odczytuje z~katalogu \texttt{/sys/class/hwmon}~\cite{linux_hwmon} temperaturę procesora i~alarm zbyt niskiego napięcia zasilania i~publikuje je w~tematach \texttt{/system/cpu\_temp} i~\texttt{/system/undervoltage} (WF-9).
 
 \section{Dekodowanie ADS-B w~czasie rzeczywistym}
 \label{sec:dekodowanie}
 
-Logikę dekodowania zawiera moduł \texttt{adsb\_decoder.py}, który nie korzysta z~bibliotek ROS~2 i~może być testowany bezpośrednio na ramkach syntetycznych (podrozdział~\ref{sec:dane_syntetyczne}). Dekoder przetwarza tylko ramki o~długości 112~bitów z~polem DF równym 17 i~odrzuca ramki z~błędną sumą CRC (WR-4). Treść ramek dekoduje biblioteka pyModeS~\cite{sun2020pymodes,pymodes_repo}. Dla każdego adresu ICAO dekoder przechowuje znak wywoławczy, wysokość, prędkość, kurs i~ostatnią przyjętą pozycję wraz z~jej jakością. Statek powietrzny, od którego przez \SI{300}{s} nie odebrano ramki, jest usuwany.
+Ramki z~próbek sygnału odtwarza program dump1090, a~ich treść dekoduje moduł stacji. Program dump1090 nie korzysta z~bieżącej pozycji i~czasu odbiornika GPS, a~są one potrzebne do wyznaczania pozycji metodą lokalną, znaczników czasu UTC i~położenia względem stacji. Wiadomości SBS programu dump1090 są zapisywane jako wynik niezależnego dekodera, z~którym porównuje się wyniki stacji (WR-5).
 
-Pozycję wyznacza się dwiema metodami rozstrzygania niejednoznaczności kodowania CPR (podrozdział~\ref{sec:cpr}). Metoda lokalna przyjmuje jako punkt odniesienia pozycję stacji. Daje wynik od pierwszej wiadomości, ale jest jednoznaczna tylko do około \SI{333}{km} od stacji. Metoda globalna, realizowana przez klasę \texttt{PipeDecoder} biblioteki pyModeS, korzysta z~par wiadomości parzystych i~nieparzystych odebranych w~odstępie do \SI{10}{s} i~nie wymaga pozycji stacji. Pierwszą pozycję udostępnia dopiero po trzech wzajemnie zgodnych wynikach~\cite{pymodes_repo}. Wyniki obu metod łączy tablica decyzyjna przedstawiona w~tabeli~\ref{tab:tablica_pozycja}. Pozycja jest potwierdzona (VERIFIED), gdy oba wyniki leżą nie dalej niż \SI{1}{km} od siebie. Przy poprawnym dekodowaniu różnią się one o~pojedyncze metry, a~wybór złej strefy CPR daje różnicę setek kilometrów.
+Logikę dekodowania zawiera moduł \texttt{adsb\_decoder.py}, który nie korzysta z~bibliotek ROS~2 i~może być testowany bezpośrednio na ramkach syntetycznych (podrozdział~\ref{sec:dane_syntetyczne}). Dekoder przetwarza tylko ramki o~długości 112~bitów z~polem DF równym 17 i~odrzuca ramki z~błędną sumą CRC (WR-4). Treść ramek dekoduje biblioteka pyModeS~\cite{sun2020pymodes,pymodes_repo}. Dla każdego adresu ICAO dekoder przechowuje znak wywoławczy, wysokość, prędkość, kąt drogi i~ostatnią przyjętą pozycję wraz z~jej jakością. Statek powietrzny, od którego przez \SI{300}{s} nie odebrano ramki, jest usuwany.
+
+Pozycję wyznacza się dwiema metodami rozstrzygania niejednoznaczności kodowania CPR (podrozdział~\ref{sec:cpr}). Metoda lokalna przyjmuje jako punkt odniesienia pozycję stacji. Daje wynik od pierwszej wiadomości (WF-3), ale jest jednoznaczna tylko do około \SI{333}{km} od stacji. Metoda globalna, realizowana przez klasę \texttt{PipeDecoder} biblioteki pyModeS, korzysta z~par wiadomości parzystych i~nieparzystych odebranych w~odstępie do \SI{10}{s} i~nie wymaga pozycji stacji. Pierwszą pozycję udostępnia dopiero po trzech wzajemnie zgodnych wynikach~\cite{pymodes_repo}. Wyniki obu metod łączy tablica decyzyjna przedstawiona w~tabeli~\ref{tab:tablica_pozycja}. Pozycja jest potwierdzona (VERIFIED), gdy oba wyniki leżą nie dalej niż \SI{1}{km} od siebie. Przy poprawnym dekodowaniu różnią się one o~pojedyncze metry, a~wybór złej strefy CPR daje różnicę setek kilometrów.
 
 \begin{table}[!htb]
   \centering
@@ -210,92 +215,16 @@ Pozycję wyznacza się dwiema metodami rozstrzygania niejednoznaczności kodowan
   \end{tabular}
 \end{table}
 
-Przy niezgodności metod przyjmuje się wynik globalny i~ustawia znacznik $Z$. Wynik lokalny jest wtedy najpewniej błędny, ponieważ statek powietrzny znajduje się poza zakresem jednoznaczności tej metody (podrozdział~\ref{sec:dane_syntetyczne}). Pozycja wynikowa przechodzi następnie dwie kontrole wiarygodności~\cite{sun2021}, przedstawione na rysunku~\ref{rys:schemat_pozycja}. Kontrola zasięgu odrzuca pozycje dalsze niż \SI{450}{km} od stacji, co odpowiada zasięgowi ze wzoru~\eqref{eq:zasieg} dla anteny na wysokości \SI{250}{m} i~statku powietrznego na wysokości \SI{12}{km}. Kontrola skoku odrzuca pozycję, która wymagałaby prędkości większej niż \SI{600}{m/s}, z~zapasem \SI{1}{km}. Nie stosuje się jej do pozycji potwierdzonych i~przyjętych po niezgodności metod, ponieważ wtedy błędna mogła być pozycja poprzednia.
+Przy niezgodności metod jedna z~nich wybrała niewłaściwą strefę CPR. Przyjmuje się wtedy wynik globalny i~ustawia znacznik $Z$, ponieważ poza zakresem jednoznaczności metody lokalnej poprawny może być tylko on (podrozdział~\ref{sec:dane_syntetyczne}). Pozycja wynikowa przechodzi następnie dwie kontrole wiarygodności~\cite{sun2021}. Kontrola zasięgu odrzuca pozycję dalszą niż \SI{450}{km} od stacji, co odpowiada zasięgowi ze wzoru~\eqref{eq:zasieg} dla anteny na wysokości \SI{250}{m} n.p.m.\ i~statku powietrznego na wysokości \SI{12}{km}. Jeżeli kontroli nie przejdzie pozycja przyjęta po niezgodności metod, nie wiadomo, który wynik jest poprawny, dlatego dekoder usuwa także zapisaną pozycję statku.
 
-\begin{figure}[!htb]
-\centering
-\begin{tikzpicture}[
-    font=\scriptsize,
-    >={Stealth[length=2mm]},
-    term/.style={draw, thick, rounded corners=3.5mm, fill=akcent!25,
-                 minimum height=7mm, minimum width=20mm, align=center},
-    we/.style={draw, thick, trapezium, trapezium left angle=70,
-               trapezium right angle=110, fill=black!8, align=center,
-               minimum height=9mm, inner xsep=4mm, text width=40mm},
-    op/.style={draw, thick, fill=akcent!10, align=center,
-               minimum height=8mm, text width=54mm, inner sep=3pt},
-    opp/.style={draw, thick, fill=akcent!10, align=center,
-                minimum height=8mm, text width=27mm, inner sep=3pt},
-    dec/.style={draw, thick, diamond, aspect=2.6, fill=white, align=center,
-                inner sep=0pt, text width=36mm},
-    decm/.style={draw, thick, diamond, aspect=2.2, fill=white, align=center,
-                 inner sep=0pt, text width=20mm},
-    strz/.style={->, thick},
-    tn/.style={font=\scriptsize\bfseries, inner sep=1.5pt},
-]
-\hyphenpenalty=10000 \exhyphenpenalty=10000
-\node[term] (start) at (0, 0) {START};
-\node[we]   (wej)   at (0,-1.3) {Ramka DF17 z~pozycją, czas $t$};
-\node[dec]  (d0)    at (0,-3.0) {Znana pozycja stacji?};
-\node[op]   (opl)   at (0,-4.8)
-     {$L\leftarrow$ pozycja lokalna z~jednej wiadomości (odniesienie: stacja)};
-\node[op]   (opg)   at (0,-6.2)
-     {$G\leftarrow$ pozycja globalna z~klasy PipeDecoder lub brak};
-\node[op]   (tab)   at (0,-7.6)
-     {Ustal $P$, $Q$ i~$Z$ według tablicy decyzyjnej (tabela~\ref{tab:tablica_pozycja})};
-\node[dec]  (d1)    at (0,-9.5) {Ustalono pozycję $P$?};
-\node[dec]  (d2)    at (0,-12.0)
-     {Stacja znana i~$P$ dalej niż \SI{450}{km} od stacji?};
-\node[dec]  (d3)    at (0,-15.4)
-     {Zapisana pozycja istnieje i~skok $>\SI{600}{m/s}\cdot\Delta t+\SI{1}{km}$?};
-\node[op]   (zap)   at (0,-18.0) {Zapisz $P$, $Q$ oraz czas pozycji $t$};
-\node[term] (konz)  at (0,-19.3) {KONIEC};
+Kontrola skoku odrzuca pozycję, która wymagałaby od ostatniej zapisanej pozycji prędkości większej niż \SI{600}{m/s}, z~zapasem \SI{1}{km}. Nie stosuje się jej do pozycji potwierdzonych i~przyjętych po niezgodności metod, ponieważ wtedy błędna mogła być pozycja poprzednia. Pozycję, która przeszła obie kontrole, dekoder zapisuje wraz z~jakością i~chwilą odebrania ramki.
 
-\node[opp] (lbrak) at (6.0,-3.0) {$L\leftarrow$ brak};
-\node[term] (k1) at (6.0,-9.5) {KONIEC};
-
-\node[decm] (dz)  at (6.0,-12.0) {$Z$ = TAK?};
-\node[opp]  (usun) at (6.0,-13.8) {Usuń zapisaną pozycję statku};
-\node[opp]  (r2)  at (9.9,-12.0) {Odrzuć $P$};
-\node[term] (k2)  at (9.9,-13.8) {KONIEC};
-
-\node[decm] (dv)  at (6.0,-15.4) {$Q$ = VERIFIED lub $Z$ = TAK?};
-\node[opp]  (r3)  at (9.9,-15.4) {Odrzuć $P$};
-\node[term] (k3)  at (9.9,-16.6) {KONIEC};
-
-\draw[strz] (start) -- (wej);
-\draw[strz] (wej) -- (d0);
-\draw[strz] (d0) -- node[tn, right=1mm] {TAK} (opl);
-\draw[strz] (d0) -- node[tn, above, pos=0.4] {NIE} (lbrak);
-\draw[strz] (opl) -- (opg);
-\draw[strz] (lbrak.south) |- (opg.east);
-\draw[strz] (opg) -- (tab);
-\draw[strz] (tab) -- (d1);
-\draw[strz] (d1) -- node[tn, right=1mm] {TAK} (d2);
-\draw[strz] (d1) -- node[tn, above, pos=0.4] {NIE} (k1);
-\draw[strz] (d2) -- node[tn, right=1mm] {NIE} (d3);
-\draw[strz] (d2) -- node[tn, above, pos=0.4] {TAK} (dz);
-\draw[strz] (dz) -- node[tn, above, pos=0.4] {NIE} (r2);
-\draw[strz] (r2) -- (k2);
-\draw[strz] (dz) -- node[tn, right=1mm] {TAK} (usun);
-\draw[strz] (usun) -- (k2);
-\draw[strz] (d3) -- node[tn, right=1mm] {NIE} (zap);
-\draw[strz] (d3) -- node[tn, above, pos=0.4] {TAK} (dv);
-\draw[strz] (dv) -- node[tn, above, pos=0.4] {NIE} (r3);
-\draw[strz] (r3) -- (k3);
-\draw[strz] (dv) -- node[tn, right=1mm, pos=0.3] {TAK} (dv.south |- zap.east) -- (zap.east);
-\draw[strz] (zap) -- (konz);
-\end{tikzpicture}
-\caption{Schemat blokowy wyznaczania pozycji statku powietrznego w~module \texttt{adsb\_decoder.py}. Owal oznacza początek lub koniec algorytmu, równoległobok dane wejściowe, prostokąt operację, a~romb decyzję z~wyjściami TAK i~NIE. Oznaczenia: $L$ i~$G$ to pozycje wyznaczone metodą lokalną i~globalną, $P$ pozycja wynikowa, $Q$ jej jakość, $Z$ znacznik pozycji przyjętej mimo niezgodności metod, a~$\Delta t$ czas od zapisanej pozycji tego statku. Schemat obejmuje etap następujący po odrzuceniu ramek, które nie są ramkami DF17 lub mają błędną sumę CRC}
-\label{rys:schemat_pozycja}
-\end{figure}
-
-Węzeł \texttt{decoder\_node} przekazuje do dekodera ramki z~tematu \texttt{/aircraft/frames} i~pozycję stacji z~tematu \texttt{/gps/fix}. Po każdej poprawnej ramce DF17 publikuje komunikat \texttt{AircraftState} (podrozdział~\ref{sec:tematy}) z~położeniem statku powietrznego względem stacji, obliczonym ze wzorów od~\eqref{eq:ecef} do~\eqref{eq:katy}. Komunikaty z~tematu \texttt{/gps/time\_ref} trafiają do klasy \texttt{ClockOffset}, która wyznacza przesunięcie zegara i~wykrywa jego skoki według podrozdziału~\ref{sec:model_czasu}, z~opóźnieniem $d = \SI{0.150}{s}$ ustawionym parametrem węzła. Przesunięcie dodaje się do znaczników czasu dopiero przy tworzeniu komunikatu, ponieważ kontrola skoku wymaga spójnej skali czasu wewnątrz dekodera. Czas ramki pochodzi z~zegara węzła, więc zapisaną sesję można przetworzyć ponownie z~parametrem \texttt{use\_sim\_time} i~otrzymać te same wyniki (WR-3).
+Węzeł \texttt{decoder\_node} przekazuje do dekodera ramki z~tematu \texttt{/aircraft/frames} i~pozycję stacji z~tematu \texttt{/gps/fix}, aktualizowaną po każdym komunikacie. Mediana pozycji stacji z~całej sesji i~odjęcie średniego opóźnienia ramki w~stacji (tabela~\ref{tab:budzet_bledow}) są możliwe dopiero przy analizie zapisanej sesji (podrozdział~\ref{sec:metodyka}). Po każdej poprawnej ramce DF17 publikuje komunikat \texttt{AircraftState} (podrozdział~\ref{sec:tematy}) z~położeniem statku powietrznego względem stacji, obliczonym ze wzorów od~\eqref{eq:ecef} do~\eqref{eq:katy}. Komunikaty z~tematu \texttt{/gps/time\_ref} trafiają do klasy \texttt{ClockOffset}, która wyznacza przesunięcie zegara i~wykrywa jego skoki według podrozdziału~\ref{sec:model_czasu}, z~opóźnieniem $d = \SI{0.150}{s}$ ustawionym parametrem węzła (tabela~\ref{tab:gps_delay}). Przesunięcie dodaje się do znaczników czasu dopiero przy tworzeniu komunikatu, ponieważ kontrola skoku wymaga spójnej skali czasu wewnątrz dekodera. Czas ramki pochodzi z~zegara węzła, dlatego zapisaną sesję można przetworzyć ponownie, odtwarzając ją poleceniem \texttt{ros2 bag play} z~opcją \texttt{-{}-clock} i~uruchamiając węzeł z~parametrem \texttt{use\_sim\_time} (WR-3). Czasem ramki jest wtedy chwila jej zapisu przez rejestrator, więc znaczniki czasu różnią się od uzyskanych na żywo o~opóźnienie przesyłania komunikatów.
 
 \section{Rejestracja danych}
 \label{sec:rejestracja}
 
-Wszystkie siedem tematów rejestruje narzędzie rosbag2 (WF-7), uruchamiane samoczynnie razem z~kontenerem. Każde uruchomienie tworzy nową sesję w~osobnym katalogu, a~opcja \texttt{-{}-max-bag-duration 600} rozpoczyna nowy plik MCAP co \SI{10}{min}~\cite{rosbag2}. Przy poprawnym zakończeniu rejestrator zamyka ostatni plik i~zapisuje opis sesji \texttt{metadata.yaml}. Po nagłym odcięciu zasilania opisu brakuje, a~ostatni plik może być niekompletny. Opis odtwarza wtedy polecenie \texttt{ros2 bag reindex}, a~utrata danych ogranicza się do ostatniego pliku (WN-5, podrozdział~\ref{sec:utrata_zasilania}).
+Wszystkie siedem tematów rejestruje narzędzie rosbag2 (WF-7), uruchamiane samoczynnie razem z~kontenerem. Każde uruchomienie tworzy nową sesję w~osobnym katalogu, a~opcja \texttt{-{}-max-bag-duration 600} rozpoczyna nowy plik MCAP co \SI{10}{min}~\cite{rosbag2}. Przy poprawnym zakończeniu rejestrator zamyka ostatni plik i~zapisuje opis sesji \texttt{metadata.yaml}. Po nagłym odcięciu zasilania opisu brakuje, a~ostatni plik może być niekompletny. Opis odtwarza wtedy polecenie \texttt{ros2 bag reindex}, uruchamiane ręcznie po ponownym starcie stacji (załącznik~\ref{app:instrukcja}), a~utrata danych ogranicza się do ostatniego pliku (WN-5, podrozdział~\ref{sec:utrata_zasilania}).
 
 \section{Interfejs użytkownika}
 \label{sec:interfejs}
@@ -309,9 +238,11 @@ Węzeł \texttt{display\_node} co sekundę odświeża obraz wyświetlacza za pom
   \label{rys:wyswietlacz}
 \end{figure}
 
-Przycisk zasilania obsługuje skrypt \texttt{power-button.sh}. Narzędzie \texttt{gpiomon} czeka na naciśnięcie przycisku na wyprowadzeniu GPIO3, a~skrypt wywołuje polecenie \texttt{poweroff} dopiero wtedy, gdy przycisk jest przytrzymany przez \SI{2}{s}. Chroni to przed przypadkowym wyłączeniem stacji. Po zakończeniu pracy systemu gaśnie dioda stanu (podrozdział~\ref{sec:polaczenia}).
-
 \section{Uruchamianie i~zamykanie systemu}
 \label{sec:start_stop}
 
-Usługa \texttt{ros2-adsb.service} uruchamia w~kontenerze skrypt \texttt{start\_nodes.sh} jako pierwszy proces. Skrypt buduje pakiety, uruchamia w~tle pięć węzłów i~rejestrator, a~następnie czeka na sygnał zakończenia. Przy zamykaniu systemu tylko pierwszy proces kontenera otrzymuje sygnał SIGTERM, który pozwala zakończyć pracę w~uporządkowany sposób, a~po \SI{30}{s} sygnał SIGKILL, który kończy procesy natychmiast~\cite{docker_stop}. Po sygnale SIGKILL rejestrator nie zamknąłby ostatniego pliku, dlatego skrypt przekazuje sygnał SIGTERM wszystkim procesom i~czeka na ich zakończenie.
+Po włączeniu zasilania systemd uruchamia usługę \texttt{dump1090.service}, a~po niej usługę \texttt{ros2-adsb.service}, która poleceniem \texttt{docker compose up} uruchamia kontener bez udziału operatora (WN-2). Pierwszym procesem kontenera jest skrypt \texttt{start\_nodes.sh}. Skrypt buduje pakiety, uruchamia w~tle pięć węzłów i~rejestrator, a~następnie czeka na sygnał zakończenia.
+
+Wyłączenie stacji przyciskiem (WF-10) obsługuje skrypt \texttt{power-button.sh}. Narzędzie \texttt{gpiomon} czeka na naciśnięcie przycisku na wyprowadzeniu GPIO3, a~skrypt wywołuje polecenie \texttt{poweroff} dopiero wtedy, gdy przycisk jest przytrzymany przez \SI{2}{s}. Chroni to przed przypadkowym wyłączeniem stacji. Przy zamykaniu systemu systemd zatrzymuje usługę \texttt{ros2-adsb.service} poleceniem \texttt{docker compose down}. Sygnał SIGTERM otrzymuje wtedy tylko pierwszy proces kontenera, a~po ustawionym czasie \SI{30}{s} wszystkie procesy są kończone sygnałem SIGKILL~\cite{docker_stop}.
+
+Rejestrator zakończony sygnałem SIGKILL nie zamknąłby ostatniego pliku, dlatego skrypt po otrzymaniu sygnału SIGTERM wysyła sygnał SIGINT do każdego węzła i~rejestratora, a~następnie czeka na ich zakończenie. Po zakończeniu pracy systemu gaśnie dioda stanu (podrozdział~\ref{sec:polaczenia}) i~zasilanie można odłączyć. Działanie opisanego oprogramowania sprawdzono w~badaniach przedstawionych w~rozdziale~\ref{chap:badania}.
