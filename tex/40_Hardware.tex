@@ -134,7 +134,7 @@ Moduł połączono z~interfejsem UART komputera przez wyprowadzenia GPIO14 (TXD)
 
 Antena odbiornika GPS musi mieć widok na niebo. W~pomieszczeniu moduł okresowo tracił pozycję, dlatego odsłonięta antena jest warunkiem wstępnym rejestracji sesji pomiarowej (podrozdział~\ref{sec:wymagania}). W~obudowie moduł umieszczono bezpośrednio pod pokrywą z~tworzywa sztucznego (podrozdział~\ref{sec:obudowa}). Wpływ obudowy na dostępność pozycji GPS oceniono w~podrozdziale~\ref{sec:czas_gnss}.
 
-Zdanie RMC dociera do komputera około \SI{0.15}{s} po początku sekundy, której dotyczy. Opóźnienie to uwzględniono w~modelu czasu jako parametr $d$ we wzorze~\eqref{eq:offset_pomiar}. Moduł nie przekazuje w~zdaniach NMEA informacji o~tym, czy podawany czas UTC uwzględnia aktualną liczbę sekund przestępnych. Skutki tego ograniczenia omówiono w~rozdziale~\ref{chap:badania}.
+Zdanie RMC dociera do komputera około \SI{0.15}{s} po początku sekundy, której dotyczy. Opóźnienie to uwzględniono w~modelu czasu jako parametr $d$ we wzorze~\eqref{eq:offset_pomiar}. 
 
 \section{Elementy obsługi i~schemat połączeń}
 \label{sec:polaczenia}
