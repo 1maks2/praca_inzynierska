@@ -238,7 +238,7 @@ Wartość $\sigma_{\delta}$ ze wzoru~\eqref{eq:offset_rozrzut} opisuje rozrzut p
 \end{equation}
 Oprogramowanie stacji stosuje wzór~\eqref{eq:korekta_czasu} na bieżąco do znaczników czasu wyników od chwili zgromadzenia trzech pomiarów. Do tego czasu wyniki mają znaczniki zegara komputera, a~informacja o~źródle czasu jest dołączana do każdego wyniku (WR-1).
 
-Przesunięcie $\delta$ nie jest stałe w~całej sesji. Zmienia się ono skokowo, gdy zegar komputera zostanie przestawiony, np.\ przez synchronizację z~serwerem NTP po uzyskaniu dostępu do sieci. Powolny dryf częstotliwości zegara komputera zmienia natomiast przesunięcie stopniowo i~jest śledzony przez przesuwające się okno pomiarów. Do wykrywania skoków przyjęto następujące reguły:
+Przesunięcie $\delta$ nie jest stałe w~całej sesji. Zmienia się ono skokowo, gdy zegar komputera zostanie przestawiony, np.\ przez synchronizację z~serwerem NTP po uzyskaniu dostępu do sieci. Skok wystąpi także wtedy, gdy odbiornik GPS po zimnym starcie poprawi podawany czas UTC (podrozdział~\ref{sec:czas_gnss}). Powolny dryf częstotliwości zegara komputera zmienia natomiast przesunięcie stopniowo i~jest śledzony przez przesuwające się okno pomiarów. Do wykrywania skoków przyjęto następujące reguły:
 \begin{enumerate}
   \item Pomiar różniący się od bieżącej mediany o~nie więcej niż \SI{1}{s} dołącza się do okna.
   \item Pomiar różniący się od mediany o~więcej niż \SI{1}{s} uznaje się za odstający i~nie dołącza się go do okna.
