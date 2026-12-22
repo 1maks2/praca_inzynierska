@@ -38,7 +38,8 @@ Badania podzielono na dwie grupy. Weryfikacja polegała na szukaniu błędów w~
     R-03 & 10.12.2026 & wieczór, pomieszczenie & 2,3 & -- & zamknięta, bez wentylatora & tak & T7 \\ \addlinespace[3pt]
     R-04 & 14--15.12.2026 & dzień i~noc, na zewnątrz, na końcu w~pomieszczeniu & 11,0 & 10 & zamknięta, bez wentylatora & tak & T4--T8 \\ \addlinespace[3pt]
     R-05 & \uzup{} & wieczór, \uzup{} & 1,0 & \uzup{} & \uzup{} & tak & T3 \\ \addlinespace[3pt]
-    R-06 & \uzup{} & \uzup{} & 0,5 & \uzup{} & \uzup{} & nie & T8 \\
+        R-06 & \uzup{} & \uzup{} & 0,5 & \uzup{} & \uzup{} & nie & T8 \\ \addlinespace[3pt]
+    R-08 & 19.12.2026 & popołudnie, na zewnątrz, teren otwarty & 2,2 & 0,5 & zamknięta, bez wentylatora & nie & T5, T8 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -368,14 +369,16 @@ Pozycje wyznaczone przez stację różniły się od pozycji programu dump1090 o~
 
 Pozycja lokalna była dostępna po \SIrange{0.48}{0.65}{s} (mediana), a~dla około \SI{40}{\percent} statków powietrznych już z~pierwszej ramki DF17. Program dump1090 nie zna położenia stacji (podrozdział~\ref{sec:srodowisko}), dlatego czeka na parę ramek parzystej i~nieparzystej, i~podawał pozycję dopiero po \SIrange{14.5}{27.3}{s}. Potwierdzenie pozycji trwało od \SIrange{36}{65}{s}, a~więc znacznie dłużej niż dla danych syntetycznych bez utraty ramek. Podobne czasy uzyskano dla danych syntetycznych przy utracie od \SIrange{80}{90}{\percent} ramek (tabela~\ref{tab:syn_utrata}). Statki powietrzne pojawiają się zwykle na granicy zasięgu, gdzie odbierana jest tylko część ich ramek, a~metoda globalna wymaga trzech zgodnych wyników. Krzywe nie dochodzą do \SI{100}{\percent}, ponieważ od części statków powietrznych odebrano tylko ramki bez pozycji, a~część była w~zasięgu zbyt krótko, aby uzyskać potwierdzenie. W~sesji R-04 pozycję uzyskało \SI{93.8}{\percent} statków powietrznych, a~pozycję potwierdzoną \SI{78.1}{\percent}. Pole jakości w~każdym komunikacie pozwala więc użytkownikowi danych korzystać z~pozycji lokalnych od razu i~odróżnić je od potwierdzonych.
 
-Komunikaty \texttt{AircraftState} mogą być wykorzystywane bezpośrednio przez inne programy środowiska ROS~2 (WF-6). Na rysunku~\ref{rys:rviz} przedstawiono pozycje statków powietrznych z~sesji R-04 w~programie RViz2 podczas odtwarzania nagrania.
+Komunikaty \texttt{AircraftState} mogą być wykorzystywane bezpośrednio przez inne programy środowiska ROS~2 (WF-6). Na rysunku~\ref{rys:rviz} przedstawiono pozycje statków powietrznych z~sesji R-08 w~programie RViz2 podczas odtwarzania nagrania.
 
 \begin{figure}[!htb]
   \centering
-  \wykres{rviz_R-04.png}{14cm}{8cm}{zrzut ekranu RViz2: statki powietrzne wokół stacji, kolor według jakości pozycji}
-  \caption{Pozycje statków powietrznych względem stacji w~programie RViz2 podczas odtwarzania nagrania sesji R-04; \uzup{opis kolorów}; opracowanie własne}
+  \includegraphics[width=10cm]{img/riviz_R08_topview_v2.png}
+  \caption{Pozycje statków powietrznych względem stacji bazowej w~programie RViz2 podczas odtwarzania nagrania sesji R-08, widok z~góry; $h$ oznacza wysokość statku powietrznego, żółte i zielone linie pokazują wcześniejsze ślady, okręgi narysowano co \SI{25}{km}, a~na obwodzie podano azymut w~stopniach; opracowanie własne}
   \label{rys:rviz}
 \end{figure}
+
+W~sesji R-08 sprawdzono także ciągłość śledzenia 52~statków powietrznych, które znalazły się w~odległości mniejszej niż \SI{40}{km} od stacji. Wykryto 14~przerw w~odbiorze pozycji dłuższych niż \SI{30}{s}. Wszystkie wystąpiły przy kącie elewacji od \SIrange{0.9}{2.7}{\degree} i~na wysokości od \SIrange{0.5}{2.1}{km}. W~dziewięciu przypadkach odbiór zanikał w~odległości około \SI{16}{km}, na wysokości od \SIrange{0.7}{0.8}{km}, co odpowiada podejściu do lądowania na pobliskim lotnisku. Liczba ramek odebranych w~ciągu minuty malała wtedy z~kilkuset do najwyżej kilku, co wskazuje na przesłonięcie sygnału przez teren lub przeszkody. Powyżej \SI{3}{\degree} nie stwierdzono żadnej takiej przerwy.
 
 \subsection{Synchronizacja czasu i~dostępność GNSS}
 \label{sec:czas_gnss}
