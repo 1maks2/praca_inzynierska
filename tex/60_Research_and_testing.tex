@@ -243,7 +243,7 @@ Wpływ wentylatora zbadano w~scenariuszu T7, w~dwóch kolejnych sesjach w~tym sa
   \end{tabular}
 \end{table}
 
-Wentylator obniżył temperaturę ustaloną o~\SI{30}{K}, z~\SI{65.2}{\degreeCelsius} do \SI{35.1}{\degreeCelsius}. Bez wentylatora dodatkowe obliczenia podnosiły temperaturę do \SI{78.9}{\degreeCelsius}, a~więc tylko o~\SI{1.1}{K} poniżej progu, a~z~wentylatorem nie przekraczały \SI{42.8}{\degreeCelsius}. Przyrost temperatury bez wentylatora, wynoszący około \SI{43}{K}, jest zgodny z~obserwacją z~sesji R-04 po przeniesieniu stacji do pomieszczenia. Przy założeniu, że przyrost ponad temperaturę otoczenia od niej nie zależy, w~otoczeniu o~temperaturze \SI{35}{\degreeCelsius} procesor bez wentylatora osiągnąłby około \SI{78}{\degreeCelsius} już przy małym obciążeniu, a~z~wentylatorem około \SI{48}{\degreeCelsius}. Nasłonecznienie obudowy dodatkowo podniosłoby obie wartości. Wymaganie WN-6 jest więc spełnione z~zapasem tylko z~wentylatorem, który stanowi element docelowej konfiguracji stacji.
+Wentylator obniżył temperaturę ustaloną o~\SI{30}{K}, z~\SI{65.2}{\degreeCelsius} do \SI{35.1}{\degreeCelsius}. Bez wentylatora dodatkowe obliczenia podnosiły temperaturę do \SI{78.9}{\degreeCelsius}, a~więc tylko o~\SI{1.1}{K} poniżej progu, a~z~wentylatorem nie przekraczały \SI{42.8}{\degreeCelsius}. Przyrost temperatury bez wentylatora, wynoszący około \SI{43}{K}, jest zgodny z~obserwacją z~sesji R-04 po przeniesieniu stacji do pomieszczenia. Przy założeniu, że przyrost ponad temperaturę otoczenia od niej nie zależy, w~otoczeniu o~temperaturze \SI{35}{\degreeCelsius} procesor bez wentylatora osiągnąłby około \SI{78}{\degreeCelsius} już przy małym obciążeniu, a~z~wentylatorem około \SI{48}{\degreeCelsius}. Sesja R-10 przebiegała przy natężeniu ruchu \num{9.1}~ramek na sekundę, a~w~terenie, np.\ w~sesji R-08, wynosiło ono średnio 127~ramek na sekundę. Według zależności~\eqref{eq:ruch_cpu} procesy stacji wykorzystywałyby wtedy dodatkowo około \SI{35}{\percent} czasu jednego rdzenia (podrozdział~\ref{sec:obciazenie}), co jeszcze podniosłoby temperaturę procesora. Nasłonecznienie obudowy dodatkowo podniosłoby obie wartości. Wymaganie WN-6 jest więc spełnione z~zapasem tylko z~wentylatorem, który stanowi element docelowej konfiguracji stacji.
 
 \subsection{Odporność na nagłą utratę zasilania}
 \label{sec:utrata_zasilania}
@@ -568,6 +568,20 @@ Procesy stacji wykorzystywały średnio \SI{24}{\percent} mocy obliczeniowej pro
 
 Nagranie przyrastało od \SI{16}{MB} na godzinę w~sesji R-02 do \SI{117}{MB} na godzinę w~sesji R-08, zależnie od natężenia odbieranego ruchu. Przy około \SI{30}{GB} wolnego miejsca w~pamięci USB wystarcza to nawet przy największym natężeniu na ponad \SI{250}{h} zapisu, czyli wielokrotnie więcej niż czas pracy na jednym naładowaniu źródła zasilania.
 
+\subsection{Oznaczanie statków powietrznych na obrazie z~kamery}
+\label{sec:kamera}
+
+Na zakończenie badań sprawdzono, czy dane stacji pozwalają oznaczać statki powietrzne na obrazie z~kamery, czyli w~zastosowaniu opisanym w~rozdziale~\ref{chap:wstep}. W~trakcie sesji R-07 kamera internetowa Logitech C310 o~rozdzielczości $1280 \times 720$~pikseli, połączona z~komputerem przenośnym, rejestrowała niebo z~częstotliwością około 10~klatek na sekundę. Zegar komputera przenośnego był synchronizowany przez NTP z~błędem nie większym niż około \SI{22}{ms}. Parametry wewnętrzne kamery wyznaczono z~31~zdjęć szachownicy kalibracyjnej, z~błędem reprojekcji \SI{0.53}{px}. Opóźnienie obrazu względem jego znacznika czasu, wynoszące \SI{0.62}{s} z~rozrzutem \SI{\pm 0.04}{s}, zmierzono, filmując zegar synchronizowany przez internet. Orientację kamery wyznaczono metodą najmniejszych kwadratów z~73~ręcznych zaznaczeń trzech przelotów, porównując je z~kierunkami do statków powietrznych interpolowanymi do chwil wykonania klatek. Przykład oznaczenia przedstawiono na rysunku~\ref{rys:kamera}.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=16cm]{kamera_R-07.png}
+  \caption{Klatka nagrania z~kamery w~sesji R-07 z~oznaczeniem wyznaczonym z~danych stacji; kwadrat -- położenie statku powietrznego na obrazie, podpis -- znak wywoławczy i~odległość od stacji, w~lewym dolnym rogu -- powiększenie otoczenia oznaczenia; opracowanie własne}
+  \label{rys:kamera}
+\end{figure}
+
+Mediana odległości między zaznaczonym a~obliczonym położeniem statku powietrznego wyniosła \SI{3.0}{px}, co odpowiada kątowi \SI{0.12}{\degree} i~około \SI{45}{m} w~odległości \SI{22}{km}. W~sprawdzeniu krzyżowym, w~którym orientację wyznaczano z~dwóch przelotów i~oceniano na trzecim, mediana wyniosła \SI{4.5}{px} (\SI{70}{m}), a~P95 \SI{8.7}{px} (\SI{134}{m}). Błąd wzdłuż toru lotu odpowiadał przesunięciu w~czasie od \SIrange{-0.23}{0.29}{s}, o~różnych znakach dla statków powietrznych lecących tym samym korytarzem. Wskazuje to na opóźnienie pozycji po stronie statku powietrznego, mieszczące się w~wartości \SI{0.6}{s} z~tabeli~\ref{tab:budzet_bledow}. Wynik ma charakter demonstracji, ponieważ trzy przeloty przebiegały w~jednym korytarzu w~odległości od \SIrange{20}{24}{km} i~posłużyły także do wyznaczenia orientacji. Statki powietrzne były widoczne głównie dzięki smugom kondensacyjnym, a~trzech innych, przewidzianych w~kadrze, nie było widać z~powodu chmur i~drzew.
+
 \section{Zestawienie wyników z~wymaganiami}
 \label{sec:zestawienie_wynikow}
 
@@ -597,7 +611,7 @@ Wyniki badań odniesiono do wymagań z~podrozdziału~\ref{sec:wymagania} w~tabel
     WN-3 & T8 & pełny zapis i~czas GPS w~sesjach bez dostępu do sieci (R-07, R-08) & tak \\
     WN-4 & T3 & średnio \SI{0.14}{ms} na ramkę, \SI{0.19}{ms} na ramkę ADS-B & tak \\
     WN-5 & T6 & utrata od \SIrange{6.6}{8.5}{min} & tak \\
-    WN-6 & T7 & \SI{35.1}{\degreeCelsius} z~wentylatorem, \SI{65.2}{\degreeCelsius} bez wentylatora, maks.\ \SI{78.9}{\degreeCelsius} & tak \\
+    WN-6 & T7 & \SI{35.1}{\degreeCelsius} z~wentylatorem, \SI{65.2}{\degreeCelsius} bez wentylatora, maks.\ \SI{78.9}{\degreeCelsius}; spełnione z~wentylatorem & tak \\
     WN-7 & inspekcja & obraz Docker, wersje pakietów w~repozytorium & tak \\ \addlinespace[3pt]
     WR-1 & T8 & $\sigma_\delta \leq \SI{0.004}{s}$ z~NTP i~bez NTP, $|\hat{\delta}| \leq \SI{0.010}{s}$ przy NTP & tak \\
     WR-2 & T5 & pozycja stacji zapisywana co \SI{1}{s} & tak \\
