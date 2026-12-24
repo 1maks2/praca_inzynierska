@@ -22,9 +22,9 @@ Oczekiwanym rezultatem pracy jest działający prototyp stacji bazowej zasilanej
 Zakres pracy obejmuje:
 \begin{itemize}
   \item sformułowanie wymagań, projekt architektury stacji i~model wyznaczania danych referencyjnych,
-  \item porównanie i~wybór odbiornika SDR oraz platformy wbudowanej, budowę prototypu z~komputerem Raspberry Pi~4B i~odbiornikiem RTL-SDR Blog V3 oraz obudowę wykonaną w~technice druku 3D,
-  \item węzły ROS~2 Jazzy w~kontenerze Docker, w~tym własny dekoder wyznaczający pozycje statków powietrznych dwiema metodami rozstrzygania niejednoznaczności CPR oraz ich położenie względem stacji,
-  \item korektę znaczników czasu wyników na podstawie czasu z~odbiornika GPS, działającą bez dostępu do internetu,
-  \item zapis wszystkich danych surowych i~przetworzonych narzędziem rosbag2, odporny na nagłą utratę zasilania,
-  \item badania dekodera, dokładności czasu, zasięgu odbioru, czasu pracy na baterii i~warunków termicznych.
+  \item porównanie i~wybór odbiornika SDR oraz platformy wbudowanej a~następnie budowę prototypu w~oparciu o~wybrane rozwiązania,
+  \item opracowanie architektury i oprogramowania opartej na ROS~2, w~tym własny dekoder wyznaczający pozycje statków powietrznych dwiema metodami rozstrzygania niejednoznaczności CPR oraz ich położenie względem stacji,
+  \item korektę znaczników czasu danych na podstawie czasu z~odbiornika GPS, działającą bez dostępu do internetu,
+  \item zapis wszystkich danych surowych i~przetworzonych narzędziem rosbag2, odpornym na nagłą utratę zasilania,
+  \item badania i testy stacji pod względem: jakości danych, dokładności czasu, zasięgu odbioru, czasu pracy na baterii i~warunków termicznych.
 \end{itemize}

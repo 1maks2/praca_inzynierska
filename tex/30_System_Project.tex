@@ -246,7 +246,7 @@ Przesunięcie $\delta$ nie jest stałe w~całej sesji. Zmienia się ono skokowo,
 \end{enumerate}
 Skok zostaje więc wykryty po około \SI{3}{s}, a~wyniki opublikowane w~tym czasie mają znaczniki wyznaczone z~poprzedniego przesunięcia.
 
-Pary $(t_k, \tau_k)$ są zapisywane w~każdej sesji zgodnie z~wymaganiem WR-3, dlatego przesunięcie można wyznaczyć ponownie po zakończeniu pomiarów. W~przetwarzaniu sesji przyjmuje się jedno przesunięcie dla całej sesji, równe medianie pomiarów z~ostatnich \SI{10}{min} sesji, wykonanych po ostatnim wykrytym skoku. Okno to zawiera około 600~pomiarów, więc mediana jest mniej wrażliwa na chwilowe zakłócenia niż w~oknie stosowanym na bieżąco. Takie postępowanie zakłada, że zegar komputera nie był przestawiany w~trakcie sesji. Założenie to jest spełnione w~terenie bez dostępu do sieci. Jeżeli stacja uzyska dostęp do internetu w~trakcie sesji, np.\ po połączeniu z~komputerem udostępniającym swoje połączenie, zegar może zostać przestawiony przez NTP. Skok jest wtedy widoczny w~zapisanych parach $(t_k, \tau_k)$, a~część sesji sprzed skoku wymaga osobnego przesunięcia.
+Pary $(t_k, \tau_k)$ są zapisywane w~każdej sesji zgodnie z~wymaganiem WR-3, dlatego przesunięcie można wyznaczyć ponownie po zakończeniu pomiarów. W~przetwarzaniu sesji przesunięcie wyznacza się dla każdej chwili jako medianę pomiarów z~okna o~szerokości \SI{5}{min} wokół niej. Okno to zawiera około 300~pomiarów, więc mediana jest mniej wrażliwa na chwilowe zakłócenia niż w~oknie stosowanym na bieżąco, a~jednocześnie nadąża za powolną zmianą przesunięcia, np.\ przy pracy bez synchronizacji NTP. Skoki przesunięcia rozpoznaje się po tym, który z~odstępów między kolejnymi pomiarami jest nietypowy, ponieważ zdania RMC przychodzą co sekundę. Przestawienie zegara komputera, np.\ przez NTP po uzyskaniu dostępu do sieci, zmienia odstęp wskazań $t_k$, dlatego części sesji przed skokiem i~po nim przetwarza się osobno. Poprawienie czasu przez odbiornik GPS zmienia odstęp $\tau_k$. Pomiary sprzed takiego skoku są błędne i~się je pomija.
 
 \subsection{Położenie statku powietrznego względem stacji}
 \label{sec:model_geometria}
@@ -338,7 +338,7 @@ Znacznik czasu wyniku nie jest chwilą, w~której statek powietrzny wyznaczył s
     propagacja sygnału z~satelity & 67--\SI{86}{ms} & orbita na wysokości ok.\ \SI{20200}{km}~\cite{gpsgov_space} & kompensuje odbiornik \\ \addlinespace[2pt]
     przygotowanie zdania RMC & ok.\ \SI{64}{ms} & zmierzone $d$ pomniejszone o~transmisję i~średnie oczekiwanie & kompensuje $d$ \\ \addlinespace[2pt]
     transmisja zdania łączem szeregowym & ok.\ \SI{73}{ms} & ok.\ 70~znaków po 10~bitów przy \SI{9600}{bit/s}~\cite{nmea0183} & kompensuje $d$ \\ \addlinespace[2pt]
-    oczekiwanie na odczyt portu & 0--\SI{27}{ms} & odczyt co \SI{100}{ms}, zdanie czytane do końca & rozrzut $d$ ok.\ \SI{\pm 10}{ms} \\
+    oczekiwanie na odczyt portu & 0--\SI{40}{ms} & odczyt co \SI{100}{ms}, zdanie czytane do końca & rozrzut $d$ ok.\ \SI{\pm 10}{ms} \\
     \bottomrule
   \end{tabular}
 \end{table}

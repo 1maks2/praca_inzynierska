@@ -15,11 +15,11 @@ W~podrozdziale opisano stanowisko badawcze i~sposób przetwarzania zarejestrowan
 \subsection{Stanowisko badawcze i~przetwarzanie danych}
 \label{sec:stanowisko}
 
-Badania podzielono na dwie grupy. Weryfikacja polegała na szukaniu błędów w~oprogramowaniu na danych o~znanym wyniku. Objęła testy jednostkowe modułu \texttt{adsb\_decoder.py}, kontroli sumy zdań NMEA i~klasy \texttt{ClockOffset} oraz badanie dekodera na ramkach syntetycznych. Walidacja polegała na sprawdzeniu wymagań w~warunkach rzeczywistych podczas sesji terenowych. Antenę ADS-B we wszystkich sesjach ustawiano na statywie, a~w~sesjach na zewnątrz moduł GPS miał widok nieba, jak na rysunku~\ref{rys:stanowisko}. Warunki poszczególnych sesji, w~tym zastosowanie obudowy, podano w~tabeli~\ref{tab:sesje}. Każde uruchomienie stacji tworzyło osobną sesję pomiarową. Sesje wykorzystane w~badaniach zestawiono w~tabeli~\ref{tab:sesje}, podając opis miejsca bez współrzędnych stacji.
+Badania podzielono na dwie grupy. Weryfikacja polegała na szukaniu błędów w~oprogramowaniu na danych o~znanym wyniku. Objęła testy jednostkowe modułu \texttt{adsb\_decoder.py}, kontroli sumy zdań NMEA i~klasy \texttt{ClockOffset} oraz badanie dekodera na ramkach syntetycznych. Walidacja polegała na sprawdzeniu wymagań w~warunkach rzeczywistych podczas sesji terenowych. Antenę ADS-B we wszystkich sesjach ustawiano na statywie, a~w~sesjach na zewnątrz moduł GPS miał widok nieba, jak na rysunku~\ref{rys:stanowisko}. Każde uruchomienie stacji tworzyło osobną sesję pomiarową. Sesje wykorzystane w~badaniach zestawiono w~tabeli~\ref{tab:sesje}, podając opis miejsca bez współrzędnych stacji. Numeracja pomija krótkie sesje próbne, których nie wykorzystano w~badaniach.
 
 \begin{figure}[!htb]
   \centering
-  \miejsce{12cm}{7cm}{zdjęcie stanowiska badawczego: stacja w~obudowie, antena na statywie, moduł GPS z~widokiem nieba}
+  \wykres{stanowisko.jpg}{12cm}{7cm}{zdjęcie stanowiska badawczego: stacja w~obudowie, antena na statywie, moduł GPS z~widokiem nieba}
   \caption{Stanowisko badawcze podczas sesji terenowej; opracowanie własne}
   \label{rys:stanowisko}
 \end{figure}
@@ -34,12 +34,14 @@ Badania podzielono na dwie grupy. Weryfikacja polegała na szukaniu błędów w~
     ID & Data & Miejsce i~pora & Czas [h] & Antena [m] & Obudowa, wentylator & NTP & Scenariusze \\
     \midrule
     R-01 & 19.10.2026 & wieczór, pomieszczenie, antena przy oknie & 3,7 & -- & bez obudowy & -- & T6 \\ \addlinespace[3pt]
-    R-02 & 2.12.2026 & wieczór, na zewnątrz & 1,6 & 10 & bez obudowy & tak & T4, T5, T6, T8 \\ \addlinespace[3pt]
+    R-02 & 2.12.2026 & wieczór, na zewnątrz, zabudowa miejska & 1,6 & 10 & bez obudowy & tak & T4, T5, T6, T8 \\ \addlinespace[3pt]
     R-03 & 10.12.2026 & wieczór, pomieszczenie & 2,3 & -- & zamknięta, bez wentylatora & tak & T7 \\ \addlinespace[3pt]
-    R-04 & 14--15.12.2026 & dzień i~noc, na zewnątrz, na końcu w~pomieszczeniu & 11,0 & 10 & zamknięta, bez wentylatora & tak & T4--T8 \\ \addlinespace[3pt]
-    R-05 & \uzup{} & wieczór, \uzup{} & 1,0 & \uzup{} & \uzup{} & tak & T3 \\ \addlinespace[3pt]
-        R-06 & \uzup{} & \uzup{} & 0,5 & \uzup{} & \uzup{} & nie & T8 \\ \addlinespace[3pt]
-    R-08 & 19.12.2026 & popołudnie, na zewnątrz, teren otwarty & 2,2 & 0,5 & zamknięta, bez wentylatora & nie & T5, T8 \\
+    R-04 & 14--15.12.2026 & dzień i~noc, na zewnątrz, zabudowa miejska, na końcu w~pomieszczeniu & 11,0 & 10 & zamknięta, bez wentylatora & tak & T4--T8 \\ \addlinespace[3pt]
+    R-05 & 20.12.2026 & popołudnie, na zewnątrz, zabudowa miejska & 1,7 & 10 & zamknięta, bez wentylatora & tak & T3, T5 \\ \addlinespace[3pt]
+    R-07 & 19.12.2026 & dzień, na zewnątrz, zabudowania w~odległości ok.\ \SI{20}{m} & 1,6 & 1,5 & zamknięta, bez wentylatora & nie & T5, T8 \\ \addlinespace[3pt]
+    R-08 & 19.12.2026 & popołudnie, na zewnątrz, teren otwarty & 2,2 & 0,5 & zamknięta, bez wentylatora & nie & T5, T8 \\ \addlinespace[3pt]
+    R-09 & 22.12.2026 & popołudnie, pomieszczenie, antena przy zamkniętym oknie & 1,2 & -- & zamknięta, z~wentylatorem & tak & T7 \\ \addlinespace[3pt]
+    R-10 & 22.12.2026 & wieczór, pomieszczenie, antena przy zamkniętym oknie & 2,2 & -- & zamknięta, bez wentylatora & tak & T7 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -69,12 +71,12 @@ Scenariusze badań zestawiono w~tabeli~\ref{tab:scenariusze}. Scenariusze T1 i~T
     \midrule
     T1 & dekoder na danych syntetycznych & ramki DF17 o~znanej trajektorii, utrata ramek, przekłamania bitów, błędna pozycja stacji & W1, W2, W3 & WF-2, WF-3, WF-5, WR-4, WR-5 \\ \addlinespace[3pt]
     T2 & kontrola zdań NMEA i~korekta znaczników czasu & zdania poprawne i~uszkodzone, symulowane przestawienia zegara & -- & WF-4, WR-1 \\ \addlinespace[3pt]
-    T3 & uruchomienie i~praca w~czasie rzeczywistym & działająca stacja, ramki syntetyczne i~nagrane & W5, W8 & WF-6, WN-2, WN-4 \\ \addlinespace[3pt]
+    T3 & uruchomienie, praca w~czasie rzeczywistym i~obciążenie procesora & działająca stacja, ramki syntetyczne, sesja przy dużym natężeniu ruchu & W5, W8 & WF-6, WN-2, WN-4 \\ \addlinespace[3pt]
     T4 & odtworzenie nagrania i~porównanie z~dump1090 & nagrane ramki i~wiadomości SBS & W1, W2, W3, W4, W6 & WF-3, WR-3, WR-4, WR-5 \\ \addlinespace[3pt]
-    T5 & sesje terenowe & sesje dzienne i~nocne w~różnych miejscach & W5, W7, W10 & WF-1, WF-7, WR-2 \\ \addlinespace[3pt]
+    T5 & sesje terenowe, jakość danych referencyjnych & sesje w~zabudowie miejskiej i~na terenie otwartym & W5, W7, W10--W15 & WF-1, WF-3, WF-7, WR-2, WR-5 \\ \addlinespace[3pt]
     T6 & zasilanie & praca od pełnego naładowania, nagłe odcięcie zasilania, wyłączenie przyciskiem & W10 & WN-1, WN-5, WF-10 \\ \addlinespace[3pt]
     T7 & warunki termiczne & sesje z~wentylatorem i~bez wentylatora & W10 & WN-6, WF-9 \\ \addlinespace[3pt]
-    T8 & przesunięcie zegara & sesje z~synchronizacją NTP i~bez niej, zimny start odbiornika GPS & W9 & WF-4, WR-1 \\
+    T8 & przesunięcie zegara & sesje z~synchronizacją NTP i~bez dostępu do sieci, zimny start odbiornika GPS & W9 & WF-4, WN-3, WR-1 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -82,27 +84,27 @@ Scenariusze badań zestawiono w~tabeli~\ref{tab:scenariusze}. Scenariusze T1 i~T
 \subsection{Wskaźniki jakości}
 \label{sec:wskazniki}
 
-Wskaźniki jakości zestawiono w~tabeli~\ref{tab:wskazniki}. Oznaczono w~niej przez $N$ liczbę wyznaczonych pozycji, $N_V$ liczbę pozycji potwierdzonych (VERIFIED), $N_R$ liczbę pozycji odrzuconych przez kontrolę wiarygodności, $N_{\mathrm{s}}$ liczbę statków powietrznych, od których odebrano ramki DF17, a~$N_{\mathrm{s,p}}$ liczbę tych statków, dla których wyznaczono pozycję. Czas $T_1$ liczono od pierwszej ramki DF17 danego statku powietrznego do jego pierwszej pozycji. Błąd pozycji $e$ obliczano jako odległość między pozycją stacji a~pozycją odniesienia tego samego statku z~tej samej chwili, z~tolerancją \SI{1}{s}. Wymaganie uznawano za spełnione, gdy wskaźnik osiągnął próg we wszystkich sesjach, w~których go wyznaczono. Wyniki, które nie osiągnęły progu, omówiono jako ograniczenia w~rozdziale~\ref{chap:podsumowanie}.
+Wskaźniki jakości zestawiono w~tabeli~\ref{tab:wskazniki}. Oznaczono w~niej przez $N$ liczbę wyznaczonych pozycji, $N_V$ liczbę pozycji potwierdzonych (VERIFIED), $N_R$ liczbę pozycji odrzuconych przez kontrolę wiarygodności, $N_{\mathrm{s}}$ liczbę statków powietrznych, od których odebrano ramki DF17, a~$N_{\mathrm{s,p}}$ liczbę tych statków, dla których wyznaczono pozycję. Czas $T_1$ liczono od pierwszej ramki DF17 danego statku powietrznego do jego pierwszej pozycji. Błąd pozycji $e$ obliczano jako odległość między pozycją stacji a~pozycją odniesienia tego samego statku z~tej samej chwili, z~tolerancją \SI{1}{s}. Wskaźniki od W11 do W15, opisujące jakość danych referencyjnych w~otoczeniu stacji, zdefiniowano w~podrozdziale~\ref{sec:jakosc_referencji}. Wymaganie uznawano za spełnione, gdy wskaźnik osiągnął próg we wszystkich sesjach, w~których go wyznaczono. Wyniki, które nie osiągnęły progu, omówiono jako ograniczenia w~rozdziale~\ref{chap:podsumowanie}.
 
 \begin{table}[!htb]
   \centering
   \caption{Wskaźniki jakości wyników badań}
   \label{tab:wskazniki}
   \small
-  \begin{tabular}{>{\raggedright}p{0.8cm} >{\raggedright}p{3.4cm} >{\raggedright}p{5.0cm} >{\raggedright}p{2.8cm} >{\raggedright\arraybackslash}p{1.9cm}}
+  \begin{tabular}{>{\raggedright}p{0.8cm} >{\raggedright}p{2.8cm} >{\raggedright}p{6.3cm} >{\raggedright}p{2.2cm} >{\raggedright\arraybackslash}p{1.8cm}}
     \toprule
     ID & Wskaźnik & Definicja & Próg & Wymaganie \\
     \midrule
-    W1 & błąd pozycji & mediana, P95 i~maksimum błędu $e$ względem odniesienia & mediana $\leq \SI{10}{m}$ & WR-5 \\ \addlinespace[3pt]
-    W2 & udział pozycji potwierdzonych i~odrzuconych & $\eta_V = N_V / N$, $\eta_R = N_R / (N + N_R)$ & $\eta_V \geq \SI{90}{\percent}$ po \SI{30}{s} śledzenia & WR-4 \\ \addlinespace[3pt]
-    W3 & czas do pierwszej pozycji & mediana i~P90 czasu $T_1$ dla pozycji LOCAL, VERIFIED i~dump1090 & -- & WF-3 \\ \addlinespace[3pt]
+    W1 & błąd pozycji & mediana, P95 i~maksimum błędu $e$ & mediana $\leq \SI{10}{m}$ & WR-5 \\ \addlinespace[3pt]
+    W2 & udział pozycji potwierdzonych & $\eta_V = N_V / N$, $\eta_R = N_R / (N + N_R)$ & $\eta_V \geq \SI{90}{\percent}$ po \SI{30}{s} śledzenia & WR-4 \\ \addlinespace[3pt]
+    W3 & czas do pierwszej pozycji & mediana i~P90 czasu $T_1$ dla LOCAL, VERIFIED i~dump1090 & -- & WF-3 \\ \addlinespace[3pt]
     W4 & pokrycie & $\kappa = N_{\mathrm{s,p}} / N_{\mathrm{s}}$ dla dekodera stacji i~dump1090 & -- & WF-3 \\ \addlinespace[3pt]
     W5 & odbiór ramek & liczba ramek na sekundę, udział ramek DF17 z~poprawną sumą CRC & -- & WF-1 \\ \addlinespace[3pt]
     W6 & okres aktualizacji & mediana odstępów między kolejnymi pozycjami statku & -- & WF-3 \\ \addlinespace[3pt]
-    W7 & zasięg & maksimum i~P95 odległości pozycji VERIFIED, maksimum w~sektorach co \SI{10}{\degree} & porównanie ze wzorem~\eqref{eq:zasieg} & WF-1 \\ \addlinespace[3pt]
-    W8 & czas przetworzenia ramki & średnia i~P99 czasu przetworzenia jednej ramki przez dekoder & średnia $\leq \SI{1}{ms}$ & WN-4 \\ \addlinespace[3pt]
+    W7 & zasięg & maksimum i~P95 odległości pozycji VERIFIED, maksimum w~sektorach azymutu i~przedziałach wysokości & porównanie ze wzorem~\eqref{eq:zasieg} & WF-1 \\ \addlinespace[3pt]
+    W8 & czas przetworzenia ramki & średnia i~P95 czasu przetworzenia ramki przez dekoder & średnia $\leq \SI{1}{ms}$ & WN-4 \\ \addlinespace[3pt]
     W9 & przesunięcie zegara & $\hat{\delta}$ ze wzoru~\eqref{eq:offset_mediana}, $\sigma_\delta$ ze wzoru~\eqref{eq:offset_rozrzut} & $\sigma_\delta \leq \SI{0.1}{s}$ & WR-1 \\ \addlinespace[3pt]
-    W10 & praca w~terenie & $T_{\mathrm{bat}}$, temperatura maksymalna $\vartheta_{\max}$, utracone nagranie, udział czasu z~pozycją GPS $\eta_{\mathrm{GPS}}$ & $\geq \SI{8}{h}$, $< \SI{80}{\degreeCelsius}$, $\leq \SI{10}{min}$ & WN-1, WN-5, WN-6 \\
+    W10 & praca w~terenie & $T_{\mathrm{bat}}$, temperatura $\vartheta_{\max}$, utracone nagranie, udział czasu z~pozycją GPS $\eta_{\mathrm{GPS}}$ & $\geq \SI{8}{h}$, $< \SI{80}{\degreeCelsius}$, $\leq \SI{10}{min}$ & WN-1, WN-5, WN-6 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -116,30 +118,34 @@ W~podrozdziale przedstawiono wyniki badań zasięgu odbioru, czasu pracy na zasi
 \subsection{Zasięg odbioru}
 \label{sec:zasieg}
 
-Zasięg odbioru wyznaczono w~scenariuszu T5 jako odległość pozycji potwierdzonych od stacji (wskaźnik W7). Pozycje VERIFIED wybrano dlatego, że błędna pozycja lokalna dalekiego statku powietrznego zawyżałaby zasięg. Wyniki dla najdłuższej sesji R-04 przedstawiono na rysunkach~\ref{rys:zasieg_bieg} i~\ref{rys:zasieg_wys}.
+Zasięg odbioru wyznaczono w~scenariuszu T5 jako odległość pozycji potwierdzonych od stacji (wskaźnik W7). Pozycje VERIFIED wybrano dlatego, że błędna pozycja lokalna dalekiego statku powietrznego zawyżałaby zasięg. Porównano dwie sesje o~różnym otoczeniu anteny. W~sesji R-04 antenę umieszczono w~zabudowie miejskiej, około \SI{10}{m} nad terenem, przy ścianie budynku, który przesłaniał część kierunków wschodnich. W~sesji R-08 antena stała na terenie otwartym, około \SI{0.5}{m} nad terenem, bez przeszkód w~promieniu około \SI{20}{m}. Największą odległość odbioru w~sektorach azymutu przedstawiono na rysunku~\ref{rys:sektory}.
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=10cm]{rys_zasieg_bieg_R-04.pdf}
-  \caption{Maksymalny zasięg odbioru pozycji potwierdzonych w~sektorach azymutu co \SI{10}{\degree} w~sesji R-04; opracowanie własne}
-  \label{rys:zasieg_bieg}
+  \includegraphics[width=9cm]{rys_sektory_R-04_R-08.pdf}
+  \caption{Maksymalna odległość odbioru pozycji potwierdzonych w~sektorach azymutu co \SI{10}{\degree} w~sesjach R-04 i~R-08; opracowanie własne}
+  \label{rys:sektory}
 \end{figure}
+
+Największa odległość odbioru wyniosła \SI{147}{km} w~sesji R-04 i~\SI{265}{km} w~sesji R-08. W~zabudowie miejskiej najdalej odbierano statki powietrzne na zachodzie i~północy, do \SI{147}{km} w~sektorze od \SIrange{270}{280}{\degree} i~do \SI{124}{km} w~sektorze od \SIrange{0}{10}{\degree}. W~części sektorów, np.\ od \SIrange{190}{200}{\degree} i~od \SIrange{300}{340}{\degree}, największa odległość nie przekraczała \SI{35}{km}. Na terenie otwartym zasięg w~żadnym sektorze nie był mniejszy niż \SI{73}{km}, a~największy był na południowym wschodzie, gdzie w~sektorze od \SIrange{150}{160}{\degree} wyniósł \SI{265}{km}. Większą odległość niż na terenie otwartym uzyskano w~sesji R-04 tylko w~czterech sektorach, na północy i~w~sektorze od \SIrange{200}{210}{\degree}. Wartość w~sektorze zależy jednak nie tylko od przeszkód, ale też od ruchu lotniczego: w~kierunkach, w~których w~czasie sesji nie przelatywały odległe statki powietrzne, nie można było ich odebrać.
+
+Zależność odległości odbioru od wysokości statku powietrznego przedstawiono na rysunku~\ref{rys:pokrycie} w~postaci diagramu pokrycia pionowego. Odcienie szarości pokazują liczbę pozycji VERIFIED z~sesji R-04 w~komórkach wykresu, a~linie schodkowe największą odległość odbioru w~przedziałach wysokości co \SI{1}{km} w~obu sesjach. Zacieniony obszar leży poniżej horyzontu wyznaczonego ze wzoru~\eqref{eq:zasieg}, a~linie kropkowane łączą punkty o~jednakowym kącie elewacji. Prawy panel przedstawia udział pozycji w~przedziałach kąta elewacji.
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=16cm]{rys_zasieg_wys_R-04.pdf}
-  \caption{Odległość odbioru pozycji potwierdzonych w~funkcji wysokości statku powietrznego na tle zasięgu ze wzoru~\eqref{eq:zasieg} w~sesji R-04; opracowanie własne}
-  \label{rys:zasieg_wys}
+  \includegraphics[width=16cm]{rys_pokrycie_R-04_R-08.pdf}
+  \caption{Diagram pokrycia pionowego: położenie pozycji potwierdzonych względem stacji i~największa odległość odbioru w~przedziałach wysokości w~sesjach R-04 i~R-08 na tle horyzontu ze wzoru~\eqref{eq:zasieg}; po prawej udział pozycji w~przedziałach kąta elewacji; opracowanie własne}
+  \label{rys:pokrycie}
 \end{figure}
 
-Największa odległość odbioru wyniosła \SI{147}{km}, a~\SI{95}{\percent} pozycji leżało bliżej niż \SI{64}{km}. Antenę umieszczono w~zabudowie miejskiej, około \SI{10}{m} nad terenem, przy ścianie budynku, który przesłaniał część kierunków wschodnich. Najdalej odbierano statki powietrzne na zachodzie i~północy, do \SI{147}{km} w~sektorze od \SIrange{270}{280}{\degree} i~do \SI{124}{km} w~sektorze od \SIrange{0}{10}{\degree}. W~części sektorów, np.\ od \SIrange{190}{200}{\degree} i~od \SIrange{300}{340}{\degree}, największa odległość nie przekraczała \SI{35}{km}. Wartość w~sektorze zależy jednak nie tylko od przeszkód, ale też od ruchu lotniczego: w~kierunkach, w~których w~czasie sesji nie przelatywały odległe statki powietrzne, nie można było ich odebrać. Wszystkie punkty na rysunku~\ref{rys:zasieg_wys} leżą wyraźnie poniżej krzywej ze wzoru~\eqref{eq:zasieg}. Statki powietrzne lecące na wysokości od \SIrange{10}{12}{km} odbierano najdalej z~około \SI{150}{km}, choć ze względu na krzywiznę Ziemi byłyby widoczne z~ponad \SI{400}{km}. Zasięg ograniczała więc nie krzywizna Ziemi, lecz moc odbieranego sygnału, zależna od czułości odbiornika i~anteny, oraz przeszkody wokół stacji. Zasięg w~miejscu o~odsłoniętym horyzoncie zbadano w~sesji \uzup{R-07}.
+Statki powietrzne lecące na wysokości od \SIrange{10}{12}{km} odbierano z~odległości do około \SI{147}{km} w~sesji R-04 i~do \SI{265}{km} w~sesji R-08, podczas gdy według wzoru~\eqref{eq:zasieg} statek na wysokości \SI{11}{km} znajduje się nad horyzontem do odległości \SI{434}{km}. Mediana kąta elewacji punktów obwiedni wyniosła \SI{3.2}{\degree} w~sesji R-04 i~\SI{2.5}{\degree} w~sesji R-08, a~najmniejszy kąt elewacji odebranej pozycji \SI{0.33}{\degree} i~\SI{0.89}{\degree}. Zasięg ograniczała więc nie krzywizna Ziemi, lecz moc odbieranego sygnału, zależna od czułości odbiornika i~anteny, oraz przeszkody wokół anteny. Niższe ustawienie anteny w~sesji R-08 nie zmniejszyło zasięgu, ponieważ według wzoru~\eqref{eq:zasieg} wysokość anteny \SI{10}{m} zwiększa zasięg geometryczny najwyżej o~około \SI{11}{km}. Prawie dwukrotnie większy zasięg na terenie otwartym wynika więc z~braku przeszkód przesłaniających sygnały nadchodzące pod małym kątem elewacji. W~zabudowie miejskiej większy był za to udział pozycji o~dużym kącie elewacji: kąt co najmniej \SI{10}{\degree} miało \SI{40.1}{\percent} pozycji, wobec \SI{27.1}{\percent} w~sesji R-08.
 
 \subsection{Czas pracy na zasilaniu bateryjnym}
 \label{sec:czas_pracy}
 
 Stacja bazowa ma pracować w~terenie bez dostępu do sieci energetycznej, dlatego jednym z~podstawowych parametrów jest czas pracy na jednym naładowaniu źródła zasilania. Wymagany czas pracy wynosi co najmniej \SI{8}{h} (WN-1).
 
-Badano kompletną stację bazową zasilaną z~powerbanku LYNXER RPP-272 przez złącze USB-C, w~zamkniętej obudowie bez wentylatora (sesja R-04). Podczas testu działały wszystkie węzły ROS~2 oraz rejestracja sesji rosbag2. Pomiar rozpoczęto 14~grudnia 2026~r. Przez pierwsze \SI{10}{h} stacja stała na zewnątrz, gdzie według danych modelowych serwisu Open-Meteo temperatura powietrza spadała od \SI{-1}{\degreeCelsius} do \SI{-3}{\degreeCelsius}~\cite{openmeteo}, a~następnie w~pomieszczeniu o~temperaturze około \SI{24}{\degreeCelsius}. Test przeprowadzono według następujących kroków:
+Badano kompletną stację bazową zasilaną ze źródła zasilania LYNXER RPP-272 przez złącze USB-C, w~zamkniętej obudowie bez wentylatora (sesja R-04). Podczas testu działały wszystkie węzły ROS~2 oraz rejestracja sesji rosbag2. Pomiar rozpoczęto 14~grudnia 2026~r. Przez pierwsze \SI{10}{h} stacja stała na zewnątrz, gdzie według danych modelowych serwisu Open-Meteo temperatura powietrza spadała od \SI{-1}{\degreeCelsius} do \SI{-3}{\degreeCelsius}~\cite{openmeteo}, a~następnie w~pomieszczeniu o~temperaturze około \SI{24}{\degreeCelsius}. Test przeprowadzono według następujących kroków:
 \begin{enumerate}
   \item naładowanie źródła zasilania do \SI{100}{\percent} według jego wskaźnika i~odłączenie ładowarki,
   \item podłączenie stacji, co powoduje uruchomienie systemu i~automatyczny start nowej sesji pomiarowej,
@@ -200,42 +206,44 @@ Nierówność wynika ze strat w~przetwornicy źródła zasilania i~z~tego, że r
   \end{tabular}
 \end{table}
 
-Stacja pracowała na jednym naładowaniu przez \SI{11.15}{h}, co spełnia wymaganie WN-1. Czas $T_{\mathrm{bat}}$ jest dłuższy od czasu nagrania (tabela~\ref{tab:sesje}) o~czas uruchamiania systemu i~utracony fragment nagrania (podrozdział~\ref{sec:utrata_zasilania}). Wcześniejszy, wstępny pomiar rozpoczęty przy \SI{35}{\percent} naładowania trwał około \SI{4}{h} i~\SI{5}{min}, co przy liniowym spadku wskazania odpowiada \SIrange{11}{12}{h} pracy, a~więc wynik jest zgodny z~tym szacunkiem. Ze wzoru~\eqref{eq:p_sr} wynika, że średnia moc pobierana przez stację nie przekraczała \SI{7.5}{W}. Test wykonano bez wentylatora, którego praca zwiększy pobór mocy i~skróci czas pracy. Rzeczywisty pobór mocy zmierzono miernikiem USB-C włączonym między źródło zasilania a~komputer \uzup{moc w~stanie ustalonym bez wentylatora i~z~wentylatorem, energia oddana przez źródło zasilania do odcięcia}.
+Stacja pracowała na jednym naładowaniu przez \SI{11.15}{h}, co spełnia wymaganie WN-1. Czas $T_{\mathrm{bat}}$ jest dłuższy od czasu nagrania (tabela~\ref{tab:sesje}) o~czas uruchamiania systemu i~utracony fragment nagrania (podrozdział~\ref{sec:utrata_zasilania}). Wcześniejszy, wstępny pomiar rozpoczęty przy \SI{35}{\percent} naładowania trwał około \SI{4}{h} i~\SI{5}{min}, co przy liniowym spadku wskazania odpowiada \SIrange{11}{12}{h} pracy, a~więc wynik jest zgodny z~tym szacunkiem. Ze wzoru~\eqref{eq:p_sr} wynika, że średnia moc pobierana przez stację nie przekraczała \SI{7.5}{W}. Test wykonano bez wentylatora, którego praca zwiększy pobór mocy i~skróci czas pracy.
 
 Przed odcięciem zasilania nie zarejestrowano żadnego zdarzenia niskiego napięcia. Potwierdza to, że użyte źródło zasilania utrzymuje napięcie \SI{5}{V} do końca pracy i~wyłącza się bez ostrzeżenia, więc automatyczne zamykanie systemu na podstawie pomiaru napięcia nie byłoby skuteczne. Skutki takiego odcięcia dla zarejestrowanej sesji omówiono w~podrozdziale~\ref{sec:utrata_zasilania}.
 
 \subsection{Warunki termiczne}
 \label{sec:termika}
 
-Temperaturę procesora w~zamkniętej obudowie zbadano w~scenariuszu T7, w~dwóch sesjach trwających co najmniej \SI{60}{min} w~tych samych warunkach: z~wentylatorem i~bez wentylatora. Temperatura była rejestrowana co sekundę przez węzeł \texttt{power\_monitor\_node}. Próg \SI{80}{\degreeCelsius} w~wymaganiu WN-6 odpowiada temperaturze, przy której komputer Raspberry Pi 4B zaczyna obniżać częstotliwość taktowania procesora~\cite{rpi_thermal}. Przebiegi temperatury przedstawiono na rysunku~\ref{rys:termika}, a~wartości charakterystyczne w~tabeli~\ref{tab:termika}.
+Próg \SI{80}{\degreeCelsius} w~wymaganiu WN-6 odpowiada temperaturze, przy której komputer Raspberry Pi 4B zaczyna obniżać częstotliwość taktowania procesora~\cite{rpi_thermal}. Badanie poprzedziły obserwacje z~sesji R-03 i~R-04, w~których stacja pracowała w~zamkniętej obudowie bez wentylatora. W~sesji R-03, w~pomieszczeniu o~temperaturze około \SI{23}{\degreeCelsius}, temperatura procesora ustaliła się na poziomie około \SI{72}{\degreeCelsius}, a~przy dodatkowym obciążeniu wzrosła do \SI{83.3}{\degreeCelsius}, powyżej progu. W~sesji R-04 na zewnątrz temperatura wynosiła średnio od \SIrange{22}{30}{\degreeCelsius}, a~po przeniesieniu stacji do pomieszczenia wzrosła w~ciągu około \SI{70}{min} do \SI{67.7}{\degreeCelsius}, mimo prawie zerowego ruchu (tabela~\ref{tab:bateria_obserwacje}).
 
-Badanie poprzedziły obserwacje z~sesji R-03 i~R-04, w~których stacja pracowała w~zamkniętej obudowie bez wentylatora. W~sesji R-03, w~pomieszczeniu o~temperaturze około \SI{23}{\degreeCelsius}, temperatura procesora ustaliła się na poziomie około \SI{72}{\degreeCelsius}, a~przy dodatkowym obciążeniu wzrosła do \SI{83.3}{\degreeCelsius}, powyżej progu. W~sesji R-04 na zewnątrz temperatura wynosiła średnio od \SIrange{22}{30}{\degreeCelsius}, a~po przeniesieniu stacji do pomieszczenia wzrosła w~ciągu około \SI{80}{min} do \SI{67.7}{\degreeCelsius}, mimo prawie zerowego ruchu (tabela~\ref{tab:bateria_obserwacje}). Bez wentylatora zapas do progu w~temperaturze pokojowej wynosi więc tylko kilka stopni.
+Wpływ wentylatora zbadano w~scenariuszu T7, w~dwóch kolejnych sesjach w~tym samym pomieszczeniu: R-09 z~wentylatorem i~R-10 bez wentylatora. Temperatura pomieszczenia wynosiła od \SIrange{22}{23}{\degreeCelsius}, zmierzona miernikiem o~dokładności $\pm(\SI{1.0}{\percent} + 4~\text{cyfry})$. Antena stała przy zamkniętym oknie, dlatego natężenie ruchu było małe. Temperatura procesora była rejestrowana co sekundę przez węzeł \texttt{power\_monitor\_node}. W~trakcie obu sesji na komputerze stacji uruchamiano dodatkowo obliczenia analizy wyników, które powodowały krótkotrwałe wzrosty temperatury. Za temperaturę ustaloną przyjęto medianę z~okresu od 40.~do 70.~minuty sesji. Przebiegi temperatury przedstawiono na rysunku~\ref{rys:termika}, a~wartości charakterystyczne w~tabeli~\ref{tab:termika}.
 
 \begin{figure}[!htb]
   \centering
-  \miejsce{16cm}{6.6cm}{rys\_temp\_wentylator.pdf\\ temperatura procesora w~czasie: z~wentylatorem i~bez wentylatora}
-  \caption{Temperatura procesora w~zamkniętej obudowie w~sesjach z~wentylatorem i~bez wentylatora; opracowanie własne}
+  \includegraphics[width=14cm]{rys_temp_wentylator.pdf}
+  \caption{Temperatura procesora w~zamkniętej obudowie w~sesji R-09 z~wentylatorem i~w~sesji R-10 bez wentylatora; linia przerywana oznacza próg \SI{80}{\degreeCelsius}; opracowanie własne}
   \label{rys:termika}
 \end{figure}
 
 \begin{table}[!htb]
   \centering
-  \caption{Temperatura procesora w~zamkniętej obudowie}
+  \caption{Temperatura procesora w~zamkniętej obudowie z~wentylatorem i~bez wentylatora}
   \label{tab:termika}
   \begin{tabular}{lcc}
     \toprule
     Wielkość & Bez wentylatora & Z~wentylatorem \\
     \midrule
-    Sesja & \uzup{R-xx} & \uzup{R-xx} \\
-    Temperatura otoczenia [\si{\degreeCelsius}] & \uzup{} & \uzup{} \\
-    Temperatura maksymalna $\vartheta_{\max}$ [\si{\degreeCelsius}] & \uzup{} & \uzup{} \\
-    Temperatura średnia [\si{\degreeCelsius}] & \uzup{} & \uzup{} \\
-    Czas do ustalenia temperatury [min] & \uzup{} & \uzup{} \\
+    Sesja & R-10 & R-09 \\
+    Temperatura otoczenia [\si{\degreeCelsius}] & 22--23 & 22--23 \\
+    Natężenie ruchu [ramki/s] & 9,1 & 6,4 \\
+    Temperatura ustalona [\si{\degreeCelsius}] & 65,2 & 35,1 \\
+    Przyrost ponad temperaturę otoczenia [K] & 43 & 13 \\
+    Czas do ustalenia temperatury [min] & ok.\ 30 & ok.\ 15 \\
+    Maksimum przy dodatkowych obliczeniach [\si{\degreeCelsius}] & 78,9 & 42,8 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Bez wentylatora temperatura ustaliła się na poziomie \uzup{}~\si{\degreeCelsius}, a~z~wentylatorem na poziomie \uzup{}~\si{\degreeCelsius}. W~obu przypadkach \uzup{nie przekroczyła / przekroczyła} progu \SI{80}{\degreeCelsius}. \uzup{interpretacja: zapas temperatury przy wyższej temperaturze otoczenia, wpływ nasłonecznienia}.
+Wentylator obniżył temperaturę ustaloną o~\SI{30}{K}, z~\SI{65.2}{\degreeCelsius} do \SI{35.1}{\degreeCelsius}. Bez wentylatora dodatkowe obliczenia podnosiły temperaturę do \SI{78.9}{\degreeCelsius}, a~więc tylko o~\SI{1.1}{K} poniżej progu, a~z~wentylatorem nie przekraczały \SI{42.8}{\degreeCelsius}. Przyrost temperatury bez wentylatora, wynoszący około \SI{43}{K}, jest zgodny z~obserwacją z~sesji R-04 po przeniesieniu stacji do pomieszczenia. Przy założeniu, że przyrost ponad temperaturę otoczenia od niej nie zależy, w~otoczeniu o~temperaturze \SI{35}{\degreeCelsius} procesor bez wentylatora osiągnąłby około \SI{78}{\degreeCelsius} już przy małym obciążeniu, a~z~wentylatorem około \SI{48}{\degreeCelsius}. Nasłonecznienie obudowy dodatkowo podniosłoby obie wartości. Wymaganie WN-6 jest więc spełnione z~zapasem tylko z~wentylatorem, który stanowi element docelowej konfiguracji stacji.
 
 \subsection{Odporność na nagłą utratę zasilania}
 \label{sec:utrata_zasilania}
@@ -259,10 +267,11 @@ W~scenariuszu T6 sprawdzono, ile nagrania traci się przy różnych sposobach za
 
 Po nagłym odcięciu zasilania traciło się od \SIrange{6.6}{8.5}{min} nagrania, czyli nie więcej niż długość jednego pliku MCAP, co spełnia wymaganie WN-5. Ostatni plik zawierał wtedy tylko nagłówek, ponieważ rejestrator przechowuje dane w~pamięci do chwili zamknięcia pliku. Pozostała część sesji była czytelna po odtworzeniu opisu. Po wyłączeniu przyciskiem sesja miała kompletny opis i~nie utracono danych (WF-10). Sprawdzono także, że ponowne naciśnięcie przycisku uruchamia stację.
 
+\FloatBarrier
 \section{Badania warstwy programowej}
 \label{sec:badania_program}
 
-W~podrozdziale przedstawiono weryfikację dekodera na danych syntetycznych, ocenę jakości pozycji wyznaczanych w~terenie, wyniki synchronizacji czasu oraz obciążenie procesora i~ilość rejestrowanych danych.
+W~podrozdziale przedstawiono weryfikację dekodera na danych syntetycznych, ocenę jakości pozycji wyznaczanych w~terenie i~jakości danych referencyjnych w~otoczeniu stacji, wyniki synchronizacji czasu oraz obciążenie procesora i~ilość rejestrowanych danych.
 
 \subsection{Weryfikacja dekodera na danych syntetycznych}
 \label{sec:dane_syntetyczne}
@@ -343,150 +352,260 @@ Jakość pozycji wyznaczanych w~terenie oceniono w~scenariuszach T4 i~T5. Wskaź
   \caption{Wskaźniki jakości pozycji w~sesjach terenowych}
   \label{tab:jakosc_sesje}
   \small
-  \begin{tabular}{>{\raggedright}p{7.4cm} cc}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\raggedright}p{3.9cm} cccc}
     \toprule
-    Wielkość & R-02 & R-04 \\
+    Wielkość & R-02 & R-04 & R-05 & R-08 \\
     \midrule
-    Czas trwania [h] & 1,6 & 11,0 \\
-    Statki DF17 / z~pozycją / VERIFIED & 44 / 42 / 39 & 242 / 227 / 189 \\
-    Pokrycie $\kappa$ dekoder / dump1090 [\%] & 95,5 / 90,9 & 93,8 / 87,6 \\
-    $\eta_V$ / $\eta_R$ [\%] & 93,7 / 0,00 & 92,6 / 0,13 \\
-    Mediana $T_1$: LOCAL / VERIFIED / dump1090 [s] & 0,48 / 36,2 / 14,5 & 0,65 / 65,2 / 27,3 \\
-    Okres aktualizacji pozycji (mediana) [s] & 0,95 & 0,95 \\
-    Różnica względem dump1090: mediana / P95 [m] & 0,36 / 0,57 & 0,36 / 0,57 \\
+    Czas trwania [h] & 1,6 & 11,0 & 1,7 & 2,2 \\
+    Statki DF17 / z~pozycją / VERIFIED & 44 / 42 / 39 & 242 / 227 / 189 & 91 / 75 / 65 & 154 / 144 / 123 \\
+    Pokrycie $\kappa$ dekoder / dump1090 [\%] & 95,5 / 90,9 & 93,8 / 87,6 & 82,4 / 79,1 & 93,5 / 89,0 \\
+    $\eta_V$ / $\eta_R$ [\%] & 93,7 / 0,00 & 92,6 / 0,13 & 95,5 / 0,43 & 97,0 / 0,02 \\
+    Mediana $T_1$: LOCAL / VERIFIED / dump1090 [s] & 0,48 / 36,2 / 14,5 & 0,65 / 65,2 / 27,3 & 0,70 / 35,6 / 21,9 & 1,38 / 93,0 / 47,5 \\
+    Okres aktualizacji pozycji (mediana) [s] & 0,95 & 0,95 & 0,93 & 0,99 \\
+    Różnica względem dump1090: mediana / P95 [m] & 0,36 / 0,57 & 0,36 / 0,57 & 0,36 / 0,57 & 0,36 / 0,57 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Pozycje wyznaczone przez stację różniły się od pozycji programu dump1090 o~\SI{0.36}{m} (mediana w~obu sesjach), a~ponad \SI{99.9}{\percent} różnic było mniejszych niż \SI{1}{m}. Program dump1090 podaje współrzędne z~pięcioma miejscami po przecinku, czyli z~rozdzielczością około \SI{1}{m}, więc różnice tego rzędu wynikają z~zaokrąglenia i~potwierdzają zgodność obu dekoderów (WR-5). W~sesji R-04 \SI{0.02}{\percent} par różniło się jednak o~setki kilometrów, co odpowiada wyborowi innej strefy CPR przez jeden z~dekoderów. Dekoder stacji wyznaczył pozycję dla większej części statków powietrznych niż program dump1090. Dodatkowo jakościowo sprawdzono, że statki powietrzne pokazywane na wyświetlaczu stacji, wraz ze znakami wywoławczymi i~przybliżonym położeniem, odpowiadają statkom widocznym w~tym samym czasie w~serwisie Flightradar24. Rozkład czasu do pierwszej pozycji przedstawiono na rysunku~\ref{rys:t1poz}.
+Pozycje wyznaczone przez stację różniły się od pozycji programu dump1090 o~\SIrange{0.35}{0.36}{m} (mediana we wszystkich sesjach), a~ponad \SI{99.9}{\percent} różnic było mniejszych niż \SI{1}{m}. Program dump1090 podaje współrzędne z~pięcioma miejscami po przecinku, czyli z~rozdzielczością około \SI{1}{m}, więc różnice tego rzędu wynikają z~zaokrąglenia i~potwierdzają zgodność obu dekoderów (WR-5). W~sesji R-04 \SI{0.02}{\percent} par różniło się jednak o~setki kilometrów, co odpowiada wyborowi innej strefy CPR przez jeden z~dekoderów. Dekoder stacji wyznaczył pozycję dla większej części statków powietrznych niż program dump1090. Dodatkowo jakościowo sprawdzono, że statki powietrzne pokazywane na wyświetlaczu stacji, wraz ze znakami wywoławczymi i~przybliżonym położeniem, odpowiadają statkom widocznym w~tym samym czasie w~serwisie Flightradar24.
 
-\begin{figure}[!htb]
-  \centering
-  \includegraphics[width=16cm]{rys_t1poz_R-04.pdf}
-  \caption{Dystrybuanta czasu od pierwszej ramki DF17 do pierwszej pozycji LOCAL, VERIFIED oraz pozycji programu dump1090 w~sesji R-04; opracowanie własne}
-  \label{rys:t1poz}
-\end{figure}
-
-Pozycja lokalna była dostępna po \SIrange{0.48}{0.65}{s} (mediana), a~dla około \SI{40}{\percent} statków powietrznych już z~pierwszej ramki DF17. Program dump1090 nie zna położenia stacji (podrozdział~\ref{sec:srodowisko}), dlatego czeka na parę ramek parzystej i~nieparzystej, i~podawał pozycję dopiero po \SIrange{14.5}{27.3}{s}. Potwierdzenie pozycji trwało od \SIrange{36}{65}{s}, a~więc znacznie dłużej niż dla danych syntetycznych bez utraty ramek. Podobne czasy uzyskano dla danych syntetycznych przy utracie od \SIrange{80}{90}{\percent} ramek (tabela~\ref{tab:syn_utrata}). Statki powietrzne pojawiają się zwykle na granicy zasięgu, gdzie odbierana jest tylko część ich ramek, a~metoda globalna wymaga trzech zgodnych wyników. Krzywe nie dochodzą do \SI{100}{\percent}, ponieważ od części statków powietrznych odebrano tylko ramki bez pozycji, a~część była w~zasięgu zbyt krótko, aby uzyskać potwierdzenie. W~sesji R-04 pozycję uzyskało \SI{93.8}{\percent} statków powietrznych, a~pozycję potwierdzoną \SI{78.1}{\percent}. Pole jakości w~każdym komunikacie pozwala więc użytkownikowi danych korzystać z~pozycji lokalnych od razu i~odróżnić je od potwierdzonych.
+Pozycja lokalna była dostępna po \SIrange{0.48}{1.38}{s} (mediana), a~w~sesji R-04 dla około \SI{40}{\percent} statków powietrznych już z~pierwszej ramki DF17. Program dump1090 nie zna położenia stacji (podrozdział~\ref{sec:srodowisko}), dlatego czeka na parę ramek parzystej i~nieparzystej, i~podawał pozycję dopiero po \SIrange{14.5}{47.5}{s}. Potwierdzenie pozycji trwało od \SIrange{36}{93}{s}, a~więc znacznie dłużej niż dla danych syntetycznych bez utraty ramek. Najdłużej trwało w~sesji R-08 na terenie otwartym, w~której statki powietrzne były wykrywane w~największej odległości od stacji (podrozdział~\ref{sec:jakosc_referencji}). Podobne czasy uzyskano dla danych syntetycznych przy utracie od \SIrange{80}{90}{\percent} ramek (tabela~\ref{tab:syn_utrata}). Statki powietrzne pojawiają się zwykle na granicy zasięgu, gdzie odbierana jest tylko część ich ramek, a~metoda globalna wymaga trzech zgodnych wyników. Nie każdy statek uzyskał pozycję, ponieważ od części statków powietrznych odebrano tylko ramki bez pozycji, a~część była w~zasięgu zbyt krótko, aby uzyskać potwierdzenie. W~sesji R-04 pozycję uzyskało \SI{93.8}{\percent} statków powietrznych, a~pozycję potwierdzoną \SI{78.1}{\percent}. Pole jakości w~każdym komunikacie pozwala więc użytkownikowi danych korzystać z~pozycji lokalnych od razu i~odróżnić je od potwierdzonych.
 
 Komunikaty \texttt{AircraftState} mogą być wykorzystywane bezpośrednio przez inne programy środowiska ROS~2 (WF-6). Na rysunku~\ref{rys:rviz} przedstawiono pozycje statków powietrznych z~sesji R-08 w~programie RViz2 podczas odtwarzania nagrania.
 
 \begin{figure}[!htb]
   \centering
   \includegraphics[width=10cm]{img/riviz_R08_topview_v2.png}
-  \caption{Pozycje statków powietrznych względem stacji bazowej w~programie RViz2 podczas odtwarzania nagrania sesji R-08, widok z~góry; $h$ oznacza wysokość statku powietrznego, żółte i zielone linie pokazują wcześniejsze ślady, okręgi narysowano co \SI{25}{km}, a~na obwodzie podano azymut w~stopniach; opracowanie własne}
+  \caption{Pozycje statków powietrznych względem stacji bazowej w~programie RViz2 podczas odtwarzania nagrania sesji R-08, widok z~góry; $h$ oznacza wysokość statku powietrznego, linie pokazują wcześniejsze ślady, a~ich kolor jakość pozycji (zielony VERIFIED, pomarańczowy LOCAL), okręgi narysowano co \SI{25}{km}, a~na obwodzie podano azymut w~stopniach; opracowanie własne}
   \label{rys:rviz}
 \end{figure}
 
-W~sesji R-08 sprawdzono także ciągłość śledzenia 52~statków powietrznych, które znalazły się w~odległości mniejszej niż \SI{40}{km} od stacji. Wykryto 14~przerw w~odbiorze pozycji dłuższych niż \SI{30}{s}. Wszystkie wystąpiły przy kącie elewacji od \SIrange{0.9}{2.7}{\degree} i~na wysokości od \SIrange{0.5}{2.1}{km}. W~dziewięciu przypadkach odbiór zanikał w~odległości około \SI{16}{km}, na wysokości od \SIrange{0.7}{0.8}{km}, co odpowiada podejściu do lądowania na pobliskim lotnisku. Liczba ramek odebranych w~ciągu minuty malała wtedy z~kilkuset do najwyżej kilku, co wskazuje na przesłonięcie sygnału przez teren lub przeszkody. Powyżej \SI{3}{\degree} nie stwierdzono żadnej takiej przerwy.
+\subsection{Jakość danych referencyjnych w~otoczeniu stacji}
+\label{sec:jakosc_referencji}
+
+Dane referencyjne dla wizyjnego wykrywania statków powietrznych (podrozdział~\ref{sec:motywacja}) są potrzebne tylko dla statków widocznych na obrazie kamery, a~więc położonych w~pobliżu stacji. Jako strefę odniesienia przyjęto obszar w~odległości poziomej do \SI{25}{km} od stacji. Samolot o~rozpiętości skrzydeł \SI{35}{m} widziany z~tej odległości zajmuje na obrazie o~szerokości 1280~pikseli i~poziomym kącie widzenia \SI{50}{\degree} około 2~pikseli, więc statki powietrzne położone dalej są na takim obrazie praktycznie nierozróżnialne. Jakość danych oceniono wskaźnikami zestawionymi w~tabeli~\ref{tab:wskazniki_ref} w~trzech sesjach: R-04 w~zabudowie miejskiej przy średnim natężeniu ruchu 19~ramek na sekundę, R-05 w~tym samym miejscu przy natężeniu 57~ramek na sekundę oraz R-08 na terenie otwartym. Wskaźniki obliczono z~pozycji wyznaczonych ponownie z~nagranych ramek.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Wskaźniki jakości danych referencyjnych w~otoczeniu stacji}
+  \label{tab:wskazniki_ref}
+  \small
+  \begin{tabular}{>{\raggedright}p{0.8cm} >{\raggedright}p{2.8cm} >{\raggedright}p{6.3cm} >{\raggedright}p{2.2cm} >{\raggedright\arraybackslash}p{1.8cm}}
+    \toprule
+    ID & Wskaźnik & Definicja & Próg & Wymaganie \\
+    \midrule
+    W11 & aktualizacja pozycji w~funkcji odległości & mediana i~P95 odstępów między kolejnymi pozycjami oraz $\eta_V$ w~przedziałach odległości od stacji & -- & WF-3, WR-4 \\ \addlinespace[3pt]
+    W12 & błąd interpolacji & odległość pozycji VERIFIED od interpolacji liniowej między pozycją poprzednią i~następną & mediana $\leq \SI{10}{m}$ & WR-5 \\ \addlinespace[3pt]
+    W13 & odległość potwierdzenia pozycji & odległość pierwszej pozycji VERIFIED, udział statków z~pozycją VERIFIED przed wejściem do strefy odniesienia & -- & WR-4 \\ \addlinespace[3pt]
+    W14 & deklarowana dokładność pozycji & udział statków w~kategoriach NACp & -- & WR-5 \\ \addlinespace[3pt]
+    W15 & opóźnienie wewnętrzne & czas od znacznika czasu komunikatu do jego zapisu przez rejestrator & -- & WF-6 \\
+    \bottomrule
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Okres aktualizacji pozycji i~udział pozycji potwierdzonych w~przedziałach odległości od stacji (W11) przedstawiono na rysunku~\ref{rys:ref_aktualizacja}. Pominięto przedziały, w~których pozycje wyznaczono dla mniej niż pięciu statków powietrznych.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=16cm]{rys_ref_aktualizacja_R-04_R-08_R-05.pdf}
+  \caption{Okres aktualizacji pozycji (P95 i~mediana) oraz udział pozycji potwierdzonych $\eta_V$ w~przedziałach odległości od stacji w~sesjach R-04, R-08 i~R-05; opracowanie własne}
+  \label{rys:ref_aktualizacja}
+\end{figure}
+
+W~odległości do \SI{10}{km} mediana okresu aktualizacji wynosiła od \SIrange{0.50}{0.55}{s}, czyli tyle, ile wynika z~częstotliwości nadawania wiadomości o~pozycji (podrozdział~\ref{sec:adsb}). P95 nie przekraczał tam \SI{2.5}{s}, a~udział pozycji potwierdzonych wynosił od \SIrange{99.2}{99.9}{\percent}. W~przedziale od \SIrange{10}{20}{km} mediana wynosiła od \SIrange{0.55}{1.00}{s}, a~udział pozycji potwierdzonych co najmniej \SI{89.8}{\percent}. Najdłuższe przerwy w~tym przedziale, z~P95 równym \SI{8.8}{s}, wystąpiły w~sesji R-04 w~zabudowie miejskiej. Wraz z~odległością przerwy rosły, a~w~przedziale od \SIrange{80}{160}{km} P95 wynosił od \SIrange{8}{25}{s}, a~udział pozycji potwierdzonych od \SIrange{57}{93}{\percent}. Na terenie otwartym przerwy były najkrótsze we wszystkich przedziałach odległości. Większe natężenie ruchu w~sesji R-05 nie wydłużyło przerw w~porównaniu z~sesją R-04 w~tym samym miejscu. W~sesji R-04 powyżej \SI{160}{km} odebrano tylko pojedyncze ramki sześciu statków powietrznych i~żadna pozycja nie została potwierdzona, ponieważ metoda globalna wymaga ramek parzystej i~nieparzystej odebranych w~krótkim odstępie czasu.
+
+Przyczyny przerw w~pobliżu stacji zbadano w~sesji R-08 dla 52~statków powietrznych, które znalazły się w~odległości mniejszej niż \SI{40}{km} od stacji. Wykryto 14~przerw w~odbiorze pozycji dłuższych niż \SI{30}{s}. Wszystkie wystąpiły przy kącie elewacji od \SIrange{0.9}{2.7}{\degree} i~na wysokości od \SIrange{0.5}{2.1}{km}. W~dziewięciu przypadkach odbiór zanikał w~odległości około \SI{16}{km}, na wysokości od \SIrange{0.7}{0.8}{km}, co odpowiada podejściu do lądowania na pobliskim lotnisku. Liczba ramek odebranych w~ciągu minuty malała wtedy z~kilkuset do najwyżej kilku, co wskazuje na przesłonięcie sygnału przez teren lub przeszkody. Powyżej \SI{3}{\degree} nie stwierdzono żadnej takiej przerwy.
+
+Położenie statku powietrznego w~chwili wykonania zdjęcia, przypadającej między kolejnymi pozycjami, trzeba interpolować. Błąd interpolacji liniowej (W12) oszacowano, porównując każdą pozycję VERIFIED z~pozycją interpolowaną między poprzednią a~następną pozycją VERIFIED tego samego statku. Wynik dla sesji R-08 w~funkcji odstępu między pozycjami sąsiednimi przedstawiono na rysunku~\ref{rys:interpolacja}.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=14cm]{rys_interpolacja_R-08.pdf}
+  \caption{Błąd interpolacji liniowej pozycji w~funkcji odstępu między sąsiednimi pozycjami VERIFIED w~sesji R-08; linie kropkowane oznaczają górną granicę błędu pozycji dla kategorii NACp\,=\,9 i~NACp\,=\,10; opracowanie własne}
+  \label{rys:interpolacja}
+\end{figure}
+
+Mediana błędu wynosiła od \SIrange{5.8}{8.3}{m} w~sesji R-08, od \SIrange{3.7}{8.3}{m} w~sesji R-04 i~od \SIrange{4.6}{8.1}{m} w~sesji R-05, zależnie od odstępu. P95 wynosił od \SIrange{13}{31}{m}, z~wyjątkiem odstępów od \SIrange{15}{30}{s} w~sesji R-04, dla których osiągnął \SI{94}{m}. Błąd rósł z~odstępem tylko nieznacznie, więc wynika głównie z~rozrzutu pojedynczych pozycji, a~nie z~samej interpolacji. Składają się na niego niedokładność pozycji podawanej przez statek powietrzny, rozdzielczość kodowania CPR oraz rozrzut znaczników czasu wynikający z~odczytu ramek co \SI{50}{ms} (tabela~\ref{tab:opoznienia}), który przy prędkości \SI{230}{m/s} odpowiada przesunięciu do \SI{11.5}{m}. Pojedyncze błędy do kilkuset metrów dotyczyły pozycji odstających oraz dłuższych odstępów, w~których statek powietrzny prawdopodobnie zmieniał kierunek lotu. Mediana błędu we wszystkich przedziałach odstępu była mniejsza niż \SI{10}{m}.
+
+Odległość od stacji, w~której statek powietrzny uzyskał pierwszą pozycję potwierdzoną (W13), przedstawiono na rysunku~\ref{rys:ref_strefa}. Prawy panel dzieli statki powietrzne, które znalazły się w~strefie odniesienia, na trzy grupy: statki, które weszły do strefy z~pozycją już potwierdzoną, statki, które weszły do niej bez potwierdzenia, oraz statki, których pierwsza pozycja leżała już w~strefie, np.\ startujące z~pobliskiego lotniska lub wykryte późno.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=16cm]{rys_ref_strefa_R-04_R-08_R-05.pdf}
+  \caption{Rozkład odległości od stacji, w~której statek powietrzny uzyskał pierwszą pozycję VERIFIED, oraz podział statków powietrznych w~strefie odniesienia \SI{25}{km} według potwierdzenia pozycji w~sesjach R-04, R-08 i~R-05; opracowanie własne}
+  \label{rys:ref_strefa}
+\end{figure}
+
+Mediana odległości pierwszej pozycji VERIFIED wyniosła \SI{36}{km} w~sesji R-04, \SI{44}{km} w~sesji R-05 i~\SI{86}{km} w~sesji R-08. Ze statków powietrznych, które wleciały do strefy z~zewnątrz, pozycję potwierdzoną przed wejściem miało \SI{69.9}{\percent} w~sesji R-04, \SI{86.7}{\percent} w~sesji R-05 i~wszystkie w~sesji R-08. Mediana zapasu czasu między potwierdzeniem a~wejściem do strefy wyniosła odpowiednio 50, 100 i~\SI{221}{s}. Pozostałe statki powietrzne uzyskiwały potwierdzenie już w~strefie, po czasie, którego mediana wyniosła od \SIrange{16}{29}{s}, a~90.~percentyl od \SIrange{29}{146}{s}. Każdy statek powietrzny, który znalazł się w~strefie, uzyskał w~końcu pozycję potwierdzoną. Na terenie otwartym strefa odniesienia była więc pokryta pozycjami potwierdzonymi od chwili wejścia statku powietrznego, a~w~zabudowie miejskiej dla części statków przez pierwsze kilkadziesiąt sekund dostępne były tylko pozycje lokalne.
+
+Dokładność pozycji deklarowaną przez statki powietrzne (W14) odczytano z~wiadomości o~stanie operacyjnym w~wersji ADS-B 1 lub 2, zawierających kategorię NACp (podrozdział~\ref{sec:adsb}). Dla każdego statku przyjęto najczęściej nadawaną wartość. Kategorii NACp\,=\,8 odpowiada górna granica błędu \SI{93}{m}, a~kategorii NACp\,=\,11 granica \SI{3}{m}~\cite{sun2021}. Rozkład kategorii przedstawiono na rysunku~\ref{rys:ref_nacp}.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=16cm]{rys_ref_nacp_R-04_R-08_R-05.pdf}
+  \caption{Udział statków powietrznych w~kategoriach dokładności pozycji NACp w~sesjach R-04, R-08 i~R-05; opracowanie własne}
+  \label{rys:ref_nacp}
+\end{figure}
+
+Kategorię NACp co najmniej 9, oznaczającą błąd poniżej \SI{30}{m}, podawało \SI{79}{\percent} statków powietrznych w~sesji R-04, \SI{72}{\percent} w~sesji R-08 i~\SI{63}{\percent} w~sesji R-05, a~kategorię co najmniej 10, oznaczającą błąd poniżej \SI{10}{m}, od \SIrange{26}{34}{\percent}. Od \SIrange{1.9}{21.8}{\percent} statków nie podawało dokładności pozycji (NACp\,=\,0). Niepewność pozycji podawanej przez statek powietrzny jest więc w~większości przypadków większa od błędu dekodowania, który nie przekroczył \SI{3.7}{m} (podrozdział~\ref{sec:dane_syntetyczne}), i~to ona decyduje o~dokładności danych referencyjnych. Stacja zapisuje wszystkie odebrane ramki, dlatego kategorię NACp można odczytać po zakończeniu sesji i~wykorzystać do wyboru statków o~dokładnie znanej pozycji.
+
+Opóźnienie wewnętrzne stacji (W15) wyznaczono jako różnicę między chwilą zapisu komunikatu przez rejestrator rosbag2 a~jego znacznikiem czasu wyrażonym w~skali zegara komputera. Dla tematu \texttt{/gps/time\_ref}, którego komunikaty są publikowane bezpośrednio po odczycie zdania RMC, mediana opóźnienia wyniosła \SI{0.6}{ms}, a~99.~percentyl od \SIrange{2.3}{2.5}{ms}. Potwierdza to wartość około \SI{1}{ms} przyjętą w~tabeli~\ref{tab:opoznienia} dla przesłania komunikatu między procesami. Dla tematu \texttt{/aircraft/state}, w~którym dochodzi czas dekodowania, mediana wyniosła od \SIrange{1.0}{1.3}{ms}, 99.~percentyl od \SIrange{3.7}{4.2}{ms}, a~maksimum \SI{42}{ms}. Znacznik czasu wyniku jest nadawany przed dekodowaniem, dlatego opóźnienie to nie zmniejsza dokładności danych, a~jedynie określa, po jakim czasie wynik jest dostępny dla odbiorców danych.
 
 \subsection{Synchronizacja czasu i~dostępność GNSS}
 \label{sec:czas_gnss}
 
 Opóźnienie $d$ we wzorze~\eqref{eq:offset_pomiar} wyznaczono przy zegarze komputera synchronizowanym przez NTP, gdy rzeczywiste przesunięcie jest bliskie zeru. W~czterech uruchomieniach stacji z~synchronizacją NTP przesunięcie $\hat{\delta}$ wyznaczone dla $d = \SI{0.150}{s}$ mieściło się w~przedziale od \SIrange{-0.010}{0.010}{s}, przy rozrzucie pomiarów w~oknie od \SIrange{2}{4}{ms}. Potwierdza to dobór $d = \SI{0.150}{s}$. Zmienność między uruchomieniami wynika z~fazy okresowego odczytu portu szeregowego względem chwili nadania zdania RMC, dlatego niepewność opóźnienia $d$ oszacowano na $\pm\SI{10}{ms}$, co przy prędkości \SI{230}{m/s} odpowiada około \SI{2.3}{m}.
 
-Wyniki analizy czasu w~sesjach terenowych zestawiono w~tabeli~\ref{tab:czas_sesje}, a~przebieg odchyłek pojedynczych pomiarów od wyznaczonego przesunięcia w~najdłuższej sesji przedstawiono na rysunku~\ref{rys:zegar}.
+Wyniki analizy czasu w~sesjach terenowych zestawiono w~tabeli~\ref{tab:czas_sesje}, a~przebieg pomiarów przesunięcia w~sesji R-08, prowadzonej bez synchronizacji NTP, przedstawiono na rysunku~\ref{rys:zegar}.
 
 \begin{table}[!htb]
   \centering
   \caption{Synchronizacja czasu i~dostępność pozycji GPS w~sesjach terenowych}
   \label{tab:czas_sesje}
   \small
-  \begin{tabular}{>{\raggedright}p{7.4cm} ccc}
+  \begin{tabular}{>{\raggedright}p{5.2cm} cccc}
     \toprule
-    Wielkość & R-02 & R-04 & R-06 \\
+    Wielkość & R-02 & R-04 & R-07 & R-08 \\
     \midrule
-    Synchronizacja NTP & tak & tak & nie \\
-    Przesunięcie zegara $\hat{\delta}$ [s] & $-0{,}003$ & $+0{,}004$ & \uzup{} \\
-    Rozrzut $\sigma_\delta$ [s] & 0,003 & 0,003 & \uzup{} \\
-    Skoki przesunięcia (liczba) & 0 & 0 & \uzup{} \\
-    Korekta na bieżąco a~końcowa: mediana różnicy [s] & 0,003 & 0,003 & \uzup{} \\
-    Czas z~pozycją GPS $\eta_{\mathrm{GPS}}$ [\%] & 100 & 87,5 & \uzup{} \\
+    Synchronizacja NTP & tak & tak & nie & nie \\
+    Przesunięcie zegara na końcu sesji $\hat{\delta}$ [s] & $-0{,}003$ & $+0{,}004$ & $+48\,673{,}524$ & $+49\,768{,}075$ \\
+    Rozrzut $\sigma_\delta$ [s] & 0,003 & 0,003 & 0,002 & 0,002 \\
+    Skoki przesunięcia (liczba) & 0 & 0 & 0 & 0 \\
+    Zmiana przesunięcia w~trakcie sesji [ms] & 7,9 & 22,4 & 81,2 & 85,1 \\
+    Korekta na bieżąco a~przesunięcie zmienne: mediana / maksimum różnicy [ms] & 0,5 / 5,5 & 0,6 / 4,6 & 0,4 / 35,5 & 0,1 / 36,8 \\
+    Błąd jednego przesunięcia dla całej sesji, maksimum [ms] & 6,8 & 15,8 & 80,6 & 85,0 \\
+    Czas z~pozycją GPS $\eta_{\mathrm{GPS}}$ [\%] & 100 & 87,5 & 100 & 100 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=16cm]{rys_zegar_R-04.pdf}
-  \caption{Odchyłki pojedynczych pomiarów przesunięcia zegara od przesunięcia wyznaczonego z~całej sesji R-04; opracowanie własne}
+  \includegraphics[width=14cm]{rys_zegar_R-08.pdf}
+  \caption{Pomiary przesunięcia zegara w~sesji R-08 bez synchronizacji NTP względem przesunięcia z~końca sesji; linia ciągła oznacza przesunięcie zmienne w~czasie, wyznaczane w~analizie jako mediana ruchoma z~okna \SI{5}{min}; opracowanie własne}
   \label{rys:zegar}
 \end{figure}
 
-W~sesjach R-02 i~R-04 rozrzut przesunięcia nie przekroczył \SI{0.003}{s}, co spełnia wymaganie WR-1. W~ciągu \SI{11}{h} sesji R-04 przesunięcie zmieniało się w~granicach $\pm\SI{10}{ms}$, więc czas z~odbiornika GPS i~czas z~serwera NTP nie rozchodziły się. Korekta wyznaczana na bieżąco różniła się od korekty końcowej o~\SI{3}{ms} (mediana) i~nie więcej niż o~\SI{17}{ms}. \uzup{W~sesji R-06 bez dostępu do internetu zegar komputera różnił się od czasu UTC o~\ldots, a~korekta na bieżąco \ldots}. W~sesji R-04 moduł GPS w~obudowie uzyskał pierwszą pozycję po około \SI{13}{min} od uruchomienia, a~podczas pracy na zewnątrz najdłuższa przerwa w~pozycji trwała \SI{11}{s}. Niższy udział czasu z~pozycją wynika z~tych pierwszych minut i~z~pracy w~pomieszczeniu na końcu sesji, więc obudowa nie ogranicza odbioru sygnałów GNSS.
+W~sesjach R-02, R-04, R-05, R-07 i~R-08 rozrzut przesunięcia nie przekroczył \SI{0.004}{s}, co spełnia wymaganie WR-1. W~analizie sesji przesunięcie wyznacza się jako zmienne w~czasie (podrozdział~\ref{sec:model_czasu}). W~sesjach z~synchronizacją NTP zmieniło się ono w~trakcie sesji najwyżej o~\SI{22}{ms}, także w~trwającej \SI{11}{h} sesji R-04, więc czas z~odbiornika GPS i~czas z~serwera NTP nie rozchodziły się. Korekta wyznaczana na bieżąco różniła się od przesunięcia z~analizy o~mniej niż \SI{1}{ms} (mediana) i~najwyżej o~\SI{5.5}{ms}.
+
+W~sesjach R-07 i~R-08 stacja pracowała bez dostępu do sieci, a~więc bez synchronizacji NTP (WN-3). Komputer nie ma zegara czasu rzeczywistego z~podtrzymaniem bateryjnym, dlatego po uruchomieniu jego zegar wskazywał czas z~chwili poprzedniego wyłączenia i~różnił się od czasu UTC o~około \SI{13.5}{h} w~sesji R-07 i~\SI{13.8}{h} w~sesji R-08. Stacja wyznaczyła przesunięcie zegara z~czasu GPS i~skorygowała nim znaczniki czasu wyników, a~rozrzut $\sigma_\delta$ wyniósł \SI{0.002}{s}, czyli tyle samo co w~sesjach z~synchronizacją NTP. Przesunięcie zmieniło się jednak w~trakcie sesji o~\SI{81}{ms} w~sesji R-07 i~o~\SI{85}{ms} w~sesji R-08 (rysunek~\ref{rys:zegar}).
+
+Przyczynę zbadano, rozdzielając pomiary według chwili odczytu portu szeregowego. Węzeł \texttt{gps\_node} odczytuje port co \SI{100}{ms}. Jeżeli odczyt wypada w~trakcie transmisji zdania RMC, znacznik czasu przypada na koniec zdania. Jeżeli wypada po jej zakończeniu, znacznik jest chwilą odczytu i~ma stałą fazę względem zegara komputera. W~sesji R-08 przez pierwsze \SI{60}{min} wszystkie pomiary były pierwszego rodzaju, a~przesunięcie malało o~około \SI{0.7}{ms} na minutę. W~sesji R-07 malało o~około \SI{0.6}{ms} na minutę. Część tej zmiany wyjaśnia częstotliwość zegara komputera, która bez NTP nie jest korygowana. Przy synchronizacji NTP korekta częstotliwości tego zegara wynosi \SI{-5.5}{ppm}, co odpowiada \SI{0.33}{ms} na minutę. Pozostała część może wynikać z~zależności częstotliwości od temperatury płytki albo ze zmiany opóźnienia, z~jakim odbiornik GPS nadaje zdania po uruchomieniu. Bez niezależnego wzorca czasu nie można tych przyczyn rozdzielić. Wraz ze zmianą przesunięcia koniec zdania przesuwał się względem cyklu odczytu, aż odczyty zaczęły wypadać po zakończeniu transmisji. Takie pomiary są mniejsze o~około \SI{38}{ms}, czyli o~odstęp między końcem zdania a~odczytem. Stąd dwa poziomy pomiarów między 50.~a~95.~minutą sesji R-08.
+
+Przesunięcie zmienne w~czasie nadąża za tymi zmianami, podobnie jak korekta na bieżąco, od której różniło się o~mniej niż \SI{1}{ms} (mediana). Jedno przesunięcie dla całej sesji powodowałoby natomiast błąd znaczników czasu do \SI{85}{ms}, czyli około \SI{20}{m} przy prędkości \SI{230}{m/s}. Niepewność pozostaje w~okresie, w~którym oba rodzaje odczytu występują na przemian. Przesunięcie zmienne przechodzi wtedy z~jednego poziomu na drugi, a~największa różnica między nim a~korektą na bieżąco, \SI{37}{ms}, odpowiada odstępowi między poziomami. Błąd znaczników czasu wynikający z~rodzaju odczytu nie przekracza więc około \SI{38}{ms}, czyli około \SI{9}{m}. Usunęłoby go nadawanie znacznika czasu w~chwili odbioru zdania (podrozdział~\ref{sec:rozwoj}). Brak dostępu do sieci nie ograniczył więc działania stacji.
+
+W~sesji R-04 moduł GPS w~obudowie uzyskał pierwszą pozycję po około \SI{13}{min} od uruchomienia, a~podczas pracy na zewnątrz najdłuższa przerwa w~pozycji trwała \SI{11}{s}. Niższy udział czasu z~pozycją wynika z~tych pierwszych minut i~z~pracy w~pomieszczeniu na końcu sesji. Po uzyskaniu pozycji odbiornik w~obudowie wyznaczał ją bez dłuższych przerw.
 
 Zachowanie odbiornika GPS po utracie zapamiętanych danych nawigacyjnych zbadano osobno, wymuszając jego zimny start poleceniem CFG-RST protokołu UBX~\cite{ublox7}. Następnie co sekundę porównywano czas ze zdań RMC z~zegarem komputera synchronizowanym przez NTP oraz odczytywano liczbę sekund przestępnych stosowaną przez odbiornik wraz ze znacznikiem jej ważności (komunikaty NAV-TIMEGPS i~NAV-TIMEUTC). Przed odebraniem parametrów czasu UTC odbiornik stosował zapisaną w~oprogramowaniu wartość \SI{16}{s} zamiast obowiązującej obecnie wartości \SI{18}{s}~\cite{usno_leap2016}. Przez pierwsze \SI{4}{s} po uzyskaniu pozycji podawał więc w~zdaniach RMC oznaczonych jako ważne czas późniejszy od UTC o~około \SI{2}{s}. Po odebraniu parametrów UTC wartość zmieniła się na \SI{18}{s}, a~przesunięcie wróciło do wartości wynikającej z~opóźnienia~$d$. Pełna wiadomość nawigacyjna GPS, zawierająca m.in. parametry UTC, jest nadawana w~cyklu trwającym \SI{12.5}{min}~\cite{hofmann2008}, dlatego błędny czas może utrzymywać się od kilku sekund do kilkunastu minut. W~jednym z~wcześniejszych uruchomień stacji trwało to ponad \SI{10}{min}. Po zwykłym uruchomieniu, gdy odbiornik zachował dane dzięki baterii podtrzymującej, zjawisko nie wystąpiło.
 
-Zdanie RMC nie zawiera informacji o~ważności czasu UTC, dlatego na podstawie samych zdań NMEA nie można rozpoznać błędnego czasu z~wyprzedzeniem. Stacja wykrywa jednak jego poprawienie jako skok przesunięcia (podrozdział~\ref{sec:model_czasu}). Znaczniki wyników opublikowanych przed skokiem są błędne o~około \SI{2}{s}, co przy prędkości \SI{230}{m/s} odpowiada około \SI{460}{m}. Przesunięcie wyznaczane po zakończeniu sesji z~pomiarów wykonanych po ostatnim skoku jest poprawne dla całej sesji, jeżeli zegar komputera nie był w~tym czasie przestawiany. Zarejestrowane dane można więc w~pełni poprawić. Przy wykorzystaniu wyników na bieżąco należy natomiast odczekać do wykrycia skoku albo \SI{15}{min} od uzyskania pozycji.
+Zdanie RMC nie zawiera informacji o~ważności czasu UTC, dlatego na podstawie samych zdań NMEA nie można rozpoznać błędnego czasu z~wyprzedzeniem. Stacja wykrywa jednak jego poprawienie jako skok przesunięcia (podrozdział~\ref{sec:model_czasu}). Znaczniki wyników opublikowanych przed skokiem są błędne o~około \SI{2}{s}, co przy prędkości \SI{230}{m/s} odpowiada około \SI{460}{m}. W~analizie sesji pomiary sprzed takiego skoku są pomijane, a~dla tej części sesji przyjmuje się przesunięcie z~pierwszych pomiarów po skoku (podrozdział~\ref{sec:model_czasu}). Zarejestrowane dane można więc poprawić. Przy wykorzystaniu wyników na bieżąco należy natomiast odczekać do wykrycia skoku albo \SI{15}{min} od uzyskania pozycji.
 
 \subsection{Obciążenie procesora i~ilość rejestrowanych danych}
 \label{sec:obciazenie}
 
-Test uruchomienia ze scenariusza T3 potwierdził, że po włączeniu zasilania działają wszystkie usługi, pięć węzłów stacji i~rejestrator, a~tematy są publikowane z~oczekiwaną częstotliwością (WN-2, WF-6). Czas przetwarzania jednej ramki przez dekoder zmierzono na komputerze stacji i~na komputerze do analizy. Wyniki zestawiono w~tabeli~\ref{tab:benchmark}.
+Test uruchomienia ze scenariusza T3 potwierdził, że po włączeniu zasilania działają wszystkie usługi, pięć węzłów stacji i~rejestrator, a~tematy są publikowane z~oczekiwaną częstotliwością (WN-2, WF-6). Czas przetwarzania jednej ramki przez moduł dekodera zmierzono na komputerze stacji dla \num{68440}~ramek syntetycznych. Wyniki zestawiono w~tabeli~\ref{tab:benchmark}.
 
 \begin{table}[!htb]
   \centering
-  \caption{Czas przetwarzania jednej ramki przez dekoder}
+  \caption{Czas przetwarzania jednej ramki przez moduł dekodera na komputerze Raspberry Pi 4B}
   \label{tab:benchmark}
-  \begin{tabular}{lcccc}
+  \begin{tabular}{lccc}
     \toprule
-    Komputer & Ramki & Średnia [\si{\micro\second}] & P99 [\si{\micro\second}] & Maks. [\si{\micro\second}] \\
+    Ramki & Średnia [\si{\micro\second}] & Mediana [\si{\micro\second}] & P95 [\si{\micro\second}] \\
     \midrule
-    Raspberry Pi 4B & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
-    komputer do analizy & \uzup{} & \uzup{} & \uzup{} & \uzup{} \\
+    wszystkie ramki & 140,0 & 131,9 & 270,6 \\
+    ramki ADS-B (DF17) & 188,9 & 176,6 & 284,3 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Średni czas przetworzenia ramki na komputerze stacji wyniósł \uzup{}~\si{\micro\second}, co spełnia wymaganie WN-4. Przy największym zaobserwowanym natężeniu ruchu, wynoszącym \uzup{}~ramek na sekundę, odstęp między ramkami wynosi średnio \uzup{}~\si{ms}, więc dekoder ma duży zapas wydajności. Obciążenie procesora i~zajętość pamięci w~trakcie \SI{60}{min} pracy przedstawiono na rysunku~\ref{rys:obciazenie}.
+Średni czas przetworzenia ramki wyniósł \SI{140}{\micro\second}, a~dla ramek ADS-B \SI{189}{\micro\second}, co spełnia wymaganie WN-4. Najdłuższy czas wyniósł \SI{814}{\micro\second}. Przy średnim czasie \SI{140}{\micro\second} moduł dekodera mógłby przetworzyć około \num{7100}~ramek na sekundę.
+
+Obciążenie procesora przez procesy stacji zmierzono co \SI{5}{s} przez \SI{60}{min} pracy w~sesji R-05, w~której natężenie ruchu wynosiło średnio \num{56.6}, a~najwyżej \num{146.9}~ramek na sekundę. Zależność obciążenia od natężenia ruchu wyznaczono w~oknach o~długości \SI{30}{s}, dopasowując prostą
+\begin{equation}
+  u = a + b\,f_{\mathrm{r}},
+  \label{eq:ruch_cpu}
+\end{equation}
+\begin{gdzie}
+  \item $u$ -- obciążenie procesora przez proces, w~procentach czasu jednego rdzenia,
+  \item $a$ -- obciążenie niezależne od ruchu, w~procentach,
+  \item $b$ -- przyrost obciążenia na jedną ramkę na sekundę, w~procentach,
+  \item $f_{\mathrm{r}}$ -- natężenie ruchu, w~ramkach na sekundę.
+\end{gdzie}
+Wyniki zestawiono w~tabeli~\ref{tab:obciazenie}, a~dopasowanie przedstawiono na rysunku~\ref{rys:ruch_cpu}. Kolumna $f_{100}$ podaje natężenie ruchu, przy którym proces wykorzystałby cały jeden rdzeń.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Obciążenie procesora przez procesy stacji w~sesji R-05, w~procentach czasu jednego rdzenia, i~parametry dopasowania~\eqref{eq:ruch_cpu}}
+  \label{tab:obciazenie}
+  \begin{tabular}{lccccc}
+    \toprule
+    Proces & Średnio [\%] & P95 [\%] & $b$ [\%] & $R^2$ & $f_{100}$ [ramki/s] \\
+    \midrule
+    dump1090 & 45,0 & 45,6 & 0 & 0,03 & -- \\
+    \texttt{decoder\_node} & 12,0 & 20,0 & 0,149 & 0,97 & 647 \\
+    \texttt{sdr\_radar\_node} & 8,2 & 10,8 & 0,049 & 0,96 & 1947 \\
+    \texttt{display\_node} & 6,0 & 8,6 & 0,043 & 0,79 & 2263 \\
+    \texttt{gps\_node} & 5,1 & 5,6 & -- & -- & -- \\
+    rejestrator rosbag2 & 4,9 & 8,2 & 0,061 & 0,97 & 1610 \\
+    \texttt{power\_monitor\_node} & 0,5 & 0,6 & -- & -- & -- \\
+    \midrule
+    cały komputer (4~rdzenie = \SI{100}{\percent}) & 24,0 & 30,7 & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \begin{figure}[!htb]
   \centering
-  \wykres{rys_obciazenie_R-05.pdf}{16cm}{10.7cm}{rys\_obciazenie\_R-05.pdf\\ górny panel: obciążenie procesora przez procesy stacji, dolny panel: temperatura i~pamięć RAM}
-  \caption{Obciążenie procesora przez procesy stacji oraz temperatura procesora i~zajętość pamięci RAM w~sesji R-05; opracowanie własne}
-  \label{rys:obciazenie}
+  \includegraphics[width=14cm]{rys_ruch_cpu_R-05.pdf}
+  \caption{Obciążenie procesora przez procesy stacji w~funkcji natężenia ruchu w~sesji R-05; punkty oznaczają średnie w~oknach \SI{30}{s}, linie dopasowanie~\eqref{eq:ruch_cpu}; opracowanie własne}
+  \label{rys:ruch_cpu}
 \end{figure}
 
-Procesy stacji wykorzystywały średnio \uzup{}~\si{\percent} mocy obliczeniowej procesora, z~czego największą część zajmował \uzup{program dump1090 / węzeł decoder\_node}. Program dump1090 wykorzystywał średnio \uzup{}~\si{\percent} czasu jednego rdzenia, więc demodulacja bufora o~czasie trwania \SI{54.6}{ms} trwała około \uzup{}~\si{ms}. Nagranie przyrastało o~\SI{16}{MB} na godzinę w~sesji R-02 i~o~\SI{20}{MB} na godzinę w~sesji R-04, zależnie od natężenia ruchu lotniczego. Przy około \SI{30}{GB} wolnego miejsca w~pamięci USB wystarcza to na około \SI{1500}{h} zapisu, czyli wielokrotnie więcej niż czas pracy na jednym naładowaniu źródła zasilania.
+Procesy stacji wykorzystywały średnio \SI{24}{\percent} mocy obliczeniowej procesora, a~zajętość pamięci RAM wynosiła średnio \SI{1.2}{GB} z~\SI{8}{GB}. Program dump1090 wykorzystywał stale około \SI{45}{\percent} czasu jednego rdzenia, niezależnie od ruchu, ponieważ demoduluje cały strumień próbek. Demodulacja bufora o~czasie trwania \SI{54.6}{ms} trwała więc około \SI{25}{ms}, a~średnie opóźnienie powstające w~stacji przed nadaniem znacznika czasu (podrozdział~\ref{sec:model_dokladnosc}) wynosi około \SI{78}{ms}. Obciążenie pozostałych procesów rosło liniowo z~natężeniem ruchu. Pełna obsługa ramki w~węźle \texttt{decoder\_node}, obejmująca także odbiór komunikatu i~publikację wyniku przez bibliotekę rclpy, zajmowała około \SI{1.5}{ms} czasu procesora, czyli wielokrotnie więcej niż samo dekodowanie. Węzeł ten jako pierwszy wykorzystałby cały rdzeń, przy około 650~ramkach na sekundę, czyli przy ruchu ponad czterokrotnie większym od największego zmierzonego w~sesji R-05 i~pięciokrotnie większym od średniego natężenia w~sesji R-08 na terenie otwartym (127~ramek na sekundę). Według dopasowania wzrost natężenia ruchu z~19~ramek na sekundę, jak w~sesji R-04, do 57, jak w~sesji R-05, zwiększa obciążenie całego komputera o~około 3~punkty procentowe.
+
+Nagranie przyrastało od \SI{16}{MB} na godzinę w~sesji R-02 do \SI{117}{MB} na godzinę w~sesji R-08, zależnie od natężenia odbieranego ruchu. Przy około \SI{30}{GB} wolnego miejsca w~pamięci USB wystarcza to nawet przy największym natężeniu na ponad \SI{250}{h} zapisu, czyli wielokrotnie więcej niż czas pracy na jednym naładowaniu źródła zasilania.
 
 \section{Zestawienie wyników z~wymaganiami}
 \label{sec:zestawienie_wynikow}
 
 Wyniki badań odniesiono do wymagań z~podrozdziału~\ref{sec:wymagania} w~tabeli~\ref{tab:wymagania_wyniki}.
 
-\begin{table}[!htb]
+\begin{table}[H]
   \centering
   \caption{Zestawienie wyników badań z~wymaganiami stawianymi stacji bazowej}
   \label{tab:wymagania_wyniki}
   \small
-  \begin{tabular}{>{\raggedright}p{1.9cm} >{\raggedright}p{2.2cm} >{\raggedright}p{7.8cm} >{\raggedright\arraybackslash}p{2.0cm}}
+  \begin{tabular}{>{\raggedright}p{1.5cm} >{\raggedright}p{1.7cm} >{\raggedright}p{9.6cm} >{\raggedright\arraybackslash}p{1.3cm}}
     \toprule
-    Wymaganie & Scenariusz & Wynik & Spełnione \\
+    Wymag. & Scenariusz & Wynik & Spełn. \\
     \midrule
-    WF-1 & T5 & odbiór do \SI{147}{km}, średnio 19~ramek na sekundę (R-04) & tak \\
+    WF-1 & T5 & odbiór do \SI{265}{km}, średnio 127~ramek na sekundę (R-08) & tak \\
     WF-2 & T1 & 34 z~34 przypadków zaliczonych & tak \\
-    WF-3 & T1, T4 & pierwsza pozycja po \SI{0.65}{s} (mediana, R-04) & tak \\
+    WF-3 & T1, T4, T5 & pierwsza pozycja po \SI{0.65}{s} (mediana, R-04), do \SI{10}{km} aktualizacja co \SIrange{0.50}{0.55}{s} & tak \\
     WF-4 & T2, T8 & pozycja i~czas GPS przez \SIrange{87.5}{100}{\percent} czasu sesji & tak \\
     WF-5 & T1 & azymut i~kąt elewacji zgodne z~oczekiwanymi (T1.8) & tak \\
-    WF-6 & T3 & wszystkie tematy publikowane & tak \\
+    WF-6 & T3 & wszystkie tematy publikowane, komunikaty wykorzystane w~RViz2 & tak \\
     WF-7 & T5 & zapis 7~tematów przez \SI{11}{h} (R-04) & tak \\
     WF-8 & inspekcja & stan stacji na wyświetlaczu & tak \\
     WF-9 & T7 & temperatura i~napięcie rejestrowane co \SI{1}{s} & tak \\
     WF-10 & T6 & kompletna sesja po wyłączeniu przyciskiem & tak \\ \addlinespace[3pt]
     WN-1 & T6 & $T_{\mathrm{bat}} = \SI{11.15}{h}$ & tak \\
     WN-2 & T3 & samoczynny start usług i~zapisu & tak \\
-    WN-3 & inspekcja & \uzup{} & \uzup{} \\
-    WN-4 & T3 & \uzup{} & \uzup{} \\
+    WN-3 & T8 & pełny zapis i~czas GPS w~sesjach bez dostępu do sieci (R-07, R-08) & tak \\
+    WN-4 & T3 & średnio \SI{0.14}{ms} na ramkę, \SI{0.19}{ms} na ramkę ADS-B & tak \\
     WN-5 & T6 & utrata od \SIrange{6.6}{8.5}{min} & tak \\
-    WN-6 & T7 & \uzup{} & \uzup{} \\
+    WN-6 & T7 & \SI{35.1}{\degreeCelsius} z~wentylatorem, \SI{65.2}{\degreeCelsius} bez wentylatora, maks.\ \SI{78.9}{\degreeCelsius} & tak \\
     WN-7 & inspekcja & obraz Docker, wersje pakietów w~repozytorium & tak \\ \addlinespace[3pt]
-    WR-1 & T8 & $\sigma_\delta \leq \SI{0.003}{s}$, $|\hat{\delta}| \leq \SI{0.010}{s}$ przy NTP & tak \\
+    WR-1 & T8 & $\sigma_\delta \leq \SI{0.004}{s}$ z~NTP i~bez NTP, $|\hat{\delta}| \leq \SI{0.010}{s}$ przy NTP & tak \\
     WR-2 & T5 & pozycja stacji zapisywana co \SI{1}{s} & tak \\
     WR-3 & T4 & ramki i~wiadomości SBS zapisane w~każdej sesji & tak \\
     WR-4 & T1, T4 & $\eta_V \geq \SI{92.6}{\percent}$, wszystkie uszkodzone ramki odrzucone & tak \\
-    WR-5 & T1, T4 & błąd do \SI{3.7}{m}, mediana różnicy z~dump1090 \SI{0.36}{m} & tak \\
+    WR-5 & T1, T4, T5 & błąd do \SI{3.7}{m}, mediana różnicy z~dump1090 \SI{0.36}{m}, mediana błędu interpolacji do \SI{8.3}{m} & tak \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\uzup{podsumowanie: które wymagania spełniono, które częściowo i~dlaczego; odesłanie do podrozdziału~\ref{sec:rozwoj}}.
+Wszystkie wymagania zostały spełnione w~warunkach przeprowadzonych badań. Badania wskazały jednak czynniki, które ograniczają jakość danych referencyjnych. Zasięg odbioru i~ciągłość śledzenia zależą przede wszystkim od przeszkód wokół anteny, a~w~zabudowie miejskiej część statków powietrznych uzyskuje pozycję potwierdzoną dopiero w~strefie odniesienia. Dokładność danych ogranicza niepewność pozycji podawanej przez statki powietrzne, większa od błędu dekodowania. Bez wentylatora temperatura procesora przy dodatkowym obciążeniu zbliża się do progu obniżania częstotliwości taktowania. Porównanie z~programem dump1090 ocenia zgodność dwóch dekoderów, a~nie dokładność pozycji, ponieważ w~badaniach nie było dostępne niezależne, dokładne odniesienie. Wynikające z~tego kierunki dalszych prac omówiono w~podrozdziale~\ref{sec:rozwoj}.
