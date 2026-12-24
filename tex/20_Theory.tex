@@ -1,30 +1,3 @@
-\tikzset{
-  samolot/.pic={
-    \fill[black!80] (-0.62,-0.06) -- (0.42,-0.06)
-      .. controls (0.60,-0.06) and (0.62,0.06) .. (0.42,0.06) -- (-0.62,0.06) -- cycle;
-    \fill[black!80] (-0.62,0.06) -- (-0.74,0.32) -- (-0.60,0.32) -- (-0.44,0.06) -- cycle;
-    \fill[black!55] (0.12,-0.02) -- (-0.18,-0.30) -- (-0.06,-0.30) -- (0.26,-0.02) -- cycle;
-    \fill[black!55] (-0.50,-0.01) -- (-0.66,-0.14) -- (-0.58,-0.14) -- (-0.40,-0.01) -- cycle;
-  },
-  satelita/.pic={
-    \fill[black!75] (-0.09,-0.09) rectangle (0.09,0.09);
-    \draw[black!75] (-0.13,0) -- (-0.09,0) (0.09,0) -- (0.13,0);
-    \fill[akcent!60] (-0.42,-0.06) rectangle (-0.13,0.06);
-    \fill[akcent!60] (0.13,-0.06) rectangle (0.42,0.06);
-  },
-  radar/.pic={
-    \draw[black!80, line width=0.9pt] (0,0) -- (0,0.35);
-    \fill[black!80] (-0.32,0.30) .. controls (-0.12,0.62) and (0.18,0.68) .. (0.36,0.62)
-      -- (0.33,0.55) .. controls (0.15,0.58) and (-0.08,0.52) .. (-0.25,0.27) -- cycle;
-    \draw[black!80, line width=0.9pt] (-0.3,0) -- (0.3,0);
-  },
-  odbiornik/.pic={
-    \draw[black!80, line width=0.9pt] (0,0.25) -- (0,0.85);
-    \fill[black!80] (0,0.85) circle (0.035);
-    \fill[black!80] (-0.25,0) rectangle (0.25,0.25);
-  },
-}
-
 \chapter{Podstawy teoretyczne}
 \label{chap:teoria}
 
@@ -33,46 +6,11 @@ W~rozdziale przedstawiono podstawy teoretyczne zagadnień wykorzystanych w~dalsz
 \section{Standard ADS-B i~ramki Mode~S}
 \label{sec:adsb}
 
-W~systemie ADS-B statek powietrzny wyznacza własną pozycję za pomocą odbiornika nawigacji satelitarnej (GNSS) i~regularnie rozgłasza ją wraz z~prędkością i~innymi parametrami lotu. Wiadomości te nadaje transponder Mode~S (ang.~\textit{Mode Select}), czyli urządzenie pokładowe, które odpowiada również na zapytania radarów wtórnych (ang.~\textit{secondary surveillance radar}, SSR). Wiadomości ADS-B są jednak nadawane samoczynnie, bez zapytania radaru, na częstotliwości \SI{1090}{\mega\hertz}. Mają postać 112-bitowych ramek nazywanych rozszerzonym squitterem (ang.~\textit{extended squitter})~\cite{sun2021}. W~radarze wtórnym położenie wyznacza stacja naziemna, mierząc odległość i~azymut statku powietrznego, a~w~systemie ADS-B wyznacza je sam statek powietrzny. Różnicę tę przedstawiono na rysunku~\ref{rys:ssr_adsb}.
-
-\begin{figure}[htbp]
-  \centering
-  \begin{tikzpicture}[font=\footnotesize, >=Stealth]
-    \node[anchor=west] at (0,4.35) {(a) radar wtórny};
-    \draw[black!50] (0,0) -- (6.6,0);
-    \pic at (1.1,0) {radar};
-    \pic[scale=1.1] at (5.3,3.25) {samolot};
-    \draw[->, akcent, thick] (1.50,0.80) -- node[sloped, above] {zapytanie, \SI{1030}{\mega\hertz}} (4.55,3.05);
-    \draw[->, black!80, thick] (4.65,2.70) -- node[sloped, below] {odpowiedź, \SI{1090}{\mega\hertz}} (1.65,0.55);
-    \node[align=center, anchor=north] at (1.1,-0.08) {radar mierzy odległość\\ i~azymut};
-    \node[align=center, anchor=south] at (5.3,3.55) {transponder odpowiada\\ na zapytanie};
-    \begin{scope}[xshift=7.7cm]
-      \node[anchor=west] at (0,4.35) {(b) ADS-B};
-      \draw[black!50] (0,0) -- (7.2,0);
-      \pic at (0.9,3.55) {satelita};
-      \pic at (3.6,3.90) {satelita};
-      \pic at (6.3,3.55) {satelita};
-      \node[black!70] at (5.45,4.25) {satelity GNSS};
-      \draw[->, black!50, dashed] (1.10,3.40) -- (3.15,2.55);
-      \draw[->, black!50, dashed] (3.60,3.75) -- (3.60,2.70);
-      \draw[->, black!50, dashed] (6.10,3.40) -- (4.05,2.55);
-      \pic[scale=1.1] at (3.6,2.35) {samolot};
-      \pic at (0.9,0) {odbiornik};
-      \node[anchor=north] at (0.9,-0.08) {stacja bazowa};
-      \pic[scale=0.8] at (6.3,1.25) {samolot};
-      \node[anchor=north, align=center] at (6.3,0.95) {inny statek\\ powietrzny};
-      \draw[->, akcent, thick] (3.10,1.95) -- (1.20,0.98);
-      \draw[->, akcent, thick] (4.10,1.95) -- (5.65,1.35);
-      \node[align=center, akcent] at (3.60,0.75) {rozgłaszanie, \SI{1090}{\mega\hertz}:\\ pozycja, prędkość,\\ identyfikacja};
-    \end{scope}
-  \end{tikzpicture}
-  \caption{Zasada dozorowania: (a) w~radarze wtórnym położenie wyznacza stacja naziemna, (b) w~systemie ADS-B położenie wyznacza i~rozgłasza statek powietrzny; opracowanie własne na podstawie~\cite{sun2021}}
-  \label{rys:ssr_adsb}
-\end{figure}
+W~systemie ADS-B statek powietrzny wyznacza własną pozycję za pomocą odbiornika nawigacji satelitarnej (GNSS) i~regularnie rozgłasza ją wraz z~prędkością i~innymi parametrami lotu. Wiadomości te nadaje transponder Mode~S (ang.~\textit{Mode Select}), czyli urządzenie pokładowe, które odpowiada również na zapytania radarów wtórnych. Wiadomości ADS-B są jednak nadawane samoczynnie, bez zapytania radaru, na częstotliwości \SI{1090}{\mega\hertz}. Mają postać 112-bitowych ramek nazywanych rozszerzonym squitterem (ang.~\textit{extended squitter})~\cite{sun2021}.
 
 W~przestrzeni powietrznej Unii Europejskiej nadajnik ADS-B pracujący na częstotliwości \SI{1090}{\mega\hertz} w~trybie rozszerzonego squittera stanowi obowiązkowe wyposażenie statków powietrznych o~maksymalnej masie startowej powyżej \SI{5700}{kg} lub o~maksymalnej prędkości przelotowej przekraczającej \SI{250}{kt}~\cite{ue2023_1770}. W~efekcie wiadomości ADS-B nadaje obecnie większość statków powietrznych~\cite{sun2021}.
 
-Ramka ADS-B ma długość 112~bitów i~jest podzielona na pięć pól, które przedstawiono na rysunku~\ref{rys:ramka_df17}~\cite{sun2021}. Pole DF (ang.~\textit{downlink format}) określa rodzaj ramki i~ma wartość 17 dla wiadomości ADS-B nadanej przez transponder Mode~S. Pole CA opisuje możliwości transpondera. Pole ICAO zawiera unikalny 24-bitowy adres transpondera, nazywany adresem ICAO(International Civil Aviation Organization). Pole ME zawiera 56~bitów danych, z~których pierwsze 5~bitów stanowi kod typu TC, określający rodzaj wiadomości: położenie, prędkość, identyfikację lub inne.
+Ramka ADS-B ma długość 112~bitów i~jest podzielona na pięć pól, które przedstawiono na rysunku~\ref{rys:ramka_df17}~\cite{sun2021}. Pole DF (ang.~\textit{downlink format}) określa rodzaj ramki i~ma wartość 17 dla wiadomości ADS-B nadanej przez transponder Mode~S. Pole CA opisuje możliwości transpondera. Pole ICAO zawiera unikalny 24-bitowy adres transpondera, nazywany adresem ICAO od skrótu nazwy Organizacji Międzynarodowego Lotnictwa Cywilnego (ang.~\textit{International Civil Aviation Organization}). Pole ME zawiera 56~bitów danych, z~których pierwsze 5~bitów stanowi kod typu TC, określający rodzaj wiadomości: położenie, prędkość, identyfikację lub inne.
 
 \begin{figure}[htbp]
   \centering
@@ -111,7 +49,7 @@ Przy wykorzystaniu wiadomości ADS-B jako danych referencyjnych należy uwzględ
 
 Dokładność pozycji zależy od odbiornika GNSS statku powietrznego. Statek powietrzny podaje ją w~wiadomości o~stanie operacyjnym jako kategorię NACp (ang.~\textit{navigation accuracy category for position}), określającą promień koła, w~którym z~prawdopodobieństwem 95\% znajduje się rzeczywiste położenie, np. \SI{30}{m} dla NACp\,=\,9 i~\SI{10}{m} dla NACp\,=\,10~\cite{sun2021}. W~danych sieci OpenSky Network z~2016~roku promień ten nie przekraczał \SI{30}{m} w~około 94\% wiadomości o~stanie operacyjnym~\cite{schafer2016report}. Pozycja zawarta w~wiadomości może ponadto dotyczyć chwili wcześniejszej niż chwila nadania. Specyfikacje certyfikacyjne EASA dopuszczają opóźnienie pozycji w~systemie pokładowym do \SI{1.5}{s}, z~czego do \SI{0.6}{s} może nie być skompensowane przez ekstrapolację położenia na chwilę nadania~\cite{easa_csacns}. Przy prędkości \SI{230}{m/s} odpowiada to błędowi położenia wzdłuż toru lotu do około \SI{140}{m}.
 
-Protokół ADS-B nie przewiduje uwierzytelnienia nadawcy ani szyfrowania wiadomości, przez co system jest podatny na celowe zakłócanie oraz nadawanie fałszywych wiadomości (ang.~\textit{spoofing})~\cite{strohmeier2015security}. Adres ICAO może ponadto zostać przeprogramowany, co obserwowano m.in. w~przypadku statków powietrznych wojskowych~\cite{sun2021}. Wymagania wynikające z~tych ograniczeń sformułowano w~podrozdziale~\ref{sec:wymagania}, a~ich wpływ na dokładność danych referencyjnych oszacowano w~podrozdziale~\ref{sec:model_dokladnosc}.
+Protokół ADS-B nie przewiduje uwierzytelnienia nadawcy ani szyfrowania wiadomości, przez co jest podatny na celowe zakłócanie i~nadawanie fałszywych wiadomości~\cite{strohmeier2015security}. Wymagania wynikające z~ograniczeń systemu sformułowano w~podrozdziale~\ref{sec:wymagania}, a~ich wpływ na dokładność danych referencyjnych oszacowano w~podrozdziale~\ref{sec:model_dokladnosc}.
 
 \section{Kodowanie położenia CPR}\label{sec:cpr}
 
@@ -186,11 +124,9 @@ Odpowiedzi Mode~S, w~tym ramki ADS-B, są przesyłane z~szybkością \SI{1}{Mbit
   \label{rys:ppm}
 \end{figure}
 
-W~radiu definiowanym programowo (SDR) większość operacji przetwarzania sygnału, w~tym demodulację, wykonuje oprogramowanie. Część sprzętowa ogranicza się do odbioru sygnału, przeniesienia go na niższą częstotliwość i~próbkowania. Użytkownik wybiera programowo m.in. częstotliwość środkową odbiornika i~częstotliwość próbkowania~\cite{sun2021}. Najpopularniejszymi tanimi odbiornikami SDR są urządzenia RTL-SDR, zbudowane na układzie Realtek RTL2832U i~pierwotnie przeznaczone do odbioru telewizji cyfrowej DVB-T~\cite{sun2021,rtlsdrv3}. Ich maksymalna częstotliwość próbkowania wynosi \SI{3.2}{MS/s}, przy czym stabilną pracę uzyskuje się do około \SI{2.8}{MS/s}~\cite{sun2021}. Do odbioru ramek Mode~S wymagana jest częstotliwość próbkowania co najmniej \SI{2}{MS/s}, ponieważ impuls PPM trwa \SI{0.5}{\micro\second}~\cite{sun2021}. Próbki sygnału są przekazywane do komputera przez interfejs USB w~postaci par wartości I/Q o~rozdzielczości 8~bitów~\cite{dump1090}. Wybór odbiornika dla stacji bazowej uzasadniono w~podrozdziale~\ref{sec:dobor_sdr}.
+W~radiu definiowanym programowo (SDR) większość operacji przetwarzania sygnału, w~tym demodulację, wykonuje oprogramowanie. Część sprzętowa ogranicza się do odbioru sygnału, przeniesienia go na niższą częstotliwość i~próbkowania~\cite{sun2021}. Najpopularniejszymi tanimi odbiornikami SDR są urządzenia RTL-SDR, zbudowane na układzie Realtek RTL2832U~\cite{sun2021,rtlsdrv3}. Do odbioru ramek Mode~S wymagana jest częstotliwość próbkowania co najmniej \SI{2}{MS/s}, ponieważ impuls PPM trwa \SI{0.5}{\micro\second}~\cite{sun2021}. Próbki sygnału są przekazywane do komputera przez interfejs USB w~postaci par wartości I/Q o~rozdzielczości 8~bitów~\cite{dump1090}. Wybór odbiornika dla stacji bazowej uzasadniono w~podrozdziale~\ref{sec:dobor_sdr}.
 
-Demodulację i~dekodowanie ramek wykonuje oprogramowanie. Najbardziej znanym otwartym dekoderem Mode~S jest program dump1090, udostępniony w~2013~roku~\cite{sun2021}. Program pobiera z~odbiornika próbki I/Q z~częstotliwością \SI{2}{MS/s}, oblicza ich moduł, wyszukuje preambuły ramek, demoduluje bity PPM i~sprawdza sumę kontrolną, korygując pojedyncze błędy bitowe~\cite{dump1090}. Przebieg odbioru sygnału, wraz z~portami TCP, przez które program udostępnia wyniki, przedstawiono na rysunku~\ref{rys:tor_sdr}.
-
-\begin{figure}[htbp]
+\begin{figure}[!b]
   \centering
   \begin{tikzpicture}[font=\footnotesize, >=Stealth,
       blok/.style={draw, thick, fill=akcent!8, align=center, minimum height=1.1cm, text width=2.0cm, inner sep=3pt},
@@ -223,6 +159,8 @@ Demodulację i~dekodowanie ramek wykonuje oprogramowanie. Najbardziej znanym otw
   \label{rys:tor_sdr}
 \end{figure}
 
+Demodulację i~dekodowanie ramek wykonuje oprogramowanie. Najbardziej znanym otwartym dekoderem Mode~S jest program dump1090, udostępniony w~2013~roku~\cite{sun2021}. Program pobiera z~odbiornika próbki I/Q z~częstotliwością \SI{2}{MS/s}, oblicza ich moduł, wyszukuje preambuły ramek, demoduluje bity PPM i~sprawdza sumę kontrolną, korygując pojedyncze błędy bitowe~\cite{dump1090}. Przebieg odbioru sygnału, wraz z~portami TCP, przez które program udostępnia wyniki, przedstawiono na rysunku~\ref{rys:tor_sdr}.
+
 Częstotliwości \SI{1090}{\mega\hertz} odpowiada długość fali $c/f \approx \SI{27.5}{cm}$, gdzie $c$ jest prędkością światła, a~$f$ częstotliwością fali. Do odbioru sygnałów ADS-B można zatem użyć prostych anten: dipola półfalowego o~całkowitej długości około \SI{13.8}{cm} albo anteny ćwierćfalowej z~przeciwwagą, której element odbiorczy ma długość około \SI{6.9}{cm}~\cite{sun2021}.
 
 Sygnały o~częstotliwości \SI{1090}{\mega\hertz} rozchodzą się w~zasięgu wzroku, dlatego maksymalny zasięg odbioru wynika z~krzywizny Ziemi~\cite{sun2021}:
@@ -237,7 +175,7 @@ Sygnały o~częstotliwości \SI{1090}{\mega\hertz} rozchodzą się w~zasięgu wz
   \item $h_{\mathrm{r}}$ -- wysokość anteny odbiornika nad poziomem morza, w~kilometrach,
   \item $h_{\mathrm{t}}$ -- wysokość statku powietrznego nad poziomem morza, w~kilometrach.
 \end{gdzie}
-Rzeczywisty zasięg jest mniejszy, ponieważ zależy także od mocy nadajnika i~kierunkowości anten~\cite{sun2021}. Wzór~\eqref{eq:zasieg} ma jednak istotną konsekwencję dla dekodowania lokalnego. Dla anteny umieszczonej na poziomie morza ($h_{\mathrm{r}} = 0$) i~$R_{\mathrm{Z}} = \SI{6371}{km}$ teoretyczny zasięg przekracza \SI{180}{NM} (\SI{333}{km}) dla statków powietrznych lecących wyżej niż około \SI{8.7}{km}, czyli na typowych wysokościach przelotowych. Dla takich statków powietrznych dekodowanie lokalne z~położeniem odbiornika jako punktem odniesienia może prowadzić do wyboru niewłaściwej strefy (podrozdział~\ref{sec:cpr}).
+Rzeczywisty zasięg jest mniejszy, ponieważ zależy także od mocy nadajnika i~kierunkowości anten~\cite{sun2021}. Dla anteny na poziomie morza ($h_{\mathrm{r}} = 0$) i~$R_{\mathrm{Z}} = \SI{6371}{km}$ teoretyczny zasięg przekracza \SI{333}{km}, czyli granicę jednoznaczności dekodowania lokalnego (podrozdział~\ref{sec:cpr}), gdy statek powietrzny leci wyżej niż około \SI{8.7}{km}. Są to typowe wysokości przelotowe, dlatego dekodowanie lokalne z~położeniem odbiornika jako punktem odniesienia może prowadzić do wyboru niewłaściwej strefy.
 
 \section{Pozycja i~czas z~odbiornika GNSS}
 \label{sec:gnss}
@@ -284,11 +222,9 @@ Czas w~zdaniach NMEA jest podawany w~skali UTC, a~zdanie RMC zawiera także dat�
 \section{Środowisko ROS~2}
 \label{sec:ros2}
 
-Robot Operating System~2 (ROS~2) to zestaw bibliotek i~narzędzi do tworzenia oprogramowania robotów~\cite{ros2jazzy}. Mimo nazwy nie jest to system operacyjny, lecz platforma programistyczna, której podstawę stanowi warstwa pośrednicząca w~komunikacji między elementami aplikacji (ang.~\textit{middleware})~\cite{macenski2022}. ROS~2 działa w~systemie operacyjnym komputera, a~większość jego ekosystemu rozwija się wokół systemu Linux~\cite{ye2023realtime}. W~stosunku do pierwszej wersji ROS~2 zaprojektowano od nowa, m.in. z~myślą o~systemach wbudowanych, pracy w~czasie rzeczywistym i~komunikacji w~sieciach o~ograniczonej niezawodności~\cite{macenski2022}.
+Robot Operating System~2 (ROS~2) to zestaw bibliotek i~narzędzi do tworzenia oprogramowania robotów~\cite{ros2jazzy}. Mimo nazwy nie jest to system operacyjny, lecz platforma programistyczna, której podstawę stanowi warstwa pośrednicząca w~komunikacji między elementami aplikacji (ang.~\textit{middleware})~\cite{macenski2022}. W~pracy wykorzystano dystrybucję Jazzy Jalisco, wydaną w~maju 2024~roku jako wersja o~wydłużonym okresie wsparcia, trwającym do maja 2029~roku~\cite{ros2jazzyrelease}.
 
-Oprogramowanie ROS~2 jest wydawane w~dystrybucjach. W~pracy wykorzystano dystrybucję Jazzy Jalisco, wydaną w~maju 2024~roku jako wersja o~wydłużonym okresie wsparcia, trwającym do maja 2029~roku~\cite{ros2jazzyrelease}.
-
-Aplikacja w~ROS~2 składa się z~węzłów (ang.~\textit{node}), czyli niezależnych jednostek programu realizujących wydzielone zadania~\cite{ros2jazzy}. Węzły wymieniają dane głównie przez tematy (ang.~\textit{topic}) w~modelu publikacji i~subskrypcji. Węzeł publikujący wysyła komunikaty (ang.~\textit{message}) do nazwanego tematu, nie wiedząc, kto je odbiera. Węzły subskrybujące dany temat otrzymują publikowane w~nim komunikaty, przy czym gwarancja ich dostarczenia zależy od ustawień jakości usługi, omówionych w~dalszej części podrozdziału~\cite{ros2jazzy}. Jeden temat może mieć wielu nadawców i~wielu odbiorców, co przedstawiono na rysunku~\ref{rys:ros2_graf}.
+Aplikacja w~ROS~2 składa się z~węzłów (ang.~\textit{node}), czyli niezależnych jednostek programu realizujących wydzielone zadania~\cite{ros2jazzy}. Węzły wymieniają dane głównie przez tematy (ang.~\textit{topic}) w~modelu publikacji i~subskrypcji. Węzeł publikujący wysyła komunikaty (ang.~\textit{message}) do nazwanego tematu, nie wiedząc, kto je odbiera. Węzły subskrybujące dany temat otrzymują publikowane w~nim komunikaty~\cite{ros2jazzy}. Jeden temat może mieć wielu nadawców i~wielu odbiorców, co przedstawiono na rysunku~\ref{rys:ros2_graf}.
 
 \begin{figure}[H]
   \centering
@@ -313,20 +249,16 @@ Aplikacja w~ROS~2 składa się z~węzłów (ang.~\textit{node}), czyli niezależ
   \label{rys:ros2_graf}
 \end{figure}
 
-Komunikację między węzłami realizuje warstwa pośrednia zgodna ze standardem DDS (ang.~\textit{Data Distribution Service}). Odpowiada ona za automatyczne wykrywanie węzłów w~sieci, bez centralnego serwera, oraz za przesyłanie danych~\cite{macenski2022}. Domyślną implementacją DDS w~dystrybucji Jazzy jest eProsima Fast DDS~\cite{ros2jazzy}. Dzięki rozproszonemu wykrywaniu węzły uruchomione na różnych komputerach w~tej samej sieci mogą wymieniać komunikaty bez dodatkowej konfiguracji, o~ile mają ten sam identyfikator domeny, ustawiany zmienną środowiskową \texttt{ROS\_DOMAIN\_ID}~\cite{ros2jazzy}.
+Komunikację między węzłami realizuje warstwa pośrednia zgodna ze standardem DDS (ang.~\textit{Data Distribution Service}), która wykrywa węzły w~sieci bez centralnego serwera i~przesyła dane~\cite{macenski2022}. Węzły uruchomione na różnych komputerach w~tej samej sieci mogą więc wymieniać komunikaty bez dodatkowej konfiguracji, o~ile mają ten sam identyfikator domeny, ustawiany zmienną środowiskową \texttt{ROS\_DOMAIN\_ID}~\cite{ros2jazzy}. Ustawienia jakości usługi (ang.~\textit{quality of service}, QoS) określają m.in., czy utracone komunikaty są wysyłane ponownie i~ile ostatnich komunikatów przechowuje kolejka~\cite{ros2jazzy}. W~pomiarach na komputerze z~procesorem Intel Core i7 opóźnienie przesyłania komunikatów o~rozmiarze do \SI{1}{MB} między dwoma procesami nie przekraczało \SI{1}{ms}~\cite{macenski2022}.
 
-Sposób przesyłania komunikatów określają ustawienia jakości usługi (ang.~\textit{quality of service}, QoS), m.in. niezawodność dostarczania, czyli ponawianie wysyłki utraconych komunikatów, oraz historia, czyli liczba komunikatów przechowywanych w~kolejce~\cite{ros2jazzy}. Opóźnienie przesyłania komunikatów między węzłami zależy od implementacji DDS i~ustawień QoS~\cite{kronauer2021latency}. W~pomiarach na komputerze z~procesorem Intel Core i7 nie przekraczało ono \SI{1}{ms} dla komunikatów o~rozmiarze do \SI{1}{MB} przesyłanych między dwoma procesami~\cite{macenski2022}.
+Strukturę komunikatu opisuje plik interfejsu z~rozszerzeniem \texttt{.msg}, w~którym wymienia się pola i~ich typy. Na tej podstawie narzędzia ROS~2 generują kod obsługujący komunikat w~językach C++ i~Python~\cite{ros2jazzy}. Dostępne są standardowe typy komunikatów, np.\ \texttt{sensor\_msgs/NavSatFix} dla pozycji z~odbiornika GNSS i~\texttt{sensor\_msgs/TimeReference} dla czasu z~zewnętrznego źródła. Gdy żaden typ standardowy nie odpowiada potrzebom, można zdefiniować własny typ komunikatu~\cite{ros2jazzy}. Wiele typów zawiera nagłówek ze znacznikiem czasu i~nazwą układu współrzędnych, do którego odnoszą się dane. Znacznik nadaje węzeł publikujący, domyślnie na podstawie zegara systemowego komputera~\cite{ros2jazzy}. Dokładność znaczników zależy więc od tego zegara, co uwzględniono w~modelu opisanym w~podrozdziale~\ref{sec:model}.
 
-Strukturę komunikatu opisuje plik interfejsu z~rozszerzeniem \texttt{.msg}, w~którym wymienia się pola i~ich typy~\cite{ros2jazzy}. Na tej podstawie narzędzia ROS~2 generują kod obsługujący komunikat w~językach C++ i~Python. Dostępne są standardowe typy komunikatów, np. \texttt{sensor\_msgs/NavSatFix} dla pozycji z~odbiornika GNSS i~\texttt{sensor\_msgs/TimeReference} dla czasu z~zewnętrznego źródła~\cite{ros2jazzy}. Gdy żaden typ standardowy nie odpowiada potrzebom, można zdefiniować własny typ komunikatu. Wiele typów komunikatów zawiera nagłówek ze znacznikiem czasu i~nazwą układu współrzędnych, do którego odnoszą się dane~\cite{ros2jazzy}. Znacznik czasu nadaje węzeł publikujący. Domyślnie jest to czas zegara systemowego komputera, na którym działa węzeł. Po ustawieniu parametru \texttt{use\_sim\_time} węzeł korzysta z~czasu publikowanego w~temacie \texttt{/clock}~\cite{ros2jazzy}. Dokładność znaczników czasu zależy zatem od synchronizacji zegara komputera, co uwzględniono w~modelu opisanym w~podrozdziale~\ref{sec:model}.
-
-Do rejestracji danych służy narzędzie rosbag2, które zapisuje komunikaty wybranych tematów do pliku wraz ze znacznikami czasu i~pozwala je później odtworzyć~\cite{ros2jazzy}. Odtwarzane komunikaty są publikowane w~tych samych tematach, dlatego węzły przetwarzające dane działają tak samo jak podczas pracy na żywo, a~zegar odpowiadający czasowi nagrania może być publikowany w~temacie \texttt{/clock}~\cite{ros2jazzy}. Od dystrybucji Iron, wydanej w~maju 2023~roku, domyślnym formatem zapisu jest MCAP, który zastąpił stosowany wcześniej format SQLite3~\cite{ros2iron}. Plik MCAP zawiera definicje zapisanych komunikatów, dzięki czemu można go odczytać także bez zainstalowanych definicji typów komunikatów~\cite{ros2iron,mcap}.
+Do rejestracji danych służy narzędzie rosbag2, które zapisuje komunikaty wybranych tematów wraz ze znacznikami czasu i~pozwala je później odtworzyć w~tych samych tematach. Węzły przetwarzające dane działają wtedy tak samo jak podczas pracy na żywo, a~czas nagrania mogą odczytywać z~tematu \texttt{/clock} po ustawieniu parametru \texttt{use\_sim\_time}~\cite{ros2jazzy}. Domyślnym formatem zapisu jest MCAP. Plik w~tym formacie zawiera definicje zapisanych komunikatów, dzięki czemu można go odczytać także bez zainstalowanych definicji ich typów~\cite{ros2iron,mcap}.
 
 \section{Istniejące rozwiązania}
 \label{sec:istniejace}
 
-Typowy odbiornik ADS-B budowany przez hobbystów składa się z~anteny, odbiornika RTL-SDR i~dekodera, np. programu dump1090~\cite{sun2021}, uruchamianego często na komputerze jednopłytkowym Raspberry Pi~\cite{fr24build,piaware}. Odebrane statki powietrzne wyświetla się zwykle na mapie w~przeglądarce internetowej, a~zdekodowane dane są dostępne przez porty TCP programu dump1090~\cite{dump1090}.
-
-Takie odbiorniki często przekazują dane do serwisów śledzenia lotów. Serwisy Flightradar24 i~FlightAware udostępniają gotowe obrazy systemu dla komputera Raspberry Pi, które dekodują wiadomości ADS-B i~automatycznie przesyłają je do serwisu~\cite{fr24build,piaware}. Przykładem rozwiązania naukowego jest OpenSky Network, czyli sieć odbiorników naziemnych, która gromadzi surowe wiadomości Mode~S i~ADS-B w~centralnej bazie danych i~udostępnia je do celów badawczych~\cite{schafer2014}.
+Typowy odbiornik ADS-B budowany przez hobbystów składa się z~anteny, odbiornika RTL-SDR i~dekodera, np.\ programu dump1090~\cite{sun2021}, uruchamianego często na komputerze jednopłytkowym Raspberry Pi. Dane z~takich odbiorników trafiają często do serwisów śledzenia lotów, takich jak Flightradar24 i~FlightAware~\cite{fr24build,piaware}, albo do sieci OpenSky Network, która gromadzi surowe wiadomości Mode~S i~ADS-B do celów badawczych~\cite{schafer2014}. Rozwiązania te porównano ze stacją bazową w~tabeli~\ref{tab:rozwiazania}.
 
 Dane ADS-B wykorzystuje się także w~badaniach nad wizyjnym wykrywaniem statków powietrznych. Zhang i~in.~\cite{zhang2022sta} użyli położenia odczytanego z~wiadomości ADS-B jako informacji wstępnej w~sieci neuronowej, która segmentuje statki powietrzne w~nagraniach wideo z~lotniska. W~zbiorze danych TartanAviation~\cite{patrikar2025tartan} zarejestrowano obrazy z~kamer zamontowanych na stałe w~obrębie lotnisk wraz z~danymi ADS-B z~własnych odbiorników. Położenia statków powietrznych interpolowano do chwil rejestracji obrazów i~rzutowano na obraz za pomocą skalibrowanego modelu kamer, co pozwoliło odrzucić błędne wykrycia. Etykiety sprawdzono następnie ręcznie~\cite{patrikar2025tartan}. Przykłady te pokazują, że do automatycznego etykietowania obrazów potrzebne są zsynchronizowany czas, znane położenie odbiornika i~kamery oraz wiarygodne położenia statków powietrznych.
 

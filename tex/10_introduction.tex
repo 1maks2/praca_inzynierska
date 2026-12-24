@@ -10,21 +10,19 @@ Wiadomości ADS-B nie są szyfrowane, więc może je odebrać każdy, kto ma odp
 
 Algorytmy wykrywania obiektów na obrazie z~kamery uczy się i~ocenia na podstawie dużej liczby obrazów, na których zaznaczono położenie szukanych obiektów. Takie oznaczenia nazywa się danymi referencyjnymi. Ręczne oznaczanie statków powietrznych jest pracochłonne, ponieważ na nagraniach z~odległego nieba zajmują one często zaledwie kilka pikseli. Statek powietrzny wyposażony w~nadajnik ADS-B sam podaje jednak, gdzie się znajduje. Jeżeli znana jest również pozycja kamery i~dokładny czas wykonania zdjęcia, można obliczyć kierunek, w~którym statek powietrzny powinien być widoczny, i~oznaczyć go na obrazie automatycznie.
 
-Pomysł ten wykorzystano już w~badaniach nad wizyjnym wykrywaniem statków powietrznych~\cite{zhang2022sta, patrikar2025tartan}, omówionych w~podrozdziale~\ref{sec:istniejace}. Odbiornik ADS-B działał w~nich jednak w~stałym miejscu, z~dostępem do zasilania i~sieci. Do zbierania danych w~różnych miejscach, np.\ na otwartym terenie z~dala od zabudowy, potrzebny jest odbiornik, który można zabrać ze sobą i~uruchomić bez przygotowań. Taki odbiornik musi sam ustalić swoją pozycję i~dokładny czas, pracować wiele godzin na baterii, bez internetu, a~wyniki udostępniać w~sposób łatwy do połączenia z~danymi z~kamery. Ostatni warunek spełnia środowisko ROS~2, powszechnie stosowane w~robotyce do wymiany danych między programami. Opracowanie takiej stacji jest przedmiotem niniejszej pracy. Sam algorytm wykrywania statków powietrznych na obrazie oraz integracja stacji z~kamerą wykraczają poza jej zakres.
+Pomysł ten wykorzystano już w~badaniach nad wizyjnym wykrywaniem statków powietrznych~\cite{zhang2022sta, patrikar2025tartan}, omówionych w~podrozdziale~\ref{sec:istniejace}. Odbiornik ADS-B działał w~nich jednak w~stałym miejscu, z~dostępem do zasilania i~sieci. Do zbierania danych w~różnych miejscach, np.\ na otwartym terenie z~dala od zabudowy, potrzebny jest odbiornik, który można zabrać ze sobą i~uruchomić bez przygotowań. Taki odbiornik musi sam ustalić swoją pozycję i~dokładny czas, pracować wiele godzin na baterii, bez internetu, a~wyniki udostępniać w~sposób łatwy do połączenia z~danymi z~kamery. Ostatni warunek spełnia środowisko ROS~2, powszechnie stosowane w~robotyce do wymiany danych między programami. Opracowanie takiej stacji jest przedmiotem niniejszej pracy. Sam algorytm wykrywania statków powietrznych na obrazie wykracza poza jej zakres, a~oznaczanie obrazu z~kamery na podstawie danych stacji pokazano na nagraniu demonstracyjnym (podrozdział~\ref{sec:kamera}).
 
 \section{Cel i~zakres pracy}
 \label{sec:cel}
 
 Celem pracy jest opracowanie przenośnego systemu wbudowanego, nazywanego dalej stacją bazową, który w~warunkach polowych, w~czasie rzeczywistym i~bez udziału operatora generuje dane referencyjne o~położeniu statków powietrznych na podstawie nadawanych przez nie wiadomości ADS-B. Dane te obejmują pozycję każdego statku powietrznego wraz z~oceną jej wiarygodności, położenie statku względem stacji oraz znaczniki czasu w~skali UTC. Pozycja stacji i~czas są wyznaczane na podstawie sygnału GPS. Wyniki są udostępniane jako komunikaty środowiska ROS~2 i~jednocześnie zapisywane w~pamięci stacji, tak aby można je było przeanalizować po zakończeniu pomiarów.
 
-Oczekiwanym rezultatem pracy jest działający prototyp stacji bazowej zasilanej z~przenośnego źródła zasilania, jej oprogramowanie oraz wyniki badań, które pokazują, z~jaką dokładnością i~w~jakich warunkach stacja dostarcza danych referencyjnych.
-
 Zakres pracy obejmuje:
 \begin{itemize}
   \item sformułowanie wymagań, projekt architektury stacji i~model wyznaczania danych referencyjnych,
-  \item porównanie i~wybór odbiornika SDR oraz platformy wbudowanej a~następnie budowę prototypu w~oparciu o~wybrane rozwiązania,
-  \item opracowanie architektury i oprogramowania opartej na ROS~2, w~tym własny dekoder wyznaczający pozycje statków powietrznych dwiema metodami rozstrzygania niejednoznaczności CPR oraz ich położenie względem stacji,
+  \item porównanie i~wybór odbiornika SDR oraz platformy wbudowanej, a~następnie budowę prototypu z~wybranych podzespołów,
+  \item opracowanie architektury i~oprogramowania opartych na ROS~2, w~tym własnego dekodera wyznaczającego pozycje statków powietrznych dwiema metodami rozstrzygania niejednoznaczności CPR oraz ich położenie względem stacji,
   \item korektę znaczników czasu danych na podstawie czasu z~odbiornika GPS, działającą bez dostępu do internetu,
-  \item zapis wszystkich danych surowych i~przetworzonych narzędziem rosbag2, odpornym na nagłą utratę zasilania,
-  \item badania i testy stacji pod względem: jakości danych, dokładności czasu, zasięgu odbioru, czasu pracy na baterii i~warunków termicznych.
+  \item zapis wszystkich danych surowych i~przetworzonych narzędziem rosbag2, z~ograniczeniem strat po nagłym odcięciu zasilania,
+  \item badania i~testy stacji pod względem jakości danych, dokładności czasu, zasięgu odbioru, czasu pracy na baterii i~warunków termicznych.
 \end{itemize}
